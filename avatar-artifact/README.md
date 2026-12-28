@@ -6,10 +6,10 @@ A full-body 3D character in a retro pixel-art style, as a web page that opens in
 
 | Function | Details |
 |---|---|
-| View | One finger or drag turns, two fingers move, pinch or scroll zooms. Buttons do the same and reset the view |
+| View | One finger or drag turns, two fingers move, pinch or scroll zooms. Buttons do the same, jump to a close-up of the face and reset the view |
 | Emotions | Calm, happy, wink, surprised, sad, angry, sleepy, with blinking |
 | Moves | Rest, wave, talk (mouth moves), walk, jump, dance. Any emotion works with any move |
-| Look | Three pixel sizes, two scenes, six colours |
+| Look | Four pixel sizes, two scenes, six colours |
 | Memory | Remembers your choices in that browser |
 
 With the system's "reduce motion" setting on, she stands still until you choose a move.
@@ -22,7 +22,7 @@ The page needs internet the first time, to load its 3D library and font.
 
 ## How the look works
 
-Smooth 3D shapes are drawn on a small canvas and enlarged without smoothing. Each surface has only four flat shades with a dotted edge between them, and every shape has a one-pixel dark outline. The face is a 24 x 24 pixel drawing.
+Smooth 3D shapes are drawn on a small canvas and enlarged without smoothing. Each surface has only four flat shades with a dotted edge between them, and every shape has a one-pixel dark outline. The face is a 48 x 48 pixel drawing; eyebrows are drawn separately because they show through the fringe.
 
 ## Development
 
@@ -31,7 +31,7 @@ Everything is in `index.html`; there is no build step.
 | To change | Edit |
 |---|---|
 | Colours | `original` |
-| Emotions | `looks` and `mouths`, then add the name to `moods` |
+| Emotions | `eyes`, `looks` and `mouths`, then add the name to `moods` |
 | Moves | `play`, then add the name to `moves` |
 | Body, hair, clothes | The section "The figure" |
 | Halo, ring, sky | The sections "Halo, wings..." and "Sky" |
