@@ -1,4 +1,4 @@
-/* node check.js OUTDIR   Checks the page and saves drawing.png, film.png, phone.png and desktop.png. Needs Playwright. */
+/* node check.js OUTDIR   Checks the page and saves drawing.png, film.png, faces.png, phone.png and desktop.png. Needs Playwright. */
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path');
 const out = path.resolve(process.argv[2]||'.'), page = 'file://'+path.resolve(__dirname,'../index.html');
 (async () => {
@@ -14,14 +14,17 @@ const out = path.resolve(process.argv[2]||'.'), page = 'file://'+path.resolve(__
       const r = await p.evaluate(() => {
         run(false); const hash = () => buf.reduce((a,v) => (a*31+v)|0,7), sheet = (w,h) => {const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; g.imageSmoothingEnabled = false; g.fillStyle = '#7a63c6'; g.fillRect(0,0,w,h); return [c,g]};
         const [film,g] = sheet(W*10,H*4); for (let i=0;i<10;i++){draw(3+i*.36,['','','','half','','','shut','','',''][i],breathAt(i*.48)); show(); g.drawImage($('view'),(i%5)*W*2,floor(i/5)*H*2,W*2,H*2)}
+        const names = Object.keys(moods), [faces,f] = sheet(names.length*320,400); names.forEach((n,i) => {draw(0,'',0,n); show(); f.drawImage($('view'),79,16,40,50,i*320,0,320,400)});
         draw(); show(); const [one,q] = sheet(W,H); q.drawImage($('view'),0,0);
         const first = hash(); let bad = 0; const t = performance.now(); for (let i=0;i<600;i++){draw(); if (hash()!==first) bad++}
-        return {bad,ms:(performance.now()-t)/600,film:film.toDataURL(),one:one.toDataURL()}});
+        return {bad,ms:(performance.now()-t)/600,film:film.toDataURL(),faces:faces.toDataURL(),one:one.toDataURL()}});
       say(!r.bad,`same frame drawn 600 times, ${r.bad} differ`); say(r.ms<40,`${r.ms.toFixed(1)} ms per drawing`);
-      save('film.png',r.film); save('drawing.png',r.one); await p.screenshot({path:path.join(out,'desktop.png')})}),
+      save('film.png',r.film); save('faces.png',r.faces); save('drawing.png',r.one); await p.screenshot({path:path.join(out,'desktop.png')})}),
     open({viewport:{width:390,height:780},deviceScaleFactor:2},'phone', async p => {
       const a = await hash(p); await p.waitForTimeout(500); say(a!==await hash(p),'moves'); await p.click('#pause'); await p.waitForTimeout(150);
-      const c = await hash(p); await p.waitForTimeout(400); say(c===await hash(p),'Pause stops it'); await p.screenshot({path:path.join(out,'phone.png')})}),
+      const c = await hash(p); await p.waitForTimeout(400); say(c===await hash(p),'Pause stops it');
+      const wrong = await p.evaluate(() => avatar.moods.filter(n => {document.querySelector(`[data-mood=${n}]`).click(); return mood!==n || document.querySelectorAll('[data-mood][aria-pressed=true]').length!==1})); say(!wrong.length,`every expression button works while paused ${wrong}`);
+      await p.click('#pause'); await p.click('[data-mood=smile]'); await p.waitForTimeout(600); say(await p.evaluate(() => mood)==='smile','expression changes while moving'); await p.screenshot({path:path.join(out,'phone.png')})}),
     open({viewport:{width:390,height:780},reducedMotion:'reduce'},'reduced motion', async p => {const a = await hash(p); await p.waitForTimeout(400); say(a===await hash(p),'starts still')})]);
   await b.close(); process.exitCode = failed ? 1 : 0;
 })();

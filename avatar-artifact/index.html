@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pixel avatar</title>
-<meta name="claude:search" content="A full-body 2D pixel-art character in an anime, retro-game style, on a plain background, breathing and blinking while her hair, veil and sleeves move in the wind: silver wind-blown twin tails, black veil and dress with wide bell sleeves, sheer tights and boots. Drag to move, pinch or scroll to zoom. Buttons for body, face, closer, further and pause.">
+<meta name="claude:search" content="A full-body 2D pixel-art character in an anime, retro-game style, on a plain background, breathing and blinking while her hair, veil and sleeves move in the wind: silver wind-blown twin tails, black veil and dress with wide bell sleeves, sheer tights and boots. Drag to move, pinch or scroll to zoom. Expressions: calm, smile, surprised, sad and sleepy. Buttons for body, face, closer, further and pause.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#ffe39a;--panel:#17100f;--btn:#2b1f1b;--on:#f3c451;--onink:#17100f;--edge:#5d4a2c}
@@ -15,8 +15,9 @@ body{margin:0;background:#7a63c6;color:var(--ink);font:16px/1.4 "Pixelify Sans",
 .stage{position:relative;overflow:hidden;touch-action:none;cursor:grab}.stage:active{cursor:grabbing}
 #view{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:pixelated}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.bar{display:flex;gap:8px;padding:8px;background:var(--panel);border-top:3px solid var(--edge);justify-content:center}
-.bar button{flex:1;max-width:150px;padding-inline:2px;font-size:clamp(14px,4vw,17px)}
+.bars{display:grid;gap:8px;padding:8px;background:var(--panel);border-top:3px solid var(--edge)}
+.bar{display:flex;gap:6px;justify-content:center}
+.bar button{flex:1 1 auto;max-width:150px;padding-inline:2px;font-size:clamp(14px,4vw,17px)}
 button{font:600 17px/1.15 "Pixelify Sans","Courier New",monospace;color:inherit;background:var(--btn);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);min-height:46px;padding:8px;cursor:pointer}
 button[aria-pressed=true],button[aria-expanded=true]{background:var(--on);color:var(--onink)}
 :focus-visible{outline:3px solid #fff;outline-offset:1px}
@@ -27,7 +28,10 @@ button[aria-pressed=true],button[aria-expanded=true]{background:var(--on);color:
   <h1>Pixel avatar</h1>
   <canvas id="view" width="200" height="260" role="img" aria-label="Pixel-art character with silver twin tails, a black veil and a black dress"></canvas>
 </main>
+<div class="bars">
+<div class="bar" role="group" aria-label="Expression"><button data-mood="calm" aria-pressed="true">Calm</button><button data-mood="smile" aria-pressed="false">Smile</button><button data-mood="surprised" aria-pressed="false">Surprised</button><button data-mood="sad" aria-pressed="false">Sad</button><button data-mood="sleepy" aria-pressed="false">Sleepy</button></div>
 <nav class="bar" aria-label="View"><button id="home">Body</button><button id="close">Face</button><button id="in">Closer</button><button id="out">Further</button><button id="pause">Pause</button></nav>
+</div>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), {sin,cos,PI,min,max,abs,round,floor,hypot,exp} = Math;
@@ -115,8 +119,22 @@ const wisps = (name, list) => part(name, () => {for (const [tone,...p] of list) 
 const ramp = (v,a,b) => {const k = max(0,min(1,(v-a)/(b-a))); return k*k*(3-2*k)};
 /* Wind: still at the root, strongest at the tips, with the movement travelling down the hair */
 const swing = (t, x0, y0, len, size, phase, lag=2.6) => (x,y) => {const d = hypot(x-x0,y-y0)/len, k = size*ramp(d,.12,1.15)*(.75+.25*sin(t*.43+phase)), a = t*1.75+phase-d*lag; return [k*(sin(a)+.25*sin(a*1.9)), k*.45*cos(a-.6)]};
+/* Expressions: left and right eye, mouth with its corner, brows as [x, y, x, y], extra blush, breathing speed, seconds between blinks, eyes shut for this many drawings.
+   Mouth letters: L lip, D inside of the mouth, 1 and 2 skin shades, B blush */
+const moods = {
+  calm: {eyes:[['..kkkkkkk.','.kkKbbbKkk','kk.bbaabc.','k.wWbaabcw','..wWWaacdw','..wbaaacdw','..wcbacdW.','...sddds..','...lllll..'],['.kkkkkkk..','kkKbbbKkk.','.cbbaabckk','wWbaabcw.k','wWWaacdw..','wbaaacdw..','.cbacdWw..','..sddds...','..lllll...']],
+    mouth:[98,53,['1LL2','....','.22.']], brows:[], blush:0, breath:1, gap:[2.4,6], shut:1},
+  smile: {eyes:[['..kkkkkkk.','.kkKbbbKkk','kk.bbaabc.','k.wWbaabcw','..wWWaacdw','..wbaacdW.','..lsdddsl.','...lllll..'],['.kkkkkkk..','kkKbbbKkk.','.cbbaabckk','wWbaabcw.k','wWWaacdw..','.baacdWw..','.lsdddsl..','..lllll...']],
+    mouth:[96,52,['L......L','.LLLLLL.','..BBBB..','...22...']], brows:[], blush:1, breath:1, gap:[2.4,5.5], shut:1},
+  surprised: {eyes:[['..kkkkkkk.','.kkwwwwwkk','kkwWbbbWwk','k.wbbaabcw','..WWWaabcw','..WWWaacdw','..wbaaacdw','..wWbacdW.','...wsdsw..','...lllll..'],['.kkkkkkk..','kkwwwwwkk.','kwWbbbWwkk','wbbaabcw.k','WWWaabcw..','WWWaacdw..','wbaaacdw..','.WbacdWw..','..wsdsw...','..lllll...']], up:1,
+    mouth:[98,52,['.LL.','LDDL','LDDL','.LL.']], brows:[[88,36,90,35],[90,35,94,35],[103,35,107,35],[107,35,109,36]], blush:0, breath:1.7, gap:[3.5,7], shut:1},
+  sad: {eyes:[['..eeeeekkk','.eeeekkKbk','.eekkKbbbc','.kkKbaabcw','kk.baaacdw','k.wWWaacdw','..wWcacdW.','..WsddWWs.','...lllll..'],['kkkeeeee..','kbKkkeeee.','cbbbKkkee.','wbbaabKkk.','wbaaacd.kk','wWWaacdw.k','.WcacdWw..','.WsddWWs..','..lllll...']],
+    mouth:[97,53,['.LLLL.','L....L','..22..']], brows:[[88,38,94,35],[103,35,109,38]], blush:0, breath:.8, gap:[2,4.5], shut:3},
+  sleepy: {eyes:[['..........','..eeeeeee.','.eeeeeeeee','.eeeeeeeee','...kkkkkkk','.kkKaabbk.','kk.baacds.','...sddds..','...lllll..'],['..........','.eeeeeee..','eeeeeeeee.','eeeeeeeee.','kkkkkkk...','.kbbaaKkk.','.sbaacd.kk','..sddds...','..lllll...']],
+    mouth:[98,53,['.LL.','.DD.','.22.']], brows:[], blush:0, breath:.65, gap:[1.4,3.2], shut:9}};
+/* Eyelids for a blink, used with every expression */
 const lids = {
-  half:[['..........','..lllllll.','.lllllllll','.kkkkkkkk.','kkKbbbbKkk','k.wWaacdw.','..wbaacdw.','...sddds..','...lllll..'],['..........','.lllllll..','llllllll..','.kkkkkkkk.','kkKbbbbKkk','.wWaacdw.k','.wbaacdw..','..sddds...','..lllll...']],
+  half:[['..........','..eeeeeee.','.eeeeeeeee','.kkkkkkkk.','kkKbbbbKkk','k.wWaacdw.','..wbaacdw.','...sddds..','...lllll..'],['..........','.eeeeeee..','eeeeeeeee.','.kkkkkkkk.','kkKbbbbKkk','.wWaacdw.k','.wbaacdw..','..sddds...','..lllll...']],
   shut:[['..........','..........','...lllll..','..........','..........','k........k','kkk....kk.','..kkkkkk..','...l.l.l..'],['..........','..........','..lllll...','..........','..........','k........k','.kk....kkk','..kkkkkk..','..l.l.l...']]};
 
 /* Breath, 0 empty to 1 full: 1.7 s in, 2.3 s out, 0.8 s rest */
@@ -125,7 +143,8 @@ const breathAt = t => {const s = t%4.8; return s<1.7 ? ramp(s,0,1.7) : 1-ramp(s,
 const chest = b => (x,y) => [b*1.3*(x-100)/16*ramp(y,64,76)*(1-ramp(y,82,97)), -b*1.7*(1-ramp(y,82,108))];
 const arm = (b,side) => (x,y) => [b*side*1.3*ramp(y,64,78)*(1-ramp(y,84,108)), -b*(1.7-1.1*ramp(y,82,112))];
 
-function draw(t=0, lid='', b=0){
+function draw(t=0, lid='', b=0, mood='calm'){
+  const M = moods[mood];
   buf.fill(0); owner.fill(0); dim.fill(0); id = 0; for (const n in ids) delete ids[n]; seed = 5;
   const D = ramps.dress, line = (p,tone,w=.5) => band(p.map(([x,y,v]) => [x,y,v||w]),tone,true);
 
@@ -230,7 +249,8 @@ function draw(t=0, lid='', b=0){
       light('skin',4.2,[[110.4,50,2.6,6,-1.3],[102,56.4,6,1.3,-1],[92,50.6,6,3.4,.6],[98.6,42.4,13,1.6,-.9]],.45));
     for (const [x,y] of [[87,50],[88,50],[89,50],[90,50],[88,51],[89,51],[106,50],[107,50],[108,50],[107,51]]) px(x,y,ramps.skin[2],true); px(88,50,BLUSH,true); px(90,51,BLUSH,true); px(107,50,BLUSH,true);
     px(100,49,ramps.skin[2]); px(100,50,ramps.skin[1]);
-    for (const [x,y,c] of [[98,53,1],[99,53,0],[100,53,0],[101,53,2],[99,55,2],[100,55,2]]) px(x,y,c ? ramps.skin[c] : LIP);
+    if (M.blush) for (const [x,y] of [[87,49],[89,49],[88,50],[90,50],[87,51],[89,51],[106,49],[108,49],[107,50],[109,50],[106,51],[108,51]]) px(x,y,BLUSH,true);
+    stamp(M.mouth[2],M.mouth[0],M.mouth[1],{L:LIP,D:ramps.misc[7],B:BLUSH,1:ramps.skin[1],2:ramps.skin[2]});
   }, {line:ramps.skin[0], cast:{on:['neck','collar','tie'],x:1,y:3}});
   part('hair', () => {
     fill([[90.4,40],[89,34],[86,31.5],[85.4,28],[88.6,23.4],[94,20.6],[100,19.6],[107,20.8],[113.4,25],[116.6,33],[116.8,46],[114.6,49],[112.8,42],[109,41.4],[100,41.4],[94,41.4]],
@@ -243,10 +263,12 @@ function draw(t=0, lid='', b=0){
     L([[88,25],[84.8,31],[84,41]],.9,3.6); L([[89.6,25],[88.4,32],[89.4,39.4]],1,5);                                             // strands round the bare temple
   }, {line:ramps.hair[0], cast:{on:['face','ear'],x:0,y:1}});
   id = ids.face;                                                                                                               // eyes sit over the fringe, joined by one dark line
-  {const E = ramps.eye, m = {k:INK,K:E[1],w:ramps.skin[5],W:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],l:ramps.skin[2],h:ramps.hair[1]};
+  {const E = ramps.eye, m = {k:INK,K:E[1],w:ramps.skin[5],W:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],l:ramps.skin[2],e:ramps.skin[3]};
     for (let x=96;x<102;x++) px(x,41,ramps.hair[2]);
-    const [l,q] = lid ? lids[lid] : [['..kkkkkkk.','.kkKbbbKkk','kk.bbaabc.','k.wWbaabcw','..wWWaacdw','..wbaaacdw','..wcbacdW.','...sddds..','...lllll..'],['.kkkkkkk..','kkKbbbKkk.','.cbbaabckk','wWbaabcw.k','wWWaacdw..','wbaaacdw..','.cbacdWw..','..sddds...','..lllll...']];
-    stamp(l,86,40,m); stamp(q,102,40,m)}
+    const [l,q] = lid ? lids[lid] : M.eyes, y = lid || !M.up ? 40 : 39;
+    const brow = (d, c) => {for (const [x0,y0,x1,y1] of M.brows) for (let x=x0;x<=x1;x++) px(x,round(y0+(y1-y0)*(x-x0)/(x1-x0))+d,ramps.hair[c])};
+    for (const d of [-2,-1,1,2]) brow(d,5); brow(0,0);
+    stamp(l,86,y,m); stamp(q,102,y,m)}                                                                                           // light hair around a brow keeps it apart from the gaps in the fringe
   id = max(...Object.values(ids));
   part('pin', () => stamp(['..h..','..r..','hrgrr','..r..','..r..','..d..'],86,30,{r:RED,h:ramps.misc[6],d:ramps.misc[7],g:ramps.gold[4]}), {line:ramps.hair[0]});           // red cross with a gold centre
   for (const [n,x] of [['bowL',82.4],['bowR',117.6]]) part(n, () => fill([[x-1.2,17.8],[x+1.2,17.4],[x+1.6,21],[x+1.2,25],[x-1,25.4],[x-1.6,21.6]], light('dress',1.6,[[x-.6,20,1.2,2.4,2.4]])));
@@ -280,16 +302,26 @@ stage.addEventListener('wheel', e => {e.preventDefault(); if (abs(e.deltaY)>2) z
 new ResizeObserver(fit).observe(stage);
 
 /* ---- Movement: 12 drawings a second, like a game sprite ---- */
-let moving = !matchMedia('(prefers-reduced-motion:reduce)').matches, clock = 0, last = 0, blink = [], nextBlink = 2;
+let moving = !matchMedia('(prefers-reduced-motion:reduce)').matches, clock = 0, breath = 0, last = 0, blink = [], nextBlink = 2, mood = 'calm', nextMood = '';
+const closeEyes = () => ['half',...Array(moods[mood].shut).fill('shut'),'half'];
+function paint(lid=''){draw(clock,lid,breathAt(breath),mood); show()}
 function frame(ms){
   if (!moving) return; requestAnimationFrame(frame); if (ms-last<80) return;
-  clock += min(.2,(ms-last)/1000); last = ms;
-  if (clock>nextBlink){blink = ['half','shut','half']; if (Math.random()<.2) blink.push('','half','shut','half'); nextBlink = clock+2.4+Math.random()*3.6}
-  draw(clock, blink.shift()||'', breathAt(clock)); show();
+  const dt = min(.2,(ms-last)/1000); clock += dt; breath += dt*moods[mood].breath; last = ms;
+  if (clock>nextBlink){const [a,b] = moods[mood].gap; blink = closeEyes(); if (mood!=='sleepy' && Math.random()<.2) blink.push('','half','shut','half'); nextBlink = clock+a+Math.random()*(b-a)}
+  const lid = blink.shift()||''; if (lid==='shut' && nextMood){mood = nextMood; nextMood = ''}
+  paint(lid);
 }
-function run(on){moving = on; $('pause').textContent = on ? 'Pause' : 'Move'; if (on){last = performance.now(); requestAnimationFrame(frame)}}
+function run(on){moving = on; $('pause').textContent = on ? 'Pause' : 'Move'; if (on){last = performance.now(); requestAnimationFrame(frame)} else {if (nextMood) mood = nextMood; nextMood = ''; blink = []; paint()}}
 $('pause').onclick = () => run(!moving);
-draw(); show(); run(moving);
+/* The face changes while the eyes are shut. avatar.mood('smile') does the same from outside the page */
+const avatar = window.avatar = {moods:Object.keys(moods), mood(name){
+  if (!Object.hasOwn(moods,name)) return false;
+  for (const b of document.querySelectorAll('[data-mood]')) b.setAttribute('aria-pressed',b.dataset.mood===name);
+  if (moving){nextMood = name; blink = ['half','shut','half']; nextBlink = clock+moods[name].gap[0]+1} else {mood = name; paint()}
+  return true}};
+for (const b of document.querySelectorAll('[data-mood]')) b.onclick = () => avatar.mood(b.dataset.mood);
+paint(); if (moving) run(true); else $('pause').textContent = 'Move';
 
 </script>
 </body>

@@ -6,7 +6,7 @@ A possible Android app for the character in [`avatar-artifact/`](../avatar-artif
 
 ## Approach
 
-The app shows the same avatar page inside an Android web view, with the font stored in the app. The character is then developed once and used in both places. The app will control her through `avatar.mood(...)` and `avatar.move(...)`, which return to the page in later rounds.
+The app shows the same avatar page inside an Android web view, with the font stored in the app. The character is then developed once and used in both places. The app will control her through `avatar.mood(...)`, which is ready, and `avatar.move(...)`, which comes in a later round.
 
 This replaces the earlier ideas of a 3D engine and a cube-based file format. The character is now 2D pixel art drawn by the page itself.
 

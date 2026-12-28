@@ -23,7 +23,7 @@ How to turn a reference picture into a moving pixel-art avatar, and how to conti
 ### Working choices, can be changed
 
 - The character stays modestly dressed. The current one wears full tights where the reference shows bare thighs.
-- The view can be moved and zoomed. Buttons: Body, Face, Closer, Further, Pause.
+- The view can be moved and zoomed. Buttons: the expressions, Body, Face, Closer, Further, Pause.
 - One HTML file, no library, no build step.
 - When the device asks for reduced motion, the avatar starts paused.
 
@@ -39,7 +39,8 @@ Do one round at a time, show it, and wait for feedback.
 | 3 | Clothes, hands, shoes | Folds and edges come from the brightened reference |
 | 4 | Small details: loose hair, jewellery, pins | They can be read on a phone screen |
 | 5 | Movement: wind, blinking, breathing | The film strip and the 600-drawing check are clean |
-| 6 | Expressions: smile, surprised, sad, sleepy | Not started |
+| 6 | Expressions: calm, smile, surprised, sad, sleepy | Each one can be recognised at 120 pixels wide without its label |
+| 7 | Short animations: wave, nod, talking | Not started |
 
 Measure proportions in rounds 1 and 2. In the first avatar the face and body widths were corrected only in rounds 6 and 7, which meant redoing finished work.
 
@@ -69,6 +70,7 @@ Measure proportions in rounds 1 and 2. In the first avatar the face and body wid
 - **Wind:** still at the root, strongest at the tip, movement travels along the hair. Light moves with the cloth.
 - **Breathing:** ribs widen, shoulders and arms lift, waist stretches. Head and hips stay still. 1.7 s in, 2.3 s out, 0.8 s rest. Never shift the whole upper body in one piece.
 - **Blinking:** half, closed, half, every 2 to 6 seconds at irregular intervals, sometimes twice.
+- **Expressions:** change eyes, mouth and brows together, and switch while the eyes are shut. Brows over a fringe need light hair around them.
 - **Speed:** about 12 drawings a second.
 - **Test for longer than a few seconds.** One bug appeared only after 45 drawings.
 
@@ -89,13 +91,13 @@ How the drawing code works and where to change each part is in [README.md](READM
 
 ## 6. Current state
 
-Rounds 0 to 5 are done. The face, body and breathing were corrected after feedback.
+Rounds 0 to 6 are done. The face, body and breathing were corrected after feedback.
 
 - The latest breathing has not been confirmed by the owner yet.
 - The page has been checked in desktop Chromium only, not on a real phone.
 - The boots are 1 to 2 pixels wider than in the reference, so the straps stay visible.
 - The boot tops, lower legs and hairpin shape are guesses, because the picture hides or blurs them.
-- Next: expressions.
+- Next: short animations.
 
 ## 7. Request to copy for a new picture
 
