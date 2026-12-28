@@ -41,9 +41,10 @@ Do one round at a time, show it, and wait for feedback.
 | 4 | Small details: loose hair, jewellery, pins | They can be read on a phone screen |
 | 5 | Movement: wind, blinking, breathing | The film strip and the 600-drawing check are clean |
 | 6 | Expressions: calm, smile, surprised, sad, sleepy | Each one can be recognised at 120 pixels wide without its label |
-| 7 | Moves, taken from a video when there is one | Eight pictures of one cycle match the video in order, pose and length |
+| 7 | Skeleton: joints, limits and bones, see section 5 | Bones keep their length and the Joints button shows them in the right places |
+| 8 | Moves, taken from a video when there is one | Eight pictures of one cycle match the video in order, pose and length |
 
-Measure proportions in rounds 1 and 2. In the first avatar the face and body widths were corrected only in rounds 6 and 7, which meant redoing finished work.
+Measure proportions in rounds 1 and 2. In the first avatar the face and body widths were corrected only in rounds 6 and 7, which meant redoing finished work. The skeleton came after the moves, so the moves had to be rebuilt too.
 
 ### Each round
 
@@ -103,7 +104,7 @@ Rules:
 - The pelvis tilts against the chest when the weight goes to one leg.
 - An arm turned away from the viewer may look up to 14% shorter.
 - Before copying a move, mark head, neck, shoulders, elbows, wrists, waist, hips, knees and feet on 8 to 12 pictures of one cycle.
-- For a new picture, set the joints right after round 1 and draw each part so that it can turn around its joint.
+- For a new picture, note the joint positions right after round 1 and draw each part so that it can turn around its joint.
 
 In the page, the **Joints** button shows the skeleton. In the code: `joints`, `limits` and `moves`.
 
@@ -124,13 +125,26 @@ How the drawing code works and where to change each part is in [README.md](READM
 
 ## 7. Current state
 
-Rounds 0 to 7 are done, with three moves: clap, dance, pray. The face, body and breathing were corrected after feedback.
+Saved on 28 December 2026, after round 11 of the first avatar (see the rounds table in [README.md](README.md)). It has five expressions, a skeleton with 15 joints, and three moves: clap, dance, pray. The face, body, breathing and dance were corrected after feedback.
+
+Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this link, do not make a new one.
 
 - The skeleton and the new dance have not been confirmed by the owner yet.
 - The page has been checked in desktop Chromium only, not on a real phone.
 - The boots are 1 to 2 pixels wider than in the reference, so the straps stay visible.
 - The boot tops, lower legs and hairpin shape are guesses, because the picture hides or blurs them.
-- Next: talking without a move, wave, nod.
+- In the video the head and chest turn partly to the side, and the far arm and far hair tail go behind the body. Here she is drawn from the front only.
+- The joint limits are estimates.
+
+### Next steps
+
+1. Get the owner's opinion on the dance in motion, and correct it.
+2. Suggested: draw a second, slightly turned view of the head and chest, and use it in the dance.
+3. Later: talking without a move, wave, nod.
+
+To continue, attach the reference picture again, and the video if the work is about moves. Neither is stored in the repository. Then write:
+
+> Continue the pixel avatar. Read `avatar-artifact/PICTURE-TO-AVATAR.md`, section 7, and start with the first open step.
 
 ## 8. Request to copy for a new picture
 
