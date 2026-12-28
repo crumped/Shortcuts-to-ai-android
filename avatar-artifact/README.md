@@ -14,7 +14,8 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: Ful
 |---|---|
 | 1 | Proportions, outline, stance and colours measured from the reference. New twin tails, veil, bell sleeves, collar, face, dress, tights and boots |
 | 2 | Hair and face. Tails built from separate pointed locks with loose hairs, and narrower. Smooth fringe with V-shaped gaps, bare left temple with hairpin, visible ear, head turned slightly to the right, softer eyes |
-| Next ideas | Cloth folds, sleeves, hands, boots |
+| 3 | Clothes, hands, boots. Smooth dress front with one diagonal fold, ribs, silver ornaments and open slits. Ragged bell sleeves, flat silver hands, short strapped boots, gaps between arms and waist |
+| Next ideas | Longer loose hairs, narrower eyes, hairpin, then blinking and breathing |
 
 ## Measurements
 
