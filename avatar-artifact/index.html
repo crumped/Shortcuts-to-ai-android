@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pixel avatar</title>
-<meta name="claude:search" content="A full-body 2D pixel-art character in an anime, retro-game style, standing still on a plain background: silver wind-blown twin tails, black veil and dress with wide bell sleeves, sheer tights and boots. Drag to move, pinch or scroll to zoom. Buttons for full body, face, closer and further.">
+<meta name="claude:search" content="A full-body 2D pixel-art character in an anime, retro-game style, on a plain background, breathing and blinking while her hair, veil and sleeves move in the wind: silver wind-blown twin tails, black veil and dress with wide bell sleeves, sheer tights and boots. Drag to move, pinch or scroll to zoom. Buttons for body, face, closer, further and pause.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#ffe39a;--panel:#17100f;--btn:#2b1f1b;--on:#f3c451;--onink:#17100f;--edge:#5d4a2c}
@@ -16,7 +16,7 @@ body{margin:0;background:#7a63c6;color:var(--ink);font:16px/1.4 "Pixelify Sans",
 #view{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:pixelated}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .bar{display:flex;gap:8px;padding:8px;background:var(--panel);border-top:3px solid var(--edge);justify-content:center}
-.bar button{flex:1;max-width:172px;padding-inline:4px}
+.bar button{flex:1;max-width:150px;padding-inline:2px;font-size:clamp(14px,4vw,17px)}
 button{font:600 17px/1.15 "Pixelify Sans","Courier New",monospace;color:inherit;background:var(--btn);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);min-height:46px;padding:8px;cursor:pointer}
 button[aria-pressed=true],button[aria-expanded=true]{background:var(--on);color:var(--onink)}
 :focus-visible{outline:3px solid #fff;outline-offset:1px}
@@ -27,7 +27,7 @@ button[aria-pressed=true],button[aria-expanded=true]{background:var(--on);color:
   <h1>Pixel avatar</h1>
   <canvas id="view" width="200" height="260" role="img" aria-label="Pixel-art character with silver twin tails, a black veil and a black dress"></canvas>
 </main>
-<nav class="bar" aria-label="View"><button id="home">Full body</button><button id="close">Face</button><button id="in">Closer</button><button id="out">Further</button></nav>
+<nav class="bar" aria-label="View"><button id="home">Body</button><button id="close">Face</button><button id="in">Closer</button><button id="out">Further</button><button id="pause">Pause</button></nav>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), {sin,cos,PI,min,max,abs,round,floor,hypot,exp} = Math;
@@ -66,7 +66,11 @@ function smooth(p, closed=true){
   if (!closed) out.push([...p[n-1]]); return out;
 }
 /* Fills an outline. tone(c, x, y): c runs from 0 at the left edge to 1 at the right edge of each row */
+let bend = null; // while set, moves every point of the shapes being drawn: (x, y) => [dx, dy]
+const bent = p => bend ? p.map(q => {const [a,b] = bend(q[0],q[1]); return [q[0]+a,q[1]+b,...q.slice(2)]}) : p;
+const still = tone => !bend || typeof tone!=='function' ? tone : (c,x,y) => {const [a,b] = bend(x,y); return tone(c,x-a,y-b)}; // light stays attached to the cloth
 function fill(points, tone, clip){
+  points = bent(points); tone = still(tone);
   const p = smooth(points.map(q => [q[0],q[1],0,q[2]])), ys = p.map(q => q[1]);
   for (let y=floor(min(...ys));y<=max(...ys);y++){const xs = [], Y = y+.5;
     for (let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length]; if ((a[1]<=Y)!==(b[1]<=Y)) xs.push(a[0]+(Y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
@@ -75,6 +79,7 @@ function fill(points, tone, clip){
 }
 /* A tapered band along a curve of [x, y, half width]. tone(c, u): c from -1 to 1 across, u from 0 to 1 along */
 function band(points, tone, clip){
+  points = bent(points);
   const p = smooth(points,false), n = p.length-1;
   for (let i=0;i<n;i++){const a=p[i],b=p[i+1], dx=b[0]-a[0], dy=b[1]-a[1], len=hypot(dx,dy)||1; let nx=dy/len, ny=-dx/len; if (nx<0 || (nx===0&&ny<0)) {nx=-nx; ny=-ny}
     for (let s=0;s<len;s+=.45){const t=s/len, x=a[0]+dx*t, y=a[1]+dy*t, w=max(.3,a[2]+(b[2]-a[2])*t), u=(i+t)/n;
@@ -107,28 +112,39 @@ function bunch(spine, side){
 /* Single long hairs, each a list of points from root to tip, with a tone */
 const wisps = (name, list) => part(name, () => {for (const [tone,...p] of list) band(p.map(([x,y],i) => [x,y,i>p.length-3 ? .3 : .55]), ramps.hair[tone])}, {line:0});
 
-function draw(){
+const ramp = (v,a,b) => {const k = max(0,min(1,(v-a)/(b-a))); return k*k*(3-2*k)};
+/* Wind: still at the root, strongest at the tips, with the movement travelling down the hair */
+const swing = (t, x0, y0, len, size, phase, lag=2.6) => (x,y) => {const d = hypot(x-x0,y-y0)/len, k = size*ramp(d,.12,1.15)*(.75+.25*sin(t*.43+phase)), a = t*1.75+phase-d*lag; return [k*(sin(a)+.25*sin(a*1.9)), k*.45*cos(a-.6)]};
+const lids = {
+  half:[['............','.lllllllll..','..kkkkkkkk..','kkkKbbbbKkk.','k..wWaacdw..','...sdccdWs..','....lddl....'],['...........','..lllllllll','..kkkkkkkk.','.kkKbbbbKkk','..wWaacdw.k','..sdcdWds..','...lddl....']],
+  shut:[['............','............','...llllll...','k.........k.','kkk.....kkk.','..kkkkkkk...','...l.l.l....'],['...........','...........','...llllll..','.k........k','.kkk....kkk','...kkkkkk..','....l.l.l..']]};
+
+function draw(t=0, lid=''){
   buf.fill(0); owner.fill(0); dim.fill(0); id = 0; seed = 5;
   const D = ramps.dress, line = (p,tone,w=.5) => band(p.map(([x,y,v]) => [x,y,v||w]),tone,true);
 
   /* Veil: falls behind the shoulders, one corner blown out to the left */
+  bend = (x,y) => {const k = 2.4*ramp(y,46,82)*max(ramp(84-x,4,28),.6*ramp(x,122,137)), a = t*1.75-y*.03+(x>100 ? 1.4 : .5); return [k*sin(a), k*.5*cos(a*1.1)]};
   part('veil', () => {
     fill([[84,24],[100,16],[118,24],[121,44],[126,58],[133,72],[139,88,1],[129,90],[118,84],[84,84],[74,79],[66,77.5],[59,78],[54.5,83,1],[56,73],[60,65.5],[69,59],[76,49],[79,36]],
       light('dress',1.3,[[66,69,9,4,1.9,-.5],[60,73,4,3,1.2],[74,58,3,10,1,.4],[127,72,3,14,1.3,-.4],[121,54,2,9,1.1]]));
     line([[78,52,.4],[73,64,.9],[62,76,.4]],D[0]); line([[81,58,.4],[79,68,.8],[71,77,.4]],D[0]); line([[122,56,.4],[128,72,.8],[134,88,.4]],D[0]); line([[76,55,.3],[70,65,.6],[60,72,.3]],D[4]);
   });
+  bend = null;
 
   /* Twin tails, fastened high on the head */
+  const tailL = swing(t,82,20,92,4.2,0), tailR = swing(t,118,20,88,3.6,1.3), looseL = swing(t,82,20,92,5.4,-.5,3), looseR = swing(t,118,20,88,4.6,.8,3);
   {const L = bunch([[83,20,1.4],[77.5,22.5,3.8],[72,33,5],[64,45,5.6],[50,54.5,6.6],[35,63.5,8],[25,76,9],[22,90,7.4],[28,104,2.6]], 1);
-    wisps('looseL', [[0,[62,41],[43,46.5],[25,52],[12.5,61],[7.5,73],[7.5,87]], [1,[40,50],[24,56],[13.5,66],[10,78],[11.5,93]], [0,[34,56],[20,68],[15,84],[18,100],[22,107]],
+    bend = looseL; wisps('looseL', [[0,[62,41],[43,46.5],[25,52],[12.5,61],[7.5,73],[7.5,87]], [1,[40,50],[24,56],[13.5,66],[10,78],[11.5,93]], [0,[34,56],[20,68],[15,84],[18,100],[22,107]],
       [1,[58,58],[49,68],[44.5,79],[45.5,89],[50,95]], [2,[52,62],[43,74],[38.5,84],[38,93],[40.5,100]], [0,[40,72],[34.5,88],[33,99],[35.5,107]], [1,[24,90],[25.5,102],[31,110],[38,114]]]);
-    part('tailL', () => {L.base(.84); [[-.95,1.5,.08,.84,-3,-1.2],[-.72,3,0,.93,-1.5,-.3],[-.34,3.4,0,1,0,.5],[.08,3.3,0,.98,.5,.1],[.45,2.8,0,.92,2.5,-.8],[.72,2.2,.06,.86,5,-1.4],[.95,1.5,.3,.74,6,-1.9],[.6,1.5,.5,.97,3.5,-.9]].sort((a,b) => a[0]-b[0]).forEach(L.lock);
+    bend = tailL; part('tailL', () => {L.base(.84); [[-.95,1.5,.08,.84,-3,-1.2],[-.72,3,0,.93,-1.5,-.3],[-.34,3.4,0,1,0,.5],[.08,3.3,0,.98,.5,.1],[.45,2.8,0,.92,2.5,-.8],[.72,2.2,.06,.86,5,-1.4],[.95,1.5,.3,.74,6,-1.9],[.6,1.5,.5,.97,3.5,-.9]].sort((a,b) => a[0]-b[0]).forEach(L.lock);
       for (const [o,a,b,t] of [[-.55,.12,.7,3],[.27,.06,.84,1],[.6,.14,.8,1]]) L.hair(o,a,b,0,ramps.hair[t],.65)}, {line:ramps.hair[0], cast:{on:['veil'],x:1,y:2}})}
   {const R = bunch([[117,20,1.4],[122.5,22.5,3.8],[128.6,33,5],[137.4,46,5.4],[145.6,59,6.4],[150,72,7.4],[149.6,86,6.6],[145,101,2.4]], -1);
-    wisps('looseR', [[1,[137,39],[150,49],[160,62],[164,76],[162.5,92]], [0,[146,53],[158.5,67],[161.5,82],[159,97],[153.5,107]], [1,[152,80],[155,94],[153,106],[147,114]],
+    bend = looseR; wisps('looseR', [[1,[137,39],[150,49],[160,62],[164,76],[162.5,92]], [0,[146,53],[158.5,67],[161.5,82],[159,97],[153.5,107]], [1,[152,80],[155,94],[153,106],[147,114]],
       [1,[134,54],[138,66],[137.5,78],[133.5,87]], [2,[139,64],[140.5,80],[138,94],[132,103]]]);
-    part('tailR', () => {R.base(.84); [[-.95,1.5,.1,.86,-2.5,-1.4],[-.7,2.7,0,.95,-1.5,-.7],[-.3,3,0,1,0,.3],[.1,2.8,0,.97,1,-.5],[.5,2.6,0,.92,3,-1.4],[.8,2,.12,.85,4,-1.9],[.7,1.4,.5,.98,3,-1.2]].sort((a,b) => a[0]-b[0]).forEach(R.lock);
+    bend = tailR; part('tailR', () => {R.base(.84); [[-.95,1.5,.1,.86,-2.5,-1.4],[-.7,2.7,0,.95,-1.5,-.7],[-.3,3,0,1,0,.3],[.1,2.8,0,.97,1,-.5],[.5,2.6,0,.92,3,-1.4],[.8,2,.12,.85,4,-1.9],[.7,1.4,.5,.98,3,-1.2]].sort((a,b) => a[0]-b[0]).forEach(R.lock);
       for (const [o,a,b,t] of [[-.52,.1,.78,3],[.3,.06,.86,1],[.64,.16,.8,1]]) R.hair(o,a,b,0,ramps.hair[t],.65)}, {line:ramps.hair[0], cast:{on:['veil'],x:1,y:2}})}
+  bend = null;
 
   /* Legs: sheer tights, so skin shows through where the leg faces the light */
   part('legR', () => {
@@ -186,10 +202,13 @@ function draw(){
 
   /* Bell sleeves: long soft folds and a ragged hem that droops to a point */
   const sleeve = (name, outline, base, folds, on) => part(name, () => fill(outline, light('dress',base,folds,.42)), {cast:{on,x:1,y:1}});
+  bend = (x,y) => {const k = 1.7*ramp(y,88,122), a = t*1.75-y*.035; return [k*sin(a), k*.3*cos(a)]};
   sleeve('sleeveL', [[80,65.4],[85,68.5],[84.6,77],[80.6,86],[76.6,97],[72.6,109],[70,117.5],[67.6,125,1],[65,119,1],[63,121,1],[60.6,115.4,1],[57.4,116.8,1],[55.4,112.8,1],[52,113.4,1],[50.4,107],[52.4,101.4],[60,96],[67.4,88],[72.6,77],[75.4,68]], 1.75,
     [[77.4,73,2.2,8,2.4,.2],[70.4,90,1.9,9,2.3,.6],[61,101.6,1.8,8,2.1,.95],[66.6,103,1,12,-1.7,.45],[72.8,101,1.3,13,-1.5,.33],[70,109,1,10,1.6,.3],[63.4,110,.9,7,1.3,.45],[60,111,.8,6,-1.4,.5],[54,107,1.4,4,1.2,.5],[76.6,85.6,4,.9,-1.6,-.5],[73.6,89.6,4,.7,-1.1,-.5],[80.6,80,1.6,6,-1,.3],[68,120,2,4,-1,.2]], ['dress','legL','veil','tailL','handL']);
+  bend = (x,y) => {const k = 1.5*ramp(y,88,122), a = t*1.75-y*.035+.9; return [k*sin(a), k*.3*cos(a)]};
   sleeve('sleeveR', [[120.4,65.4],[116,68.5],[116.4,77],[119.6,86],[123.8,97],[127.4,109],[129.6,117.5],[131.4,125,1],[133.6,119.6,1],[136.4,121.4,1],[138.6,115.6,1],[142.4,117,1],[144,112.6,1],[148,113.2,1],[149.6,107],[147.4,101.4],[140.6,96],[134.4,88],[129,77],[125.4,68]], 1.6,
     [[121.6,74,1.9,7,1.9,-.2],[127.6,89,1.7,9,1.9,-.5],[139.4,102,1.6,7,1.5,-.85],[132.4,103,1,12,-1.4,-.45],[126.4,100,1.1,11,-1.2,-.32],[129.4,107,.9,10,1.3,-.28],[136,110,.9,7,1.2,-.42],[140,111,.8,6,-1.2,-.5],[122.4,85.6,4,.9,-1.4,.5],[126,90,4,.7,-1,.5],[131,120,2,4,-.8,-.2],[122.4,69,2,1.6,1.4]], ['dress','legR','veil','tailR','handR']);
+  bend = null;
 
   /* Choker, tie and square pendant */
   part('tie', () => {band([[95,59.6,1.1],[100,60.8,1.1],[105,59.6,1.1]], D[2]); band([[100,60,1.3],[99.8,66,1.1],[99.6,70,.9]], D[1]); line([[96,59.2,.3],[99,60,.3]],D[5])}, {line:0});
@@ -218,15 +237,23 @@ function draw(){
   id = ids.face;                                                                                                               // eyes sit over the fringe, joined by one dark line
   {const E = ramps.eye, m = {k:INK,K:E[1],w:ramps.skin[5],W:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],l:ramps.skin[2],h:ramps.hair[1]};
     for (let x=96;x<104;x++) px(x,41,ramps.hair[2]);
+    if (lid){stamp(lids[lid][0],85,40,m); stamp(lids[lid][1],102,40,m)} else {
     stamp(['...kkkkkkK..','.kkkKbbbKkk.','kk.wbbaabcw.','k..wWWaaccw.','...wcWaacdw.','...sdccdWs..','....lddl....'],85,40,m);
-    stamp(['..Kkkkkkk..','.kkKbbbKkkk','.wbbaabcwkk','.wWWaaccw.k','.wcWaacdw..','..sdcdWds..','...lddl....'],102,40,m)}
+    stamp(['..Kkkkkkk..','.kkKbbbKkkk','.wbbaabcwkk','.wWWaaccw.k','.wcWaacdw..','..sdcdWds..','...lddl....'],102,40,m)}}
   id = max(...Object.values(ids));
   part('pin', () => stamp(['..h..','..r..','hrgrr','..r..','..r..','..d..'],86,30,{r:RED,h:ramps.misc[6],d:ramps.misc[7],g:ramps.gold[4]}), {line:ramps.hair[0]});           // red cross with a gold centre
   for (const [n,x] of [['bowL',82.4],['bowR',117.6]]) part(n, () => fill([[x-1.2,17.8],[x+1.2,17.4],[x+1.6,21],[x+1.2,25],[x-1,25.4],[x-1.6,21.6]], light('dress',1.6,[[x-.6,20,1.2,2.4,2.4]])));
   for (const [n,x] of [['earringL',85],['earringR',114]]) part(n, () => stamp(['...3...','..434..','.3.3.2.','4433321','.3.2.1.','..322..','...2...','...1...'],x-3,51,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
 }
-draw();
-{const g = $('view').getContext('2d'), im = g.createImageData(W,H); buf.forEach((c,i) => im.data.set(pal[c],i*4)); g.putImageData(im,0,0)}
+/* Shows the drawing. breath 0, 1 or 2 lifts the chest and head by whole pixels, repeating a row at the waist and one under the bust */
+const screen = $('view').getContext('2d'), image = screen.createImageData(W,H), dots = new Uint32Array(image.data.buffer);
+let colours;
+function show(breath=0){
+  colours = colours || pal.map(c => new Uint32Array(new Uint8Array(c).buffer)[0]);
+  for (let y=0;y<H;y++){let from = y; if (breath && y<98) from = min(y+1,97); if (breath>1 && y<85) from = min(y+2,85);
+    for (let x=0;x<W;x++) dots[y*W+x] = colours[buf[from*W+x]]}
+  screen.putImageData(image,0,0);
+}
 
 /* ---- View: drag moves, two fingers or the wheel zoom ---- */
 const cam = {x:100,y:131,z:3}, stage = $('stage'); let auto = 'home';
@@ -245,6 +272,18 @@ stage.onpointermove = e => {const p = fingers.get(e.pointerId); if (!p) return; 
 stage.onpointerup = stage.onpointercancel = e => {if (fingers.delete(e.pointerId) && !auto){cam.z = step(cam.z); place()}};
 stage.addEventListener('wheel', e => {e.preventDefault(); if (abs(e.deltaY)>2) zoom(e.deltaY<0 ? 1.12 : 1/1.12)}, {passive:false});
 new ResizeObserver(fit).observe(stage);
+
+/* ---- Movement: 12 drawings a second, like a game sprite ---- */
+let moving = !matchMedia('(prefers-reduced-motion:reduce)').matches, clock = 0, last = 0, blink = [], nextBlink = 2;
+function frame(ms){
+  if (!moving) return; requestAnimationFrame(frame); if (ms-last<80) return;
+  clock += min(.2,(ms-last)/1000); last = ms;
+  if (clock>nextBlink){blink = ['half','shut','half']; if (Math.random()<.2) blink.push('','half','shut','half'); nextBlink = clock+2.4+Math.random()*3.6}
+  draw(clock, blink.shift()||''); show(round(1-cos(clock*1.5)));
+}
+function run(on){moving = on; $('pause').textContent = on ? 'Pause' : 'Move'; if (on){last = performance.now(); requestAnimationFrame(frame)}}
+$('pause').onclick = () => run(!moving);
+draw(); show(); run(moving);
 
 </script>
 </body>

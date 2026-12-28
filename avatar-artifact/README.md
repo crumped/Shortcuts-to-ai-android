@@ -16,7 +16,8 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: Ful
 | 2 | Hair and face. Tails built from separate pointed locks with loose hairs, and narrower. Smooth fringe with V-shaped gaps, bare left temple with hairpin, visible ear, head turned slightly to the right, softer eyes |
 | 3 | Clothes, hands, boots. Smooth dress front with one diagonal fold, ribs, silver ornaments and open slits. Ragged bell sleeves, flat silver hands, short strapped boots, gaps between arms and waist |
 | 4 | Details. Long loose hairs that leave the tails, narrower half-lowered eyes, hairpin redrawn as a red cross with a gold centre |
-| Next | Movement in this pose: breathing, blinking, hair in the wind |
+| 5 | Movement in this pose. Breathing in whole-pixel steps, blinking at irregular intervals, wind in the hair, veil and sleeves, Pause button. Starts paused when the device asks for reduced motion |
+| Next | Expressions: smile, surprise, sad, sleepy |
 
 ## Measurements
 
@@ -45,3 +46,15 @@ Each round:
 1. Choose one or two areas and enlarge them in the reference.
 2. Edit, then compare side by side at the same scale, full body and face.
 3. Update the table above, commit, and ask Claude to update the existing artifact.
+
+## Movement
+
+The page redraws about 12 times a second. `draw(time, lid)` makes one drawing and `show(breath)` puts it on screen.
+
+| To change | Edit |
+|---|---|
+| Wind strength and delay in the hair | The `swing(...)` calls: size, phase, lag |
+| Veil and sleeves | The `bend = ...` lines just before those parts |
+| Breathing speed | `cos(clock*1.5)` in `frame` |
+| Time between blinks | `nextBlink` in `frame` |
+| Shape of half-closed and closed eyes | `lids` |
