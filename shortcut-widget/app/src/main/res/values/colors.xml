@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#3D5A80</color>
+    <color name="widget_surface">@android:color/system_neutral1_50</color>
+    <color name="button">@android:color/system_accent1_100</color>
+    <color name="on_button">@android:color/system_accent1_900</color>
+</resources>

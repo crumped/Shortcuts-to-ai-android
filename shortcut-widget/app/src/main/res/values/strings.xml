@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Chat Shortcuts</string>
+    <string name="widget_name">Talk, new, current</string>
+    <string name="widget_description">Three buttons that open the Claude app</string>
+    <string name="talk">Talk</string>
+    <string name="new_chat">New</string>
+    <string name="current">Current</string>
+
+    <string name="claude_found">The Claude app is installed.</string>
+    <string name="claude_missing">The Claude app is not installed.</string>
+    <string name="add_widget">Add widget to home screen</string>
+    <string name="add_manually">Touch and hold the home screen, choose Widgets, then Chat Shortcuts.</string>
+    <string name="talk_dictate">Dictate, then pass the text to Claude</string>
+    <string name="talk_open">Open a new chat (tap its mic yourself)</string>
+    <string name="new_chat_mode">New chat</string>
+    <string name="new_code">New Claude Code session</string>
+    <string name="current_help">Leave empty to return to where you left the Claude app, or paste a chat address to always open that chat.</string>
+    <string name="pin_hint">https://claude.ai/chat/…</string>
+    <string name="save_pin">Save</string>
+    <string name="pin_saved">Chat address saved.</string>
+    <string name="pin_cleared">The button will return to the Claude app.</string>
+    <string name="pin_invalid">Use an address like https://claude.ai/chat/… or https://claude.ai/code/…</string>
+    <string name="try_it">Try it</string>
+    <string name="unofficial">Not made or endorsed by Anthropic. This app has no internet access and does not see your Claude account.</string>
+
+    <string name="speak_now">Speak your message</string>
+    <string name="no_speech">No speech recognition app found. Opening a new chat.</string>
+    <string name="copied_instead">Claude did not accept the text. It is on the clipboard, ready to paste.</string>
+</resources>

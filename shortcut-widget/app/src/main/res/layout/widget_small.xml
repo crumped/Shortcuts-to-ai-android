@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="horizontal"
+    android:padding="4dp">
+
+    <ImageButton
+        android:id="@+id/talk"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_margin="4dp"
+        android:layout_weight="1"
+        android:background="@drawable/button_background"
+        android:contentDescription="@string/talk"
+        android:src="@drawable/ic_talk" />
+
+    <ImageButton
+        android:id="@+id/new_chat"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_margin="4dp"
+        android:layout_weight="1"
+        android:background="@drawable/button_background"
+        android:contentDescription="@string/new_chat"
+        android:src="@drawable/ic_new" />
+
+    <ImageButton
+        android:id="@+id/current"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_margin="4dp"
+        android:layout_weight="1"
+        android:background="@drawable/button_background"
+        android:contentDescription="@string/current"
+        android:src="@drawable/ic_current" />
+</LinearLayout>
