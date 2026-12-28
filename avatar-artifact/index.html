@@ -2,451 +2,341 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Pixel avatar</title>
-<meta name="claude:search" content="A full-body 3D pixel-art character in an anime, retro-game style, standing on a gold disc under a huge winged halo, inside a gold ring carried by four golden angels, in violet and magenta clouds. Drag to turn, pinch or scroll to zoom. A black and gold bar opens emotions, moves, views, pixel size and colours.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&display=swap">
+<title>Pixel avatar</title>
+<meta name="claude:search" content="A full-body 2D pixel-art character in an anime, retro-game style with silver twin tails, a black dress and a veil, on a plain background. She breathes and blinks. Drag to turn her slightly, pinch or scroll to zoom. A black and gold bar opens emotions, moves, views and colours.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#ae2dcb;--ink:#ffe39a;--panel:#17100f;--btn:#2b1f1b;--on:#f3c451;--onink:#17100f;--edge:#5d4a2c}
+:root{color-scheme:dark;--ink:#ffe39a;--panel:#17100f;--btn:#2b1f1b;--on:#f3c451;--onink:#17100f;--edge:#5d4a2c}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Pixelify Sans","Courier New",monospace;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
-.stage{position:relative;overflow:hidden}
-#sky,#view{position:absolute;left:0;top:0;display:block;image-rendering:pixelated}
-#view{touch-action:none;cursor:grab}#view:active{cursor:grabbing}
-h1{position:absolute;left:0;right:0;top:9%;margin:0;text-align:center;font-size:clamp(34px,11vw,60px);line-height:1;letter-spacing:.04em;color:#fff3d6;text-shadow:3px 0 #17100f,-3px 0 #17100f,0 3px #17100f,0 -3px #17100f,3px 3px #17100f,-3px 3px #17100f,3px -3px #17100f,-3px -3px #17100f;pointer-events:none}
-h1.off{opacity:0}
-h2{font-size:19px;font-weight:600;margin:16px 0 8px}h2:first-child{margin-top:0}
-#wait{position:absolute;inset:auto 20px 20px;text-align:center;margin:0}
-.sheet{position:absolute;inset:auto 0 0;margin:auto;width:min(100%,720px);max-height:62%;overflow-y:auto;background:var(--panel);padding:14px;border-top:3px solid var(--edge)}
+body{margin:0;background:#7a63c6;color:var(--ink);font:16px/1.4 "Pixelify Sans","Courier New",monospace;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.stage{position:relative;overflow:hidden;touch-action:none;cursor:grab}.stage:active{cursor:grabbing}
+#view{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:pixelated}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sheet{position:absolute;inset:auto 0 0;margin:auto;width:min(100%,720px);max-height:62%;overflow-y:auto;touch-action:pan-y;cursor:auto;background:var(--panel);padding:14px;border-top:3px solid var(--edge)}
 .bar{display:flex;gap:8px;padding:8px;background:var(--panel);border-top:3px solid var(--edge);justify-content:center}
 .bar button{flex:1;max-width:172px;padding-inline:4px}
 .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}
 button{font:600 17px/1.15 "Pixelify Sans","Courier New",monospace;color:inherit;background:var(--btn);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);min-height:46px;padding:8px;cursor:pointer}
 button[aria-pressed=true],button[aria-expanded=true]{background:var(--on);color:var(--onink)}
 :focus-visible{outline:3px solid #fff;outline-offset:1px}
-#moods canvas{display:block;width:64px;height:48px;max-width:100%;margin:0 auto 5px;image-rendering:pixelated}
+#moods canvas{display:block;width:72px;height:48px;max-width:100%;margin:0 auto 5px;image-rendering:pixelated}
 .colour{display:flex;align-items:center;gap:10px;min-height:44px}
 .colour input{width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer}
-#colours{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+#colours{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
 #undo{margin-top:10px;padding-inline:16px}
 </style>
 </head>
 <body>
 <main class="stage" id="stage">
-  <canvas id="sky" aria-hidden="true"></canvas>
-  <canvas id="view" aria-label="3D pixel-art character under a winged halo. Drag to turn, pinch or scroll to zoom, use two fingers to move."></canvas>
-  <h1 id="title">HEAVEN</h1>
-  <p id="wait" role="status">Loading the 3D view…</p>
+  <h1>Pixel avatar</h1>
+  <canvas id="view" width="200" height="260" role="img" aria-label="Pixel-art character with silver twin tails and a black dress"></canvas>
   <section class="sheet" id="s-mood" aria-label="Emotion" hidden><div class="row" id="moods"></div></section>
   <section class="sheet" id="s-move" aria-label="Move" hidden><div class="row" id="moves"></div></section>
   <section class="sheet" id="s-view" aria-label="View" hidden><div class="row">
-    <button id="home">Whole scene</button><button id="body">Figure</button><button id="close">Face</button>
-    <button id="left">Turn left</button><button id="right">Turn right</button><button id="in">Closer</button><button id="out">Further</button></div></section>
-  <section class="sheet" id="s-look" aria-label="Look" hidden>
-    <h2>Pixel size</h2><div class="row" id="grains"></div>
-    <h2>Scene</h2><div class="row" id="scenes"></div>
-    <h2>Colours</h2><div class="row" id="colours"></div>
-    <button id="undo">Original colours</button></section>
+    <button id="home">Full body</button><button id="close">Face</button><button id="in">Closer</button><button id="out">Further</button>
+    <button id="left">Turn left</button><button id="right">Turn right</button><button id="flip">Mirror</button></div></section>
+  <section class="sheet" id="s-look" aria-label="Look" hidden><div class="row" id="colours"></div><button id="undo">Original colours</button></section>
 </main>
 <nav class="bar" id="bar" aria-label="Controls">
   <button data-s="mood" aria-expanded="false" aria-controls="s-mood">Emotion</button><button data-s="move" aria-expanded="false" aria-controls="s-move">Move</button><button data-s="view" aria-expanded="false" aria-controls="s-view">View</button><button data-s="look" aria-expanded="false" aria-controls="s-look">Look</button>
 </nav>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-{
-/* ---- Settings ---- */
-const original = {hair:'#e6dde6', eyes:'#857a9c', skin:'#fae4e0', dress:'#241f28', leggings:'#4b3540', gold:'#edb440'};
-const names = {hair:'Hair', eyes:'Eyes', skin:'Skin', dress:'Dress', leggings:'Leggings', gold:'Gold'};
+'use strict';
+const $ = id => document.getElementById(id), {sin,cos,PI,min,max,abs,round,floor,hypot} = Math;
 const moods = {calm:'Calm',happy:'Happy',wink:'Wink',surprised:'Surprised',sad:'Sad',angry:'Angry',sleepy:'Sleepy'};
 const moves = {idle:'Rest',wave:'Wave',talk:'Talk',walk:'Walk',jump:'Jump',dance:'Dance'};
-const grains = {1:'Detailed','1.5':'Original',2:'Rough',3:'Chunky'}, scenes = {heaven:'Halo and sky',plain:'Avatar only'};
-const state = {mood:'calm', move:'idle', grain:'1.5', v:4, scene:'heaven', colours:{}};
-const palette = {...original};
-const $ = id => document.getElementById(id), {sin, cos, abs, max, min, PI} = Math;
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let clock = 0, started = 0, stale = true, onLook = () => {}, onSize = () => {};
+const original = {hair:'#ddd2e2',eyes:'#8f7fb0',skin:'#f8ddd4',dress:'#2b2433',tights:'#5a414b',gold:'#edb440',background:'#7a63c6'};
+const state = {mood:'calm', move:'idle', flip:false, colours:{...original}}, KEY = 'pixel-avatar-2d';
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+try {const s = JSON.parse(localStorage.getItem(KEY)||'{}'); if (moods[s.mood]) state.mood = s.mood; if (moves[s.move] && !still) state.move = s.move; state.flip = !!s.flip;
+  for (const k in original) if (/^#[0-9a-f]{6}$/i.test(s.colours?.[k])) state.colours[k] = s.colours[k]} catch {}
+const save = () => {try {localStorage.setItem(KEY, JSON.stringify(state))} catch {}};
 
-/* ---- Face: 48 x 48 pixels. An eye is 12 x 12, drawn for the left of the screen and mirrored.
-   k K lashes, s shaded white, w white, B dark iris, i iris, L light iris, p pupil, u lower lashes ---- */
-const eyes = {
-  open:['....kkkkkkk.','..kkKKKKKKkk','.kkKssssssKk','kkKwsBBBBBsk','k.kwBBBBBBBk','..kwBBpppBBw','...wBipppiBw','...wBiipiiBw','...wwiiiiiw.','....wiLLLiw.','....uwLLLwu.','......uuu...'],
-  wide:['....kkkkkkk.','..kkKKKKKKkk','.kkwsssssswk','kkwwwwwwwwwk','k.wwwBBBBwwk','..wwBBppBBww','..wwBippiBww','..wwBiiiiBww','...wwiLLiww.','...wwwwwwww.','....uwwwwwu.','......uuu...'],
-  half:['','','....kkkkkkk.','.kkkKKKKKKkk','kk.kssssssKk','k..wBBpppBBw','...wBipppiBw','...wBiipiiBw','...wwiiiiiw.','....wiLLLiw.','....uwLLLwu.','......uuu...'],
-  shut:['','','','','','','','kk.........k','.kkk.....kkk','..kkKKKKKkk.','k...kkkkk...','.k.k........'],
-  arc: ['','','','....kkkkk...','..kkkKKKkkk.','.kkK.....Kkk','kkk.......kk','.k.........k','k...........','','','']
-};
+/* ---- Colours. Each material is a ramp from dark to light; every pixel holds an index into `pal` ---- */
+const W = 200, H = 260, pal = [[0,0,0,0]], ramps = {}, down = [0];
+const rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const mix = (a,b,k) => a.map((v,i) => round(v+(b[i]-v)*k));
+function buildPalette(){
+  pal.length = 1; down.length = 1; const c = state.colours, dark = rgb('#1c1030'), ink = rgb('#120b1a'), white = [255,255,255];
+  const put = (name, list) => {ramps[name] = list.map((v,i) => {pal.push([...v,255]); down.push(i ? pal.length-2 : pal.length-1); return pal.length-1})};
+  const hair = rgb(c.hair), skin = rgb(c.skin), dress = rgb(c.dress), tights = rgb(c.tights), gold = rgb(c.gold), eye = rgb(c.eyes);
+  put('hair', [mix(hair,rgb('#2c1c46'),.78), mix(hair,rgb('#54407c'),.56), mix(hair,rgb('#7a62a4'),.3), hair, mix(hair,white,.55), mix(hair,white,.95)]);
+  put('skin', [mix(skin,rgb('#7a3a56'),.62), mix(skin,rgb('#b05a72'),.36), mix(skin,rgb('#d88a90'),.2), skin, mix(skin,white,.55)]);
+  put('dress',[mix(dress,ink,.75), mix(dress,ink,.35), dress, mix(dress,rgb('#8f80b4'),.24), mix(dress,rgb('#b5a6d8'),.48)]);
+  put('tights',[mix(tights,ink,.75), mix(tights,ink,.45), tights, mix(tights,rgb('#d9a8a4'),.28), mix(tights,rgb('#f0c8bc'),.5)]);
+  put('gold', [mix(gold,rgb('#4a1f10'),.72), mix(gold,rgb('#7a3a10'),.42), gold, mix(gold,rgb('#fff6c8'),.65)]);
+  put('eye',  [mix(eye,rgb('#160a26'),.75), mix(eye,rgb('#160a26'),.35), eye, mix(eye,white,.6)]);
+  put('misc', [ink, white, rgb('#efe6f2'), rgb('#7c2c46'), rgb('#e27c8c'), rgb('#c3304a'), rgb('#ee9aa0'), rgb('#7fcdf8'), rgb('#f2b7b4'), mix(hair,dark,.62)]);
+  const [ink_,w,s,lip,tongue,red,blush,tear,blush2,brow] = ramps.misc; Object.assign(X, {ink:ink_,w,s,lip,tongue,red,blush,tear,blush2,brow});
+  document.body.style.background = c.background;
+}
+const X = {};
+
+/* ---- Drawing. `part` groups shapes: they share one outline and shapes inside it can be clipped to it ---- */
+const buf = new Uint8Array(W*H), owner = new Uint8Array(W*H), dim = new Uint8Array(W*H);
+let id = 0, box; const ids = {};
+const px = (x,y,c,clip) => {x = floor(x); y = floor(y); if (x<0||y<0||x>=W||y>=H) return; const i = y*W+x; if (clip && owner[i]!==id) return;
+  buf[i] = c; owner[i] = id; dim[i] = 0; if (x<box[0]) box[0]=x; if (y<box[1]) box[1]=y; if (x>box[2]) box[2]=x; if (y>box[3]) box[3]=y};
+function part(name, draw, {line=X.ink, cast}={}){
+  id++; ids[name] = id; box = [W,H,0,0]; const me = id; draw(); const [x0,y0,x1,y1] = box, edge = [];
+  for (let y=max(0,y0-1);y<=min(H-1,y1+1);y++) for (let x=max(0,x0-1);x<=min(W-1,x1+1);x++){const i = y*W+x;
+    if (owner[i]===me){ // shadow on the parts behind
+      if (cast){const j = i+cast.y*W+cast.x; if (j<W*H && owner[j]!==me && !dim[j] && cast.on.some(n => ids[n]===owner[j])){buf[j] = down[buf[j]]; dim[j] = 1}}
+    } else if (line && ((x&&owner[i-1]===me)||(x<W-1&&owner[i+1]===me)||(y&&owner[i-W]===me)||(y<H-1&&owner[i+W]===me))) edge.push(i)}
+  for (const i of edge) buf[i] = line;
+}
+/* Closed smooth outline; a third value of 1 makes that point a sharp corner */
+function smooth(p, closed=true){
+  const out = [], n = p.length, at = i => closed ? p[(i+n)%n] : p[max(0,min(n-1,i))];
+  for (let i=0;i<(closed?n:n-1);i++){const a=at(i-1),b=at(i),c=at(i+1),d=at(i+2), k=b[3]?0:.5, l=c[3]?0:.5, steps=max(2,round(hypot(c[0]-b[0],c[1]-b[1])/1.5));
+    for (let s=0;s<steps;s++){const t=s/steps,t2=t*t,t3=t2*t, h=[2*t3-3*t2+1,t3-2*t2+t,-2*t3+3*t2,t3-t2]; const v=[0,1,2].map(q => h[0]*(b[q]||0)+h[1]*k*((c[q]||0)-(a[q]||0))+h[2]*(c[q]||0)+h[3]*l*((d[q]||0)-(b[q]||0))); out.push(v)}}
+  if (!closed) out.push([...p[n-1]]); return out;
+}
+/* Fills an outline. tone(c, x, y): c runs from 0 at the left edge to 1 at the right edge of each row */
+function fill(points, tone, clip){
+  const p = smooth(points.map(q => [q[0],q[1],0,q[2]])), ys = p.map(q => q[1]);
+  for (let y=floor(min(...ys));y<=max(...ys);y++){const xs = [], Y = y+.5;
+    for (let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length]; if ((a[1]<=Y)!==(b[1]<=Y)) xs.push(a[0]+(Y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
+    xs.sort((a,b) => a-b);
+    for (let i=0;i+1<xs.length;i+=2) for (let x=round(xs[i]);x<round(xs[i+1]);x++) px(x,y,typeof tone==='function' ? tone((x+.5-xs[i])/max(1,xs[i+1]-xs[i]),x,y) : tone, clip)}
+}
+/* A tapered band along a curve of [x, y, half width]. tone(c, u): c from -1 to 1 across, u from 0 to 1 along */
+function band(points, tone, clip){
+  const p = smooth(points,false), n = p.length-1;
+  for (let i=0;i<n;i++){const a=p[i],b=p[i+1], dx=b[0]-a[0], dy=b[1]-a[1], len=hypot(dx,dy)||1; let nx=dy/len, ny=-dx/len; if (nx<0 || (nx===0&&ny<0)) {nx=-nx; ny=-ny}
+    for (let s=0;s<len;s+=.45){const t=s/len, x=a[0]+dx*t, y=a[1]+dy*t, w=max(.3,a[2]+(b[2]-a[2])*t), u=(i+t)/n;
+      for (let q=0,m=Math.ceil(w/.22);q<=m;q++){const c = w*(2*q/m-1); px(x+nx*c, y+ny*c, typeof tone==='function' ? tone(c/w,u,x+nx*c,y+ny*c) : tone, clip)}}}
+}
+const stamp = (rows, x, y, map, mirror) => rows.forEach((r,j) => [...r].forEach((c,i) => map[c]!==undefined && px(x+(mirror ? r.length-1-i : i), y+j, map[c])));
+const pick = (ramp, v) => ramps[ramp][max(0,min(ramps[ramp].length-1,floor(v)))];
+const dither = (x,y) => ((floor(x)+floor(y))&1)*.5; // checkered edge between two tones
+
+/* ---- Face ---- */
+const eyes = { // the eye on the left of the screen; the other one is mirrored
+  open:['..kkkkkk.','.kkkkkkkk','kkk000000','k.w0pp00w','.ww0pp01w','.ww01112w','..w12232w','...2332..','...lll...'],
+  wide:['..kkkkkk.','.kwwwwwwk','kkw0000ww','kw01pp10w','.w01pp10w','.w122221w','.ww1331ww','..wwwwww.','...lll...'],
+  half:['.........','..kkkkkk.','kkkkkkkkk','kkk00000k','k.w0pp01w','.ww01112w','..w12232w','...2332..','...lll...'],
+  shut:['.........','.........','.........','.........','.........','k.......k','kkk...kkk','.kkkkkkk.','.k.kkk...'],
+  arc: ['.........','.........','...kkk...','.kkkkkkk.','kkk...kkk','k.......k','.........','.........','.........']};
 const looks = {
-  calm:     {eye:'open', brow:[0,0], mouth:'calm'},
-  happy:    {eye:'arc',  brow:[-2,0], mouth:'laugh', blush:1},
-  wink:     {eye:'open', right:'shut', brow:[-1,0], mouth:'smile', blush:1},
-  surprised:{eye:'wide', brow:[-3,0], mouth:'round'},
-  sad:      {eye:'half', brow:[0,-3], mouth:'frown', tear:1},
-  angry:    {eye:'half', brow:[0,3],  mouth:'teeth'},
-  sleepy:   {eye:'shut', brow:[1,0],  mouth:'small', blush:1}
-};
-/* x, y, width, height, colour: m lip line, d inside, t tongue, w teeth, q soft lip shade */
-const mouths = {
-  calm: [[22,39,4,1,'m'],[21,39,1,1,'q'],[26,39,1,1,'q'],[22,41,4,1,'q']],
-  small:[[23,39,2,1,'m'],[22,40,4,1,'q']],
-  smile:[[19,37,1,1,'m'],[20,38,1,1,'m'],[21,39,6,1,'m'],[27,38,1,1,'m'],[28,37,1,1,'m'],[22,41,4,1,'q']],
-  laugh:[[18,37,12,1,'m'],[19,38,10,1,'w'],[19,39,10,1,'d'],[20,40,8,1,'d'],[21,41,6,1,'t'],[22,42,4,1,'m'],[18,38,1,1,'m'],[29,38,1,1,'m'],[19,40,1,1,'m'],[28,40,1,1,'m'],[20,41,1,1,'m'],[27,41,1,1,'m']],
-  round:[[22,37,4,1,'m'],[21,38,6,3,'d'],[22,41,4,1,'m'],[22,40,4,1,'t'],[20,38,1,3,'q'],[27,38,1,3,'q']],
-  frown:[[21,39,6,1,'m'],[20,40,1,1,'m'],[27,40,1,1,'m'],[22,41,4,1,'q']],
-  teeth:[[19,38,10,1,'m'],[19,39,10,2,'w'],[21,39,1,2,'q'],[24,39,1,2,'q'],[27,39,1,2,'q'],[19,41,10,1,'m'],[18,39,1,2,'m'],[29,39,1,2,'m']],
-  half: [[21,38,6,1,'m'],[21,39,6,1,'d'],[22,40,4,1,'t'],[23,41,2,1,'m']]
-};
-const mixed = (hex, to, k) => '#'+new THREE.Color(hex).lerp(new THREE.Color(to),k).getHexString();
-function drawFace(ctx, mood, {blink, talk, ground}={}){
-  const f = looks[mood], e = palette.eyes, sk = palette.skin;
-  const ink = {k:'#1f1428', K:'#4a3048', s:mixed(e,'#e6dff0',.72), w:'#ffffff', B:mixed(e,'#1c1030',.62), i:e, L:mixed(e,'#fff4ff',.6), p:'#1a0f26', u:mixed(sk,'#5a3048',.55),
-    m:'#7c3048', d:'#8f2f48', t:'#ee8c98', q:mixed(sk,'#b8607a',.42), c:mixed(sk,'#ec6f8a',.42), C:mixed(sk,'#e0506f',.6), h:mixed(sk,'#8a5a80',.24), n:mixed(sk,'#a86078',.45), T:'#7cc6fa'};
-  ctx.clearRect(0,0,48,48); if (ground){ctx.fillStyle = ground; ctx.fillRect(0,0,48,48)}
-  const r = (x,y,w,h,c) => {ctx.fillStyle = ink[c]; ctx.fillRect(x,y,w,h)};
-  for (let x=5;x<43;x++) r(x,13,1,8+[2,3,2,1,0,1][x%6],'h');                 // shadow of the fringe
+  calm:{eye:'open',brow:[0,0],mouth:'calm'}, happy:{eye:'arc',brow:[-1,0],mouth:'laugh',blush:1}, wink:{eye:'open',right:'arc',brow:[-1,0],mouth:'smile',blush:1},
+  surprised:{eye:'wide',brow:[-2,0],mouth:'round'}, sad:{eye:'half',brow:[0,-2],mouth:'frown',tear:1}, angry:{eye:'half',brow:[1,2],mouth:'teeth'}, sleepy:{eye:'shut',brow:[1,0],mouth:'small',blush:1}};
+const mouths = {calm:['mmm','.q.'], small:['mm'], smile:['m....m','.mmmm.','..qq..'], laugh:['mmmmmmm','mwwwwwm','.mtttm.','..mmm..'], round:['.mm.','mttm','mttm','.mm.'], frown:['.mmm.','m...m'], teeth:['mmmmmm','mwswsm','mmmmmm'], half:['mmmm','mttm','.mm.']};
+function face(F, mood, {blink,talk}={}){ // F gives the screen place of a point on the head at a depth
+  const L = looks[mood], e = ramps.eye, map = {k:X.ink,w:X.w,s:X.s,0:e[0],1:e[1],2:e[2],3:e[3],p:X.ink,l:ramps.skin[1]};
   for (const side of [0,1]){
-    const at = (x,y,w,h,c) => r(side ? 48-x-w : x, y, w, h, c);
-    for (let y=0;y<4;y++) for (let x=0;x<8;x++) if ((x+y)%2 || f.blush&&y>0&&y<3) if (!((y===0||y===3)&&(x<2||x>5))) at(7+x,34+y,1,1,'c'); // cheeks
-    if (f.blush) for (const x of [8,10,12]){at(x+1,34,1,1,'C'); at(x,35,1,2,'C')}
-    let kind = side && f.right || f.eye; if (blink && kind!=='arc') kind = 'shut';
-    eyes[kind].forEach((row,y) => [...row].forEach((c,x) => {if (c!=='.') at(8+x,22+y,1,1,c)}));
-    if (kind!=='shut' && kind!=='arc'){                                       // light comes from one side in both eyes
-      const x = side ? 30 : 12, y = kind==='half' ? 27 : 25;
-      r(x,y,2,kind==='half'?1:2,'w'); r(x+4,y+(kind==='half'?3:6),1,1,'w');
-      at(12,kind==='half'?22:20,6,1,'h');
-    }
+    let k = side && L.right || L.eye; if (blink && k!=='arc') k = 'shut';
+    const [cx,cy] = F(side ? 107.5 : 92.5, 45, 4), x = round(cx)-4, y = round(cy)-1;
+    const [bx,by] = F(side ? 111.5 : 88.5, 54, 3);
+    for (const [i,j] of L.blush ? [[-3,1],[-2,0],[-1,1],[0,0],[1,1],[2,0],[-2,1],[0,1]] : [[-2,0],[0,0],[-1,1],[1,1]]) px(round(bx)+i,round(by)+j,L.blush ? X.blush : X.blush2,true);
+    stamp(eyes[k],x,y,map,side);
+    if (k!=='shut'&&k!=='arc'){const o = k==='half' ? 4 : 3; px(x+2,y+o,X.w); px(x+3,y+o,X.w); px(x+2,y+o+1,X.w); px(x+6,y+o+2,X.s)}
+    if (L.tear && !side && !blink){for (const [i,j] of [[1,8],[1,9],[0,10],[1,10],[2,10],[1,11]]) px(x+i,y+j,X.tear); px(x,y+10,X.w)}
   }
-  r(23,35,1,1,'n'); r(24,36,1,1,'n');                                        // nose
-  if (f.tear && !blink){r(11,33,2,3,'T'); r(10,36,4,3,'T'); r(11,39,2,1,'T'); r(11,36,1,2,'w')}
-  for (const m of mouths[talk ? ['small','half','round','laugh'][talk-1] : f.mouth]) r(...m);
+  const [nx,ny] = F(100,54,6); px(round(nx),round(ny),ramps.skin[1]); px(round(nx)+1,round(ny)+1,ramps.skin[2]);
+  const m = mouths[talk ? ['small','half','round','laugh'][talk-1] : L.mouth], [mx,my] = F(100,58,4.5);
+  stamp(m,round(mx-m[0].length/2),round(my)-(m.length>3?1:0),{m:X.lip,q:ramps.skin[1],w:X.w,s:X.s,t:X.tongue});
 }
-/* Eyebrows are drawn apart, because they show through the fringe */
-function drawBrows(ctx, mood, clear=true){
-  if (clear) ctx.clearRect(0,0,48,48);
-  const [lift, slope] = looks[mood].brow; ctx.fillStyle = mixed(palette.hair,'#4a3058',.48);
-  for (let i=0;i<9;i++){const y = Math.round(18+lift+slope*(i/8)-(slope?0:(i>2&&i<7))+(slope<0?2:slope>0?-1:0)); for (const x of [10+i,37-i]) ctx.fillRect(x,y,1,i>1&&i<8?2:1)}
+function brows(F, mood){
+  const [lift,slope] = looks[mood].brow;
+  for (const side of [0,1]) for (let i=0;i<7;i++){const [x,y] = F(side ? 111-i : 89+i, 41+lift+slope*(i/6)-(slope?slope/2:(i>1&&i<5?1:0)), 4); px(round(x),round(y),X.brow)}
 }
 
-/* ---- Buttons ---- */
-function choices(box, list, key, face){
-  $(box).innerHTML = Object.entries(list).map(([id,name]) => `<button id="${key}-${id}" data-v="${id}">${face?'<canvas width="40" height="30" aria-hidden="true"></canvas>':''}${name}</button>`).join('');
-  $(box).onclick = e => {const t = e.target.closest('button'); if (t) set(key, t.dataset.v)};
-}
-function set(key, value){
-  const lists = {mood:moods, move:moves, grain:grains, scene:scenes};
-  if (!lists[key] || !Object.hasOwn(lists[key], value)) return;
-  state[key] = String(value); if (key==='move') started = clock;
-  if (key==='grain' || key==='scene') onSize();
-  changed();
-}
-function changed(){
-  for (const [box,key] of [['moods','mood'],['moves','move'],['grains','grain'],['scenes','scene']])
-    for (const t of $(box).children) t.setAttribute('aria-pressed', t.dataset.v===state[key]);
-  stale = true;
-  try {localStorage.setItem('pixel-avatar-2', JSON.stringify(state))} catch {}
-  window.claude?.hot?.snapshot(() => state);
-}
-function recolour(){
-  Object.assign(palette, original, state.colours);
-  for (const id in names) $('c-'+id).value = palette[id];
-  const big = document.createElement('canvas'); big.width = big.height = 48;
-  for (const t of $('moods').children){
-    drawFace(big.getContext('2d'), t.dataset.v, {ground:palette.skin});
-    drawBrows(big.getContext('2d'), t.dataset.v, false);
-    t.querySelector('canvas').getContext('2d').drawImage(big, -4, -14);
-  }
-  onLook(); changed();
-}
-$('bar').onclick = e => {
-  const t = e.target.closest('button'); if (!t) return;
-  for (const b of $('bar').children){const open = b===t && b.getAttribute('aria-expanded')!=='true'; b.setAttribute('aria-expanded', open); $('s-'+b.dataset.s).hidden = !open}
-};
-const shut = () => {for (const b of $('bar').children){b.setAttribute('aria-expanded', false); $('s-'+b.dataset.s).hidden = true}};
-addEventListener('keydown', e => e.key==='Escape' && shut());
-/* For an app that shows this page: avatar.mood('happy'), avatar.move('talk') */
-window.avatar = {mood:v => set('mood',v), move:v => set('move',v), moods:Object.keys(moods), moves:Object.keys(moves)};
-
-/* ---- Moves. Turns are [x,y,z]. arm, elbow and leg names end in L or R (left or right of the screen). ---- */
+/* ---- Moves. Angles are in turns of the limb from hanging straight down, positive is outwards ---- */
+const rest = t => {const b = sin(t*1.9); return {y:0, breath:b, hip:0, tilt:.02*sin(t*.7), head:0, armL:[.42+.015*b,.62+.02*b], armR:[.4+.015*b,.58+.02*b], legL:0, legR:0, wind:1}};
 const play = {
-  idle: t => {const s = still ? 0 : sin(t*1.8); return {armL:[-.05,0,-.52-.03*s], armR:[-.05,0,.52+.03*s], elbowL:[-.1,0,-.2], elbowR:[-.1,0,.2], head:[.02*s, still?0:.1*sin(t*.5), 0], y:.5*s}},
-  wave: t => ({armL:[0,0,-.35], elbowL:[-.15,0,-.1], armR:[-.75,0,1.5], elbowR:[-.5,0,1.0+.4*sin(t*8)], head:[0,0,-.1], y:.4*sin(t*3)}),
-  talk: t => ({armL:[-.35,0,-.3], elbowL:[-1.1-.25*sin(t*3),0,.1], armR:[-.35,0,.3], elbowR:[-1.1+.3*sin(t*2.4),0,-.1], head:[.05*sin(t*4),.12*sin(t*1.3),.05*sin(t*2)]}),
-  walk: t => {const s = sin(t*5); return {legL:[s*.3,0,0], legR:[-s*.3,0,0], kneeL:[max(0,cos(t*5))*.7,0,0], kneeR:[max(0,-cos(t*5))*.7,0,0], armL:[-s*.5,0,-.2], armR:[s*.5,0,.2], elbowL:[-.35,0,0], elbowR:[-.35,0,0], y:abs(cos(t*5))*1.4, hips:[0,s*.08,0]}},
-  jump: t => {const p = (t*.9)%1, up = p>.25&&p<.85 ? sin((p-.25)/.6*PI) : 0, dip = p<=.25 ? sin(p/.25*PI) : p>=.85 ? sin((p-.85)/.15*PI)*.6 : 0;
-    return {y:up*20-dip*3.5, legL:[-dip*.3-up*.05,0,0], legR:[-dip*.3-up*.3,0,0], kneeL:[dip+up*.3,0,0], kneeR:[dip+up*1.1,0,0], armL:[-dip*.4,0,-.4-up*1.7], armR:[-dip*.4,0,.4+up*1.7], head:[dip*.15-up*.1,0,0]}},
-  dance: t => {const s = sin(t*4.5), c = cos(t*9); return {y:abs(s)*2.4, spin:s*.5, hips:[0,0,s*.07], armL:[-.3,0,-1.25-.75*s], armR:[-.3,0,1.25-.75*s], elbowL:[0,0,-.6+.4*c], elbowR:[0,0,.6+.4*c], head:[.06*c,-s*.25,-s*.14], legL:[max(0,s)*-.35,0,-.13], legR:[max(0,-s)*-.35,0,.13], kneeL:[max(0,s)*.8,0,0], kneeR:[max(0,-s)*.8,0,0]}}
+  idle: rest,
+  wave: t => ({...rest(t), armR:[1.75,2.75+.32*sin(t*9)], tilt:.07, hip:-1.5}),
+  talk: t => ({...rest(t), armL:[.5+.05*sin(t*2.3),1.15+.18*sin(t*2.9)], armR:[.42,.7+.1*sin(t*3.1)], tilt:.05*sin(t*1.7), talk:[1,2,4,2,3,1,2][floor(t*7)%7]}),
+  walk: t => {const s = sin(t*5.6); return {...rest(t), y:-abs(cos(t*5.6))*2, hip:s*1.5, legL:max(0,s), legR:max(0,-s), armL:[.34+.12*s,.42+.2*s], armR:[.34-.12*s,.42-.2*s], tilt:.02*s, wind:1.4}},
+  jump: t => {const k = (t*.8)%1, air = k>.2&&k<.75 ? sin((k-.2)/.55*PI) : 0, bend = k<.2 ? sin(k/.2*PI) : k>.75 ? sin((k-.75)/.25*PI)*.7 : 0;
+    return {...rest(t), y:-air*13+bend*7, legL:air*.55, legR:air*.8, squat:bend, armL:[.45+air*1.3,.6+air*1.5], armR:[.45+air*1.3,.6+air*1.5], tilt:0, wind:1+air*1.2}},
+  dance: t => {const s = sin(t*4.4), c = sin(t*8.8); return {...rest(t), y:-abs(s)*2, hip:s*4, tilt:-.09*s, legL:max(0,-s)*.35, legR:max(0,s)*.35, armL:[1.2+.5*s,2.3+.35*s+.1*c], armR:[1.2-.5*s,2.3-.35*s+.1*c], wind:1.7}}
 };
 
-function start(saved){
-  if (saved && typeof saved==='object'){
-    for (const [k,l] of [['mood',moods],['move',moves],['grain',grains],['scene',scenes]]) if (Object.hasOwn(l, saved[k])) state[k] = saved[k];
-    if (still) state.move = 'idle';
-    if (saved.v!==4) state.grain = '1.5'; // saved by an earlier design
-    for (const id in names) if (saved.v===4 && /^#[0-9a-f]{6}$/i.test(saved.colours?.[id])) state.colours[id] = saved.colours[id];
-  }
-  choices('moods', moods, 'mood', true); choices('moves', moves, 'move'); choices('grains', grains, 'grain'); choices('scenes', scenes, 'scene');
-  $('colours').innerHTML = Object.entries(names).map(([id,name]) => `<label class="colour"><input type="color" id="c-${id}">${name}</label>`).join('');
-  $('colours').oninput = e => {state.colours[e.target.id.slice(2)] = e.target.value; recolour()};
-  $('undo').onclick = () => {state.colours = {}; recolour()};
-  recolour();
-  let renderer;
-  try {renderer = new THREE.WebGLRenderer({canvas:$('view'), antialias:false, alpha:true})}
-  catch {$('wait').textContent = 'The 3D view could not start in this browser. Try updating it or opening the page in another one.'; return}
+/* ---- The figure, from back to front ---- */
+function draw(pose, t, view, mood, opts){
+  buf.fill(0); owner.fill(0); dim.fill(0); id = 0;
+  const turn = view.turn, nod = view.nod, b = pose.breath*.5, up = pose.y, hx = pose.hip||0, wind = pose.wind;
+  const B = (x,y,d=0) => {const k = max(0,min(1,(142-y)/60)); return [x+hx*(1-k)-hx*.5*k+turn*d*.7, y+up+(y<120 ? b : 0)]}; // body
+  const nx = 100-hx*.5, ny = 68+up+b, c0 = cos(pose.tilt), s0 = sin(pose.tilt);
+  const F = (x,y,d=0) => {const u = (x-100)*(1-abs(turn)*.06)+turn*d, v = y-68+nod*d*.5; return [nx+u*c0-v*s0, ny+u*s0+v*c0]};     // head
+  const P = (f,list,d=0) => list.map(q => [...f(q[0],q[1],q[3]??d), q[2]]);
+  const blow = (u,k) => still ? 0 : sin(t*2.1-u*3.4+k)*u*2.6*wind;
 
-  /* -- Pixel-art materials: four flat shades with a dithered edge, plus a one-pixel dark outline -- */
-  const shared = {time:{value:0}, res:{value:new THREE.Vector2(1,1)}};
-  const sway = 'attribute float sway; uniform float time; vec3 bend(vec3 p){ p.x += sin(time*1.9 + p.y*.09)*sway*2.2; p.z += cos(time*1.5 + p.y*.07)*sway*1.6; return p; }';
-  const mats = {};
-  function shades(id, hex){
-    const c = new THREE.Color(hex), hsl = c.getHSL({}), make = (dh,ds,l) => new THREE.Color().setHSL((hsl.h+dh+1)%1, min(1,max(0,hsl.s+ds)), min(.97,max(.02,l)));
-    if (id==='gold') return [make(-.055,-.1,hsl.l*.42), make(-.025,0,hsl.l*.78), c, make(.02,.1,.86)];
-    if (id==='skin') return [make(-.05,-.35,hsl.l*.8), make(-.03,-.25,hsl.l*.93), c, make(0,0,hsl.l+(1-hsl.l)*.6)];
-    const dark = hsl.l<.35;
-    if (id==='hair') return [make(-.08,.12,hsl.l*.6), make(-.06,.14,hsl.l*.82), c, make(0,0,hsl.l+(1-hsl.l)*.8)];
-    if (id==='feather') return [make(.7,-.35,hsl.l*.72), make(.02,-.3,hsl.l*.87), c, make(0,0,.97)];
-    if (id==='bronze') return [make(-.03,0,hsl.l*.6), make(-.01,0,hsl.l*.85), c, make(.03,.1,hsl.l*1.35)];
-    return [make(.03,.08,hsl.l*(dark?.45:.66)), make(.015,.03,hsl.l*(dark?.75:.85)), c, make(0,0,dark ? hsl.l*1.6+.03 : hsl.l+(1-hsl.l)*.6)];
-  }
-  const fixed = {bronze:'#c07a22', feather:'#f3e2d0', cloth:'#fbf3ee', thread:'#ffffff', pearl:'#d957c8', pin:'#c9304c'};
-  const tone = id => id==='hair2' ? mixed(palette.hair,'#4d3f58',.45) : palette[id]||fixed[id];
-  function mat(id){
-    return mats[id] = mats[id] || new THREE.ShaderMaterial({
-      side:THREE.DoubleSide,
-      uniforms:{...shared, c:{value:shades(id==='hair2'?'hair':id, tone(id))}, shine:{value:id==='gold'?1:id==='hair'?.5:0}, lift:{value:id==='skin'?.15:0}},
-      vertexShader:sway+'varying vec3 n; varying vec3 e; void main(){ vec4 p = modelViewMatrix*vec4(bend(position),1.); n = normalMatrix*normal; e = -p.xyz; gl_Position = projectionMatrix*p; }',
-      fragmentShader:`uniform vec3 c[4]; uniform float shine; uniform float lift; varying vec3 n; varying vec3 e;
-        void main(){ vec3 m = normalize(n); if(!gl_FrontFacing) m = -m; vec3 l = normalize(vec3(-.45,.75,.6));
-          float d = dot(m,l)*.5+.5+lift; d += shine*pow(max(dot(m,normalize(l+normalize(e))),0.),24.)*.5;
-          vec2 g = mod(floor(gl_FragCoord.xy),2.); d += (g.x==g.y ? .018 : -.018);
-          gl_FragColor = vec4(d<.36 ? c[0] : d<.6 ? c[1] : d<.93 ? c[2] : c[3], 1.); }`
-    });
-  }
-  const lines = {}, lineFor = back => lines[back] = lines[back] || new THREE.ShaderMaterial({side:THREE.BackSide, uniforms:{...shared, back:{value:back}}, // back: hides lines between surfaces closer than this
-    vertexShader:sway+'uniform vec2 res; uniform float back; void main(){ vec4 v = modelViewMatrix*vec4(bend(position),1.); gl_Position = projectionMatrix*v; vec4 q = projectionMatrix*vec4(v.xyz*(1.+back/length(v.xyz)),1.); gl_Position.z = q.z/q.w*gl_Position.w; vec2 o = (projectionMatrix*vec4(normalMatrix*normal,0.)).xy; gl_Position.xy += o/max(length(o),.0001)*2./res*gl_Position.w; }',
-    fragmentShader:'void main(){ gl_FragColor = vec4(.09,.05,.12,1.); }'});
-  function add(parent, geo, id, pos=[0,0,0], outline=true, back=0){
-    if (Array.isArray(geo)) geo = join(geo);
-    const m = new THREE.Mesh(geo, mat(id)); m.position.set(...pos); parent.add(m);
-    if (outline) m.add(new THREE.Mesh(geo, lineFor(back)));
-    return m;
-  }
-  function join(list){ // many shapes as one, so phones draw them quickly
-    const pos = [], nor = [], swy = [], idx = [];
-    for (const g of list){const o = pos.length/3, n = g.attributes.position.count;
-      for (const v of g.attributes.position.array) pos.push(v); for (const v of g.attributes.normal.array) nor.push(v);
-      for (let i=0;i<n;i++) swy.push(g.attributes.sway ? g.attributes.sway.getX(i) : 0);
-      for (const i of g.index.array) idx.push(o+i)}
-    const g = new THREE.BufferGeometry(); g.setIndex(idx);
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor,3)); g.setAttribute('sway', new THREE.Float32BufferAttribute(swy,1));
-    return g;
-  }
-  const joint = (parent, x, y, z) => {const g = new THREE.Group(); g.position.set(x,y,z); parent.add(g); return g};
-  const ball = (x,y=x,z=x) => new THREE.SphereGeometry(1,20,14).scale(x,y,z);
-  const lathe = (pts, depth=1, seg=24, from=0, arc=PI*2) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), seg, from, arc).scale(1,1,depth);
-  const limb = (r1,r2,len) => lathe([[.01,0],[r1*.75,-.3],[r1,-1.6],[r2,-len+1.2],[r2*.75,-len],[.01,-len-.4]].reverse());
-  const vec = p => new THREE.Vector3(...p);
-  function strand(points, r, flat=1, loose=0, flatY=1){ // tapered lock of hair along a curve
-    const curve = new THREE.CatmullRomCurve3(points.map(vec)), n = 22, k = 9, g = new THREE.TubeGeometry(curve, n, 1, k, false), a = g.attributes.position, w = [];
-    for (let i=0;i<=n;i++){const u = i/n, c = curve.getPointAt(u), s = r*(.3+.7*sin(min(1,u*3)*PI/2))*Math.pow(1-u,.55)+.05;
-      for (let j=0;j<=k;j++){const q = i*(k+1)+j; a.setXYZ(q, c.x+(a.getX(q)-c.x)*s, c.y+(a.getY(q)-c.y)*s*flatY, c.z+(a.getZ(q)-c.z)*s*flat); w.push(u*u*loose)}}
-    g.setAttribute('sway', new THREE.Float32BufferAttribute(w,1)); g.computeVertexNormals(); return g;
-  }
-  const loosen = (g, top, bottom, k) => {const p = g.attributes.position, w = []; for (let i=0;i<p.count;i++) w.push(max(0,(top-p.getY(i))/(top-bottom))**2*k); g.setAttribute('sway', new THREE.Float32BufferAttribute(w,1)); return g};
+  // Veil, blown to the left
+  part('veil', () => {
+    const w = v => blow(v,1.5);
+    fill([...P(F,[[80,30],[100,20],[120,30],[122,56]],-1), B(123,84), [B(121,103)[0]+w(.5),B(0,103)[1],1], [B(110,106)[0]+w(.6),B(0,107)[1]], [B(98,113)[0]+w(.8),B(0,113)[1]], [B(82,109)[0]+w(.9),B(0,110)[1]], [B(66,115)[0]+w(1.2),B(0,115)[1],1], [B(71,98)[0]+w(.7),B(0,98)[1]], ...P(F,[[76,72],[78,50]],-1)],
+      (c,x,y) => pick('dress', c<.1 ? 2.4 : 1.2+dither(x,y)*(c<.25)));
+    for (const [x,y,X1,Y1] of [[80,66,72,108],[88,80,86,108],[118,64,114,102]]) band([[...B(x,y),1],[...B((x+X1)/2-1,(y+Y1)/2),1.4],[B(X1,Y1)[0]+w(1),B(X1,Y1)[1],.4]], ramps.dress[3], true);
+  });
 
-  /* -- The figure: about 100 units tall, feet at 0 -- */
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 10, 3000), j = {};
-  const figure = joint(scene,0,0,0); j.hips = joint(figure,0,50,0);
-  for (const [s,x] of [['L',-1],['R',1]]){
-    const leg = j['leg'+s] = joint(figure, x*4.7, 50, 0), knee = j['knee'+s] = joint(leg,0,-22,0), foot = j['foot'+s] = joint(knee,0,-23,0);
-    add(leg, limb(4.4,2.8,23), 'leggings');
-    add(leg, lathe([[4.05,-10.6],[4.25,-10.4],[4.35,-8.8],[4.1,-8.6]]), 'dress'); // band above the knee
-    add(knee, limb(2.9,2,22), 'leggings');
-    add(knee, lathe([[2.5,-22],[2.5,-17],[3.2,-8],[3.4,-7],[2.8,-6.6]]), 'dress');
-    for (const y of [-9.5,-13,-16.5]) add(knee, new THREE.TorusGeometry(2.95-(y+9.5)*-.07,.32,5,16).rotateX(PI/2), 'dress', [0,y,0]);
-    add(foot, ball(2.6,2.2,4.6), 'dress', [0,-1.6,1.5]);
-    add(foot, new THREE.BoxGeometry(4.6,1.5,7.8), 'dress', [0,-3.5,1.6]); add(foot, new THREE.BoxGeometry(3.4,2,2.4), 'dress', [0,-3,-2]);
-    const arm = j['arm'+s] = joint(j.hips, x*7.6, 26.4, 0), elbow = j['elbow'+s] = joint(arm,0,-11.5,0);
-    add(arm, limb(2.8,2.2,12.2), 'dress');
-    add(elbow, [ball(1.35,2,1).translate(0,-15.4,.2), strand([[x*.5,-15.6,.2],[x*.9,-17.4,.3],[x*1.4,-19,.6]],.62), strand([[-x*.2,-15.8,.2],[0,-18,.4],[x*.3,-20,.7]],.62), strand([[-x*.9,-15,.4],[-x*1.7,-16.6,.9],[-x*1.8,-17.8,1.2]],.55)], 'skin', [0,0,0], true, .8);
-    add(elbow, limb(1.3,1,15), 'skin');
-    add(elbow, loosen(lathe([[6.6,-14.5],[5.6,-11],[3.4,-4.5],[2.4,0],[1.6,1.2]],.72), 0,-14.5,.35), 'dress');
-    add(elbow, loosen(lathe([[5.6,-13.6],[4.4,-10.5]],.7), 0,-14.5,.35), 'leggings', [0,0,0], false);
-  }
-  add(j.hips, lathe([[9.6,-1],[8.6,5],[6,12.5],[5.6,15],[6.6,19],[7.2,22.4],[7.7,26],[6.2,28.2],[2.5,29]],.7), 'dress');
-  add(j.hips, loosen(lathe([[10.9,-8],[10.5,-5],[9.9,-2],[9.5,0]],.82,30), 0,-8,.12), 'dress');
-  for (const x of [-1,1]) add(j.hips, strand([[x*7,3,6.2],[x*8.3,-3,6.6],[x*8.8,-8.2,6.6]],.42), 'leggings'); // seams at the slits
-  for (const [x,y,z,a] of [[-3,12.5,4.2,-1.6],[2.6,11.4,4.4,1.5],[-2.4,15,4.1,1.2]]) add(j.hips, strand([[x,y,z],[x+a*.9,y-1.4,z+.35],[x+a*2.4,y-1.9,z+.1]],.28), 'leggings', [0,0,0], false); // folds
-  add(j.hips, lathe([[7.1,26.6],[6.2,28.2],[2.4,29.7]],.84), 'skin');
-  add(j.hips, limb(2,2,8), 'skin', [0,34,0]);
-  add(j.hips, lathe([[2.2,30.2],[2.35,30.3],[2.35,31.2],[2.2,31.3]]), 'dress'); // choker
-  for (const x of [-1,1]) add(j.hips, strand([[x*1.6,30.5,1.9],[x*2,28.6,4],[x*.9,26.4,5.9]],.3), 'dress');
-  add(j.hips, new THREE.BoxGeometry(1.9,2.5,.9), 'gold', [0,26,6.2]);
+  // Tails: many overlapping locks, each with a dark side, a lit side and a shine across the bunch
+  const lock = (path, w, k, base=3) => band(path.map(([x,y],i,a) => {const u = i/(a.length-1); return [x+blow(u,k), y+(still?0:cos(t*2.1-u*3+k)*u*1.1*wind), w*min(1,.62+u*1.6)*(u>.55 ? 1-(u-.55)/.45*.93 : 1)]}),
+    (c,u,x,y) => {const v = u+.05*sin(k*9); return pick('hair', c>.6 ? (u<.12 ? 0 : 1) : c>.15 ? base-1 : (abs(v-.27)<.05||abs(v-.62)<.03) && c<0 && c>-.75 ? 5 : u>.8 ? base-1+dither(x,y) : base+(c<-.15 ? .9 : 0)-(u<.07 ? 1 : 0))});
+  const tail = (s, spine) => part(s<0?'tailL':'tailR', () => {
+    const n = 9, line = smooth(spine,false), cut = (o,len,out,k) => Array.from({length:9},(_,i) => {const u = i/8, [x,y,w] = line[round(u*len*(line.length-1))];
+      return F(x-o*w+out*u*u*u*(s<0 ? 1 : -1), y+o*w*.3*(s<0 ? -1 : 1)+abs(out)*u*u*u*.35, -2)});
+    for (const [o,len,out,k] of [[-1.05,.86,-7,3],[1.05,.8,7,5],[.8,.93,4,7]]) lock(cut(o,len,out,k),1.3,s*1.2+k*.12,2);              // loose strands
+    for (const order of [0,1]) for (let k=order;k<n;k+=2) lock(cut((k/(n-1)-.5)*2, .84+.16*abs(sin(k*1.9+s)), sin(k*2.6)*2, k), order ? 2.9 : 3.3, s*1.2+k*.1, order ? 3 : 2);
+  }, {line:ramps.hair[0], cast:{on:['veil'],x:1,y:2}});
+  tail(-1, [[83,33,1],[73,29,3.5],[65,39,6],[60,54,7],[53,67,7.2],[42,78,7],[31,88,6.2],[25,101,4.6],[29,114,2]]);
+  tail(1, [[117,33,1],[127,29,3.5],[134,39,5.6],[137,54,6.2],[142,68,6.2],[150,80,5.8],[156,92,5],[156,105,3.6],[150,115,1.6]]);
 
-  figure.scale.setScalar(.86);
-  const head = j.head = joint(j.hips,0,32.6,0), skull = new THREE.SphereGeometry(1,32,24).scale(8.5,8.8,7.8), sp = skull.attributes.position;
-  for (let i=0;i<sp.count;i++){const y = sp.getY(i); if (y<0){const k = 1-.44*Math.pow(-y/8.8,2.3); sp.setX(i,sp.getX(i)*k); sp.setZ(i,sp.getZ(i)*(1-.18*Math.pow(-y/8.8,2)))}}
-  head.scale.setScalar(1.03); skull.computeVertexNormals(); add(head, skull, 'skin', [0,8.5,0]);
-  const mask = skull.clone().scale(1.015,1.005,1.02), mp = mask.attributes.position, uv = mask.attributes.uv;
-  for (let i=0;i<mp.count;i++) uv.setXY(i, mp.getX(i)/17.4+.5, mp.getY(i)/17.8+.5);
-  mask.setIndex([...mask.index.array].filter((_,i,a) => {const t = i-i%3; return mp.getZ(a[t])>1 && mp.getZ(a[t+1])>1 && mp.getZ(a[t+2])>1}));
-  const layer = (pull) => { // a drawing laid over the front of the head; pull brings it forward through the fringe
-    const ctx = Object.assign(document.createElement('canvas'), {width:48,height:48}).getContext('2d'), map = new THREE.CanvasTexture(ctx.canvas);
-    map.magFilter = THREE.NearestFilter; map.minFilter = THREE.LinearMipmapLinearFilter; map.premultiplyAlpha = true;
-    const m = new THREE.Mesh(mask, new THREE.ShaderMaterial({transparent:true, depthWrite:false, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor,
-      uniforms:{map:{value:map}, pull:{value:pull}},
-      vertexShader:'uniform float pull; varying vec2 u; void main(){ u = uv; vec4 p = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*p; vec4 q = projectionMatrix*vec4(p.xyz*(1.-pull/length(p.xyz)),1.); gl_Position.z = q.z/q.w*gl_Position.w; }',
-      fragmentShader:'uniform sampler2D map; varying vec2 u; void main(){ gl_FragColor = texture2D(map,u,-1.); }'}));
-    m.position.y = 8.5; m.renderOrder = 1+pull; head.add(m); return {ctx, map};
+  // Legs. lift raises the knee towards the viewer
+  const leg = (s, lift, name) => {
+    const hip = B(100+s*8.5,130), sq = (pose.squat||0)*7, air = up<0 && state.move==='jump' ? up : 0;
+    const knee = [100+s*(15.5-lift*3)+hx*.6, 180-lift*13+air+sq*.4], foot = [100+s*(22-lift*6), 230-lift*17+air];
+    part(name, () => {
+      band([[...hip,9.6],[(hip[0]*2+knee[0])/3,(hip[1]*2+knee[1])/3,8.1],[(hip[0]+knee[0]*2)/3+s*.3,(hip[1]+knee[1]*2)/3,6],[knee[0],knee[1],4.7],[knee[0]+s*.8,knee[1]+8,4.8],[foot[0]-s*.6,foot[1]-20,4.6],[...foot,3.4]],
+        (c,u,x,y) => pick('tights', (c<-.72 ? 1 : c<-.45 ? 2+dither(x,y) : c<.05 ? 3.2+(c>-.35&&c<-.12 ? .8 : 0) : c<.5 ? 2+dither(x,y) : 1)-(lift>.2&&u>.45 ? .6 : 0)));
+      const at = k => [hip[0]+(knee[0]-hip[0])*k, hip[1]+(knee[1]-hip[1])*k];                                                 // band above the knee
+      const [ax,ay] = at(.46), [bx,by] = at(.54); band([[ax,ay,7.7],[bx,by,7.2]], (c,u,x,y) => pick('dress', c<-.2&&c>-.6 ? 3 : 1), true);
+      px(knee[0]-1,knee[1]-1,ramps.tights[4],true); px(knee[0]-2,knee[1],ramps.tights[4],true);
+    }, {cast:{on:['legR'],x:1,y:0}});
+    part(name+'Boot', () => {
+      const top = [knee[0]+s*1.4+(foot[0]-knee[0])*.2, knee[1]+(foot[1]-knee[1])*.24];
+      band([[...top,5.6],[top[0]+s*.8,top[1]+8,5.5],[foot[0]-s*.8,foot[1]-15,4.3],[foot[0],foot[1]-3,3.7],[foot[0]+s*.4,foot[1]+5,4.4]], (c,u,x,y) => pick('dress', c<-.75 ? 2 : c<-.35 ? 4-(u>.7) : c<-.05 ? 3 : c<.45 ? 2 : 1));
+      fill([[foot[0]-5,foot[1]+2],[foot[0]+4.6,foot[1]+2],[foot[0]+s*3+5.2,foot[1]+8],[foot[0]+s*3.6+5.4,foot[1]+12,1],[foot[0]+s*3-5.6,foot[1]+12,1],[foot[0]+s*2-5.4,foot[1]+8]], (c,x,y) => pick('dress', y>foot[1]+9.5 ? 1 : c<.45&&c>.15&&y<foot[1]+7 ? 4 : c<.6 ? 2.6 : 1.4));
+      band([[...top,5.8],[top[0],top[1]+1.6,5.8]], ramps.dress[4], true);
+      for (let i=0;i<5;i++){const k = .22+i*.17, x = top[0]+(foot[0]-top[0])*k, y = top[1]+(foot[1]-top[1])*k; for (let j=-2;j<=2;j++) px(x+j,y+(abs(j)>1?1:0),ramps.dress[j%2?4:0],true)}
+    }, {cast:{on:['legL','legR'],x:0,y:1}});
   };
-  const face = layer(.05), brows = layer(3.2);
+  leg(1, pose.legR, 'legR'); leg(-1, pose.legL, 'legL');
 
-  // Hair, veil and jewellery
-  add(head, new THREE.SphereGeometry(8.9,24,16,0,PI*2,0,PI*.56).scale(1,1.04,1).rotateX(-.42), 'hair', [0,9.2,-.2]);
-  const lock = (x,len,lean,r,out) => {const z = Math.sqrt(max(0,79-x*x))*out;
-    return strand([[x*.55,17.7,z*.62],[x*.93,15.6,z*.95],[x+lean*.4,14.8-len*.45,z*1.03],[x+lean,14.8-len,z*.98]],r,.55)};
-  add(head, [[-5.6,6.2,.3],[-3.2,5.6,-.3],[-.9,5.9,.3],[1.3,5.5,-.2],[3.5,5.8,.3],[5.8,6.3,-.2]].map(([x,len,lean]) => lock(x,len+.3,lean,1.1,1)), 'hair2');
-  add(head, [[-7.2,8.4,-.3],[-4.5,5.2,.5],[-2.1,5.3,.4],[.2,4.8,-.4],[2.5,5.2,.3],[4.7,5.1,-.4],[7.3,8.4,.3]].map(([x,len,lean]) => lock(x,len,lean,1.45,1.05)), 'hair');
-  for (const g of [[2.6,.7],[.7,2.6]]) add(head, new THREE.BoxGeometry(g[0],g[1],.7), 'pin', [-4.9,12.9,8.9]).rotation.set(0,-.5,.35); // hairpin
-  const veil = loosen(lathe([[16.5,-15],[14.6,-9],[12,-2],[10.8,4],[10.7,10]],.8,22,PI*.52,PI*.96), 6,-15,.7), vp = veil.attributes.position; // blown to the left
-  for (let i=0;i<vp.count;i++){const k = max(0,(8-vp.getY(i))/23); vp.setX(i, vp.getX(i)-k*k*7)}
-  veil.computeVertexNormals(); add(head, veil, 'dress', [0,1,-.4]);
-  add(head, new THREE.SphereGeometry(10.8,26,16,0,PI*2,0,PI*.5).scale(1,1.0,1).rotateX(-.82), 'dress', [0,9.4,-.6]); // hood
-  for (const x of [-1,1]){
-    add(head, strand([[x*7.4,13,3.6],[x*8.5,8,4.4],[x*8.3,2,4.4],[x*7.4,-5,4.8]],1.7,.7,.25), 'hair');
-    const cross = joint(head, x*8.9, 3.6, 6.4); cross.scale.setScalar(.68); // earring
-    add(cross, ball(.8), 'gold'); add(cross, new THREE.BoxGeometry(1,5,.8), 'gold', [0,-3,.2]); add(cross, new THREE.BoxGeometry(3.6,1,.8), 'gold', [0,-2.4,.2]);
-    for (const [a,b] of [[0,-5.6],[-2,-2.4],[2,-2.4]]) add(cross, ball(.75), 'gold', [a,b,.2]);
-    const tail = j[x<0?'tailL':'tailR'] = joint(head, x*8.6, 15.5, .4);
-    add(tail, new THREE.TorusGeometry(2.1,.8,8,18).rotateY(PI/2).rotateZ(x*.6), 'dress', [x*.6,.2,0]);
-    add(tail, ball(2.3), 'hair', [x*1.6,.7,.2]);
-    // The wind comes from the right, so the left tail is longer and flies further out
-    const path = x<0 ? [[0,0],[-3.6,2],[-7.5,-4],[-10,-14],[-16,-23],[-25,-28],[-23,-38]] : [[0,0],[3.4,1.6],[6.6,-4],[8,-13],[11.5,-21],[17.5,-26],[15,-34]];
-    const lay = (o,k,r,z) => strand(path.map(([a,b],q) => {const u = q/6, w = sin(min(1,u*1.5)*PI/2)*(x<0?4:3.3);
-      return [a+x*o*w+(q===6 ? sin(k*2.4)*2 : 0), b+o*w*.6*(1-u)-(q===6 ? 1+1.8*(1+cos(k*1.9)) : 0), z+sin(k*1.7)*1.3*u]}), r, .7, 1);
-    add(tail, [-1,-.62,-.28,.08,.4,.72,1].map((o,k) => lay(o,k,1.75,.8)), 'hair', [0,0,0], true, .7);
-    add(tail, [-.85,-.45,-.1,.24,.56,.9].map((o,k) => lay(o,k+.5,1.7,-.4)), 'hair2', [0,0,0], true, .7);
-    add(tail, [-1.35,1.35].map((o,k) => lay(o,k+4,.8,0)), 'hair', [0,0,0], true, .7);
-  }
+  part('hood', () => fill([...P(F,[[79,56],[77.5,42],[80.5,28],[89,18.5],[100,15.5],[111,18.5],[119.5,28],[122.5,42],[121,56]],-.5), B(120,80), B(80,80)], (c,x,y) => pick('dress', y>F(0,50)[1] ? (c<.12 ? 2 : 1) : c<.12 ? 3 : c<.4&&y<F(0,24)[1] ? 4 : c<.7 ? 2 : 1)), {cast:{on:['tailL','tailR'],x:0,y:1}});
 
-  /* -- Halo, wings, ring with charms, pedestal -- */
-  const heaven = joint(scene,0,0,0), tilt = joint(heaven,0,125,0), halo = joint(tilt,0,0,0), ring = joint(heaven,0,34,0);
-  tilt.rotation.order = 'YXZ'; // leans towards the viewer
-  const band = (R,r) => new THREE.TorusGeometry(R,r,8,72).rotateX(PI/2);
-  add(halo, band(32,3), 'gold');
-  const feathers = [];
-  for (let k=0;k<10;k++) feathers.push(strand([[k*3,.6,-1],[14+k*3.1,2.2,7-k*.9],[29+k*2.9-(k%3),1+k*.35,18-k*2.3]],3.1,1,0,.35));
-  for (let k=0;k<7;k++) feathers.push(strand([[k*2.6,1.8,-2],[9+k*3.4,3,2-k*.5],[17+k*4,2.6,7-k*1.3]],2.6,1,0,.4));
-  feathers.push(strand([[0,1,-2.4],[22,4,-4.6],[50,4,-4.5]],2.6,1,0,.6));
-  const plume = join(feathers); halo.userData.wings = [];
-  for (let i=0;i<6;i++){
-    const wing = joint(halo,0,0,0); wing.rotation.y = i*PI/3+.42;
-    const root = joint(wing,31,0,0); root.scale.set(.88,1,1); root.userData.k = i; root.userData.a = wing.rotation.y; halo.userData.wings.push(root); add(root, plume, 'feather', [0,0,0], true, 2.4);
-  }
-  add(ring, band(82,2), 'gold');
-  ring.userData.threads = [];
-  for (let i=0;i<4;i++){
-    const a = i*PI/2+2.0, angel = joint(ring, cos(a)*82, 0, sin(a)*82); angel.rotation.y = -a+PI/2; angel.scale.setScalar(.8);
-    add(angel, lathe([[9.4,-19],[9.7,-18],[6.8,-11],[4.2,-4.5],[2.6,.5],[3.4,4],[3.2,6.5],[1.4,8]],1,9), 'gold'); // gown
-    add(angel, ball(4.7), 'gold', [0,11.6,0]);
-    add(angel, new THREE.TorusGeometry(5,1,6,22).rotateX(PI/2), 'gold', [0,19.4,0]);
-    for (const s of [-1,1]){
-      add(angel, strand([[s*3,4.5,0],[s*7,1.5,2],[s*5.6,-1.5,4.4],[s*1.5,-1,5]],1.7), 'gold'); // arms round the ring
-      const lobe = (w,h,x,y,t) => ball(w,h,.9).rotateZ(s*t).translate(s*x,y,-3.4);
-      add(angel, [lobe(9.4,5.8,11,8,.62), lobe(7.4,4.6,10,.5,-.12), lobe(3.4,3,17.5,11.5,0), lobe(3,2.8,16.4,3.5,0)], 'bronze', [0,0,0], true, 2);
-    }
-    const top = new THREE.Vector3(cos(a)*32,91,sin(a)*32), base = new THREE.Vector3(cos(a)*82,15.5,sin(a)*82);
-    const thread = add(ring, new THREE.TubeGeometry(new THREE.LineCurve3(top,base),1,.28,4), 'thread', [0,0,0], false);
-    thread.userData.a = PI/2-a; ring.userData.threads.push(thread);
-  }
-  add(scene, lathe([[.01,-6],[14,-6],[18.5,-4],[19.6,-1.8],[18.8,-.2],[17,-.3],[15.6,-1.4],[.01,-1.4]],1,48), 'gold', [0,0,0], true, 2.5);
-  const pearls = joint(heaven,0,0,0); // turned with the camera, so they stay behind the figure
-  for (const [x,y,z,r] of [[-88,70,-60,8],[-92,92,-60,9],[-74,84,-60,8],[-62,97,-60,6],[-46,112,-60,6],[-38,112,-60,5],[-94,114,-60,7],[68,122,-60,4.5],[70,104,-60,9],[94,92,-60,10],[104,76,-60,8],[88,130,-60,5],[60,74,-60,5]]) add(pearls, ball(r*.72), 'pearl', [x,y,z], false);
+  // Neck and shoulders
+  part('chest', () => {
+    fill([...P(F,[[96,60],[104,60]],0), B(104,70), [...B(108,74)], B(117,78), B(117,88), B(83,88), B(83,78), B(92,74), B(96,70)], (c,x,y) => pick('skin', c>.82 ? 2 : y<B(0,70)[1]&&c>.55 ? 2 : 3+(y>B(0,75)[1]&&c<.4&&c>.12 ? 1 : 0)));
+    for (const s of [-1,1]) band([[...B(100+s*3,79,2),.5],[...B(100+s*10,77.5,2),.4]], ramps.skin[2], true); // collarbones
+  });
 
-  onLook = () => {for (const id in mats) mats[id].uniforms.c.value = shades(id==='hair2'?'hair':id, tone(id)); stale = true};
+  // Dress
+  part('dress', () => {
+    const sway = blow(.45,.4);
+    const hem = (x,y) => {const q = B(x,y); return [q[0]+sway, q[1]]};
+    fill([[...B(84,79),1], [...B(90,83,1)], [...B(100,86,1.5)], [...B(110,83,1)], [...B(116,79),1], B(116.5,88), B(115,96), B(110,107), B(112.5,115), B(118,125), [...hem(123.5,141),1], [...hem(112,144.5)], [...hem(100,143.5)], [...hem(89,145)], [...hem(77,141.5),1], B(82.5,125), B(88,115), B(90.5,107), B(85.5,96), B(83.5,88)],
+      (c,x,y) => {const q = c-turn*.12; return pick('dress', q<.07 ? 1.5 : q<.2 ? 2.5+dither(x,y) : q<.42 ? 3 : q<.62 ? 2 : q<.68 ? 1.6+dither(x,y) : q<.93 ? 1 : 2)});
+    const f = (list, tone, w=.5) => band(list.map(([x,y,v]) => [...(y>125 ? hem(x,y) : B(x,y,1.5)), v||w]), tone, true), d = ramps.dress;
+    f([[87,95,.4],[93,98,1.4],[100,97,.4]], d[1]); f([[100,97,.4],[107,98.5,1.4],[113,94,.4]], d[0]);           // under the bust
+    f([[90,89,1],[93,92,1.6],[95,95,.5]], d[4]); f([[105,89,.8],[107,92,1.1]], d[3]);
+    f([[91,107],[96,109,.8],[103,108]], d[0]); f([[109,109],[104,112,.8],[97,112.5]], d[0]); f([[90,112],[95,114,.8],[101,116]], d[1]); // waist folds
+    f([[92,110,.4],[91,118,1],[89,128,.6]], d[4]); f([[104,116,.4],[106,128,1],[107,143,.5]], d[0]); f([[97,118,.4],[96,130,1],[95,144,.6]], d[1]); f([[112,120,.4],[114,132,.8],[115,142,.4]], d[3]);
+    f([[100,87],[100.3,96],[99.8,106]], d[1],.3);                                                               // seam
+    for (const x of [86,114.5]){f([[x,131,.3],[x+(x<100?-.4:.4),138,.8],[x+(x<100?-1:1),145,1.7]], ramps.tights[2])}                 // slits
+    for (let i=0;i<=30;i++){const k = i/30, x = 84+32*k, y = 79+7*sin(k*PI)**.8; px(...B(x,y,1.5*sin(k*PI)),i%3 ? X.s : X.w,true)}          // lace at the neckline
+  }, {cast:{on:['legL','legR','legLBoot','legRBoot'],x:1,y:3}});
 
-  /* -- Sky: puffs in flat tones, lit from the upper left, on a small canvas -- */
-  function sky(w,h,mid,u){ // mid: height of the figure's feet, u: pixels per unit
-    const s = $('sky'); s.width = w; s.height = h; const g = s.getContext('2d');
-    let seed = 11; const rnd = () => (seed = seed*16807%2147483647)/2147483647;
-    if (state.scene==='plain'){g.fillStyle = '#5c36d6'; g.fillRect(0,0,w,h); return}
-    const Y = v => mid-v*u, disc = (x,y,q,c) => {g.fillStyle = c; g.beginPath(); g.arc(x,y,q,0,7); g.fill()};
-    const puff = (x,y,q,t) => {disc(x,y,q,t[2]); g.save(); g.beginPath(); g.arc(x,y,q,0,7); g.clip(); disc(x+q*.1,y+q*.13,q,t[1]); disc(x+q*.22,y+q*.5,q,t[0]); g.restore()};
-    const bank = (v,q,t,step=.95) => {for (let x=-q*u;x<w+q*u;x+=q*u*step) puff(x+rnd()*q*u*.3, Y(v)+rnd()*q*u*.4, q*u*(.75+.45*rnd()), t)};
-    g.fillStyle = '#2f62e0'; g.fillRect(0,0,w,h);
-    const top = mid/u, low = top-46;
-    bank(top-26,20,['#5a34d0','#7046dc','#9a7cea'],.8); bank(top-42,17,['#5832d2','#653cd8','#7a52e0'],.8);
-    g.fillStyle = '#5a34d4'; g.fillRect(0,Y(low),w,h);
-    for (const [q,c] of [[68,'#6038d8'],[52,'#683fdb'],[34,'#7449de']]) disc(w/2,Y(88),q*u,c);
-    g.strokeStyle = '#8a68e4'; g.lineWidth = 1; for (const [v,a,b] of [[140,118,16],[62,112,13]]){g.beginPath(); g.ellipse(w/2,Y(v),a*u,b*u,0,0,7); g.stroke()}
-    bank(38,11,['#8a34cc','#9c40d6','#b862e4'],.8); bank(29,11,['#a835cc','#b944d8','#cf6ee6'],.8);
-    g.fillStyle = '#ae2dcb'; g.fillRect(0,Y(22),w,h);
-    for (const e of [-1,1]) for (const [x,v,q] of [[92,20,10],[80,14,9],[70,8,7],[96,6,11],[84,2,8],[104,-6,9],[60,14,6]]) puff(w/2+e*x*u, Y(v), q*u, ['#c35bd9','#d67ce4','#ecaaf0']);
-    g.fillStyle = '#ae2dcb'; g.fillRect(0,Y(-6),w,h);
-  }
-
-  /* -- Camera and size -- */
-  const orbit = new THREE.OrbitControls(camera, $('view'));
-  Object.assign(orbit, {enableDamping:true, dampingFactor:.12, minDistance:70, maxDistance:1100, maxPolarAngle:PI*.62});
-  let fit = 380, fresh = true, aim = 68;
-  function look(y, tall, wide, side, up){
-    const d = max(tall, wide/camera.aspect)/(2*Math.tan(PI*14/180));
-    orbit.target.set(0,y,0); camera.position.set(d*side, y+d*up, d*Math.sqrt(1-side*side-up*up)); orbit.update();
-  }
-  const home = () => look(aim, 186, 166, .02, .2);
-  onSize = () => {
-    const box = $('stage'), dpr = devicePixelRatio||1, k = max(1,Math.round(state.grain*dpr))/dpr, w = Math.ceil(box.clientWidth/k), h = Math.ceil(box.clientHeight/k); if (!w || !h) return;
-    renderer.setPixelRatio(1); renderer.setSize(w,h,false); shared.res.value.set(w,h);
-    for (const c of [$('view'),$('sky')]){c.style.width = w*k+'px'; c.style.height = h*k+'px'}
-    camera.aspect = w/h; camera.updateProjectionMatrix();
-    heaven.visible = state.scene==='heaven';
-    const seen = max(186, 166/camera.aspect); aim = 66-(seen-186)*.1; // on tall screens the figure stands above the middle
-    sky(w, h, h/2+aim*h/seen, h/seen); if (fresh) home();
+  // Arms with flared sleeves
+  const arm = (s, [a1,a2], name) => {
+    const S = B(100+s*15.5,81), E = [S[0]+s*sin(a1)*23, S[1]+cos(a1)*23], dx = s*sin(a2), dy = cos(a2), Wr = [E[0]+dx*22, E[1]+dy*22], G = (u,v) => [E[0]+dx*u+dy*v*s, E[1]+dy*u-dx*v*s]; // u along the forearm, v towards the outside
+    const lag = still ? 0 : sin(t*2.1+s)*1.2, hang = max(-1,min(1,dy)); // the sleeve hangs from the wrist
+    part(name+'Hand', () => {
+      band([[...G(16,0),2.3],[...G(23,0),2],[...G(25,.2),2.8],[...G(28,.4),2.6],[...G(30,.2),1.8]], (c,u) => pick('skin', c>.45 ? 2 : 3+(c<-.1)));
+      for (const [v,l] of [[-1.7,34],[-.2,35.5],[1.3,34.5]]) band([[...G(28,v*.8),.9],[...G(l,v*1.25),.5]], v>1 ? ramps.skin[2] : ramps.skin[3]);
+      band([[...G(25,-2),.9],[...G(28,-4.2),.8],[...G(30,-4.4),.4]], ramps.skin[3]);
+    }, {line:ramps.skin[0]});
+    part(name, () => {
+      band([[...S,5.6],[S[0]+s*sin(a1)*9,S[1]+cos(a1)*9,5],[...E,4.2]], (c,u,x,y) => pick('dress', c<-.65 ? 2 : c<-.15 ? 4-(u>.5) : c<.3 ? 2.5+dither(x,y) : 1));
+      const inner = -10-2*hang+lag, outer = 7+lag*.6;
+      fill([[...G(-4,-3.6)], [...G(-4,4)], [...G(8,5)], [...G(18,outer+.5)], [...G(23,outer+2),1], [...G(25.5,1)], [...G(27,inner+1),1], [...G(17,inner+3)], [...G(8,-5)]], (c,x,y) => pick('dress', c<.1 ? 2 : c<.32 ? 3+dither(x,y) : c<.6 ? 2 : 1));
+      band([[...G(2,2),.4],[...G(12,3),1],[...G(22,5),.5]], ramps.dress[4], true); band([[...G(3,-1),.4],[...G(13,-3),1.1],[...G(24,-5),.5]], ramps.dress[0], true);
+      band([[...G(22,outer+2),.9],[...G(24.7,1),.9],[...G(26,inner+1),.9]], (c,u) => floor(u*22)%3 ? ramps.dress[4] : X.s, true); // trim
+    }, {cast:{on:['dress','legL','legR','veil','tailL','tailR'],x:1,y:1}});
   };
-  const watch = new ResizeObserver(() => onSize()); watch.observe($('view').parentNode); onSize();
-  orbit.addEventListener('start', () => fresh = false);
-  function nudge(turn, zoom){
-    fresh = false; const o = camera.position.clone().sub(orbit.target);
-    o.applyAxisAngle(new THREE.Vector3(0,1,0), turn).multiplyScalar(zoom).clampLength(70,1100); camera.position.copy(orbit.target).add(o);
-  }
-  $('left').onclick = () => nudge(-PI/6,1); $('right').onclick = () => nudge(PI/6,1);
-  $('in').onclick = () => nudge(0,.8); $('out').onclick = () => nudge(0,1.25);
-  $('close').onclick = () => {fresh = false; look(70,46,40,.12,.04); shut()};
-  $('body').onclick = () => {fresh = false; look(47,108,84,.1,.1); shut()};
-  $('home').onclick = () => {fresh = true; home(); shut()};
+  arm(-1, pose.armL, 'armL'); arm(1, pose.armR, 'armR');
 
-  $('wait').hidden = true;
-  let last = performance.now(), shown = '', lift = 0, fall = 0;
-  function frame(now){
-    requestAnimationFrame(frame);
-    const dt = min(.05,(now-last)/1000); last = now; clock += dt;
-    const pose = play[state.move](clock-started), ease = 1-Math.exp(-dt*12), before = figure.position.y;
-    for (const name in j) if (!name.startsWith('tail')){
-      const r = j[name].rotation, to = pose[name] || (name==='legL' ? [0,0,-.12] : name==='legR' ? [0,0,.12] : name==='footL' ? [0,0,.12] : name==='footR' ? [0,0,-.12] : [0,0,0]);
-      r.x += (to[0]-r.x)*ease; r.y += (to[1]-r.y)*ease; r.z += (to[2]-r.z)*ease;
-    }
-    figure.position.y += ((pose.y||0)-before)*ease; figure.rotation.y += ((pose.spin||0)-figure.rotation.y)*ease;
-    if (dt>0){fall += ((before-figure.position.y)/dt*.012-lift*.14)*dt*60*.25; fall *= .86; lift = max(-.5,min(.7,lift+fall))} // tails lag behind jumps
-    j.tailL.rotation.z = -lift; j.tailR.rotation.z = lift;
-    if (!still || state.move!=='idle') shared.time.value = clock;
-    if (!still){halo.rotation.y = clock*.1; ring.rotation.y = halo.rotation.y;}
-    halo.userData.wings.forEach(w => {const turn = w.userData.a+halo.rotation.y; w.rotation.x = .5*cos(turn); w.rotation.z = .1*sin(turn)+.03+(still ? 0 : .09*sin(clock*1.6+w.userData.k))});
-    const blink = !still && clock%3.9>3.76, talk = state.move==='talk' ? 1+[0,1,2,1,3,1,0,2][Math.floor(clock*8)%8] : 0, want = blink+'/'+talk;
-    if (stale || want!==shown){drawFace(face.ctx, state.mood, {blink, talk}); drawBrows(brows.ctx, state.mood); face.map.needsUpdate = brows.map.needsUpdate = true; stale = false; shown = want}
-    orbit.update(); const view = orbit.getAzimuthalAngle(); pearls.rotation.y = tilt.rotation.y = view; tilt.rotation.x = .16; $('title').classList.toggle('off', !fresh || camera.aspect>.8 || state.scene==='plain');
-    for (const t of ring.userData.threads) t.visible = cos(t.userData.a+ring.rotation.y-view)<.94; // never across the face
-    renderer.render(scene, camera);
-  }
-  requestAnimationFrame(frame);
+  // Choker and pendant
+  part('choker', () => {band([[...B(96,69.5),1],[...B(100,70.8,.5),1],[...B(104,69.5),1]].map(q => [q[0],q[1],.9]), ramps.dress[1]);
+    for (const s of [-1,1]) band([[...B(100+s*2.5,71),.4],[...B(100+s*4.5,75,1),.4],[...B(100+s,81,2),.4]], ramps.dress[2])}, {line:0});
+  part('pendant', () => stamp(['.3.','332','321','.1.'],...B(99,80.5,2.5).map(round),{3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
+
+  // Head
+  part('head', () => {
+    fill(P(F,[[84.5,40],[85,49],[88,55.5],[94,61],[100,64.3],[106,61],[112,55.5],[115,49],[115.5,40],[112,28],[100,24],[88,28]],1), (c,x,y) => pick('skin', c>.93 ? 2 : c>.84 ? 2.5+dither(x,y) : y>F(0,60.5)[1] ? 2.5+dither(x,y) : 3+(c<.4&&c>.14&&y>F(0,52)[1]&&y<F(0,57)[1] ? 1 : 0)));
+    face(F, mood, opts);
+  }, {line:ramps.skin[0], cast:{on:['chest'],x:1,y:4}});
+  // Hair in front
+  const strand = (pts, w, base=3, shine=.42, d=3.5) => {const q = pts.map(([x,y,e=0]) => F(x,y,d)); band(smooth(q.map(a => [a[0],a[1],0]),false).filter((_,i,a) => i%2===0||i===a.length-1).map((a,i,l) => {const u = i/(l.length-1); return [a[0],a[1],w*(u<.6 ? 1 : 1-(u-.6)/.4*.9)]}),
+    (c,u,x,y) => pick('hair', c>.6 ? 1.2 : c>.15 ? base-1+dither(x,y) : abs(u-shine)<.09 ? 5 : abs(u-shine)<.14 ? 4+dither(x,y) : base+(c<-.2 ? .9 : 0)))};
+  part('hair', () => {
+    fill(P(F,[[82.5,42],[82,34],[87,25.5],[94,21.5],[100,20.8],[106,21.5],[113,25.5],[118,34],[117.5,42],[112,37],[100,34],[88,37]],2.5), (c,x,y) => pick('hair', c<.1||c>.88 ? 2 : 3));
+    const sw = still ? 0 : sin(t*2.1)*.7;
+    strand([[85,30],[82.8,42],[83.4,54],[81.6+sw,66],[83.5+sw,78]],2.6,3,.3,2); strand([[87,29],[85.4,40],[86.4,50],[85.5+sw,59]],1.8,2,.3,2.5);
+    strand([[115,30],[117.2,42],[116.6,54],[118.4+sw,66],[116.8+sw,77]],2.6,3,.3,2); strand([[113,29],[114.8,40],[113.8,50],[114.8+sw,58]],1.7,2,.3,2.5);
+    for (const [a,m,b,y] of [[93,88,90,43],[98,95,96.5,44],[103,103,102,43.5],[108,111,109.5,43]]) strand([[a,22],[m,31],[b,y]],2,2,.45);
+    for (const [a,m,b,y,w] of [[91,85,87,46,2.7],[95,90,93,42.5,2.9],[99,96.5,99.6,46.5,2.7],[102,101.5,105.5,42.5,2.7],[106,108,107.5,45,2.4],[109,114,113,46,2.6]]) strand([[a,22],[m,31],[b,y]],w);
+    band([[...F(99,21,2.5),.4],[...F(99.5,25,3),.4]], ramps.hair[1], true);
+  }, {line:ramps.hair[0], cast:{on:['head'],x:0,y:2}});
+  id++; box = [0,0,0,0]; brows(F, mood);
+  for (const s of [-1,1]) part('bow'+s, () => {const [x,y] = F(100+s*18.5,32,-.5); fill([[x-2.4,y-4],[x+2.4,y-4],[x+3,y],[x+2.2,y+4.5],[x-2.2,y+4.5],[x-3,y]], (c,X_,y_) => pick('dress', c<.4&&y_<y ? 4 : 2-(c>.7)))});
+  part('pin', () => stamp(['.r.','rrr','.r.'],...F(88.5,31,4).map(v => round(v)-1),{r:X.red}));
+  for (const s of [-1,1]) part('ear'+s, () => {const g = ramps.gold, [x,y] = F(100+s*18,58,1); const w = still ? 0 : sin(t*2.4+s)*.8; stamp(['.3.','.2.'],round(x)-1,round(y),{3:g[3],2:g[1]}); stamp(['..3..','.32..','33221','..2..','..2..','..1..'],round(x+w)-2,round(y)+2,{3:g[3],2:g[2],1:g[1]})});
 }
-function boot(live){
-  let saved = live && live.mood ? live : null;
-  if (!saved) try {saved = JSON.parse(localStorage.getItem('pixel-avatar-2'))} catch {}
-  start(saved);
+function show(canvas, crop=[0,0,W,H]){
+  const [x0,y0,w,h] = crop, g = canvas.getContext('2d'), im = g.createImageData(w,h);
+  for (let y=0;y<h;y++) for (let x=0;x<w;x++){const c = pal[buf[(y+y0)*W+x+x0]]; im.data.set(c,(y*w+x)*4)}
+  g.putImageData(im,0,0);
 }
-if (!window.THREE || !THREE.OrbitControls) $('wait').textContent = 'The 3D library did not load. Check your connection and reload the page.';
-else window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+
+/* ---- Panels ---- */
+const group = (el, list, key) => {for (const k in list){const b = document.createElement('button'); b.id = key+'-'+k; b.dataset.v = k;
+    if (key==='mood'){const c = document.createElement('canvas'); c.width = 36; c.height = 24; c.setAttribute('aria-hidden','true'); b.append(c)}
+    b.append(list[k]); b.onclick = () => set(key,k); el.append(b)}};
+group($('moods'),moods,'mood'); group($('moves'),moves,'move');
+for (const k in original){const l = document.createElement('label'); l.className = 'colour'; const i = document.createElement('input'); i.type = 'color'; i.id = 'c-'+k; i.oninput = () => {state.colours[k] = i.value; refresh()}; l.append(i, k[0].toUpperCase()+k.slice(1)); $('colours').append(l)}
+$('undo').onclick = () => {state.colours = {...original}; refresh()};
+let clock = 0, started = 0, dirty = true;
+function set(key, v){state[key] = v; if (key==='move') started = clock; marks(); save(); dirty = true}
+function marks(){for (const key of ['mood','move']) for (const b of $(key+'s').children) b.setAttribute('aria-pressed', b.dataset.v===state[key])}
+function refresh(){buildPalette(); for (const k in original) $('c-'+k).value = state.colours[k];
+  for (const b of $('moods').children){draw({...rest(0),breath:0,tilt:0},0,{turn:0,nod:0},b.dataset.v,{}); show(b.querySelector('canvas'),[82,38,36,24])} save(); dirty = true}
+$('bar').onclick = e => {const t = e.target.closest('button'); if (!t) return;
+  for (const b of $('bar').children){const open = b===t && b.getAttribute('aria-expanded')!=='true'; b.setAttribute('aria-expanded',open); $('s-'+b.dataset.s).hidden = !open}};
+const shut = () => {for (const b of $('bar').children){b.setAttribute('aria-expanded',false); $('s-'+b.dataset.s).hidden = true}};
+addEventListener('keydown', e => {if (e.key==='Escape') shut()});
+
+/* ---- View: drag turns, two fingers or the wheel zoom and move ---- */
+const cam = {x:100,y:131,z:3}, view = {turn:0,nod:0}, aim = {turn:0,nod:0}, stage = $('stage'); let auto = 'home';
+const step = z => {const d = devicePixelRatio||1; return max(1,floor(z*d))/d}; // whole screen pixels keep every art pixel square
+function fit(){const w = stage.clientWidth, h = stage.clientHeight; if (auto==='home') Object.assign(cam,{x:96,y:131,z:step(min(w/160,h/250))}); if (auto==='close') Object.assign(cam,{x:100,y:58,z:step(min(w/84,h/92))}); place()}
+function place(){cam.z = max(1,min(24,cam.z)); cam.x = max(10,min(190,cam.x)); cam.y = max(10,min(250,cam.y)); const d = devicePixelRatio||1, r = v => round(v*d)/d, c = $('view');
+  c.style.transform = `translate(${r(stage.clientWidth/2-(state.flip ? W-cam.x : cam.x)*cam.z)}px,${r(stage.clientHeight/2-cam.y*cam.z)}px) scale(${cam.z})`+(state.flip ? ` translateX(${W}px) scaleX(-1)` : '')}
+const zoom = k => {auto = ''; const z = step(cam.z*k); cam.z = z===cam.z ? cam.z+(k>1 ? 1 : -1)/(devicePixelRatio||1) : z; place()};
+const look = v => {aim.turn = max(-1,min(1,aim.turn+v*(state.flip ? -1 : 1)))};
+$('home').onclick = () => {auto = 'home'; aim.turn = aim.nod = 0; fit(); shut()}; $('close').onclick = () => {auto = 'close'; fit(); shut()};
+$('in').onclick = () => zoom(1.3); $('out').onclick = () => zoom(1/1.3); $('left').onclick = () => look(-.5); $('right').onclick = () => look(.5);
+$('flip').onclick = () => {state.flip = !state.flip; save(); place()};
+const fingers = new Map();
+stage.onpointerdown = e => {if (e.target.closest('.sheet')) return; fingers.set(e.pointerId,[e.clientX,e.clientY]); try {stage.setPointerCapture(e.pointerId)} catch {}};
+stage.onpointermove = e => {const p = fingers.get(e.pointerId); if (!p) return; const dx = e.clientX-p[0], dy = e.clientY-p[1];
+  if (fingers.size===1 && !e.shiftKey){look(dx/130); aim.nod = max(-1,min(1,aim.nod+dy/160))}
+  else {auto = ''; const n = fingers.size, o = [...fingers].find(([i]) => i!==e.pointerId)?.[1]; if (o){const a = hypot(p[0]-o[0],p[1]-o[1]), b = hypot(e.clientX-o[0],e.clientY-o[1]); if (a>10) cam.z *= b/a} cam.x -= dx/n/cam.z*(state.flip ? -1 : 1); cam.y -= dy/n/cam.z; place()}
+  fingers.set(e.pointerId,[e.clientX,e.clientY])};
+stage.onpointerup = stage.onpointercancel = e => {if (fingers.delete(e.pointerId) && !auto){cam.z = step(cam.z); place()}};
+stage.addEventListener('wheel', e => {if (e.target.closest('.sheet')) return; e.preventDefault(); if (abs(e.deltaY)>2) zoom(e.deltaY<0 ? 1.12 : 1/1.12)}, {passive:false});
+new ResizeObserver(fit).observe(stage);
+
+/* ---- Animation: 15 drawings a second, like a game sprite. Poses blend when the move changes ---- */
+let last = 0, now = null; const flat = p => [p.y,p.hip||0,p.tilt,...p.armL,...p.armR,p.legL,p.legR,p.squat||0,p.wind];
+function frame(ms){
+  requestAnimationFrame(frame); if (ms-last<64 && last) return; const dt = min(.2,(ms-last)/1000); last = ms;
+  const calm = still && state.move==='idle'; if (!calm) clock += dt;
+  if (calm && !dirty && abs(aim.turn-view.turn)+abs(aim.nod-view.nod)<.01) return; dirty = false;
+  const pose = play[state.move](calm ? 0 : clock-started), goal = flat(pose), k = now ? min(1,dt*11) : 1; now = goal.map((v,i) => now ? now[i]+(v-now[i])*k : v);
+  const [y,hip,tilt,a,b,c,d,legL,legR,squat,wind] = now;
+  view.turn += (aim.turn-view.turn)*.35; view.nod += (aim.nod-view.nod)*.35;
+  const blink = !calm && (clock%3.7<.14 || (clock%11.1>5 && clock%11.1<5.12));
+  draw({y,hip,tilt,armL:[a,b],armR:[c,d],legL,legR,squat,wind,breath:pose.breath}, calm ? 0 : clock, view, state.mood, {blink,talk:pose.talk}); show($('view'));
 }
+refresh(); marks(); fit(); requestAnimationFrame(frame);
+/* For an app that shows this page: avatar.mood('happy'), avatar.move('talk') */
+window.avatar = {mood:v => {if (moods[v]) set('mood',v)}, move:v => {if (moves[v]) set('move',v)}, moods:Object.keys(moods), moves:Object.keys(moves)};
 </script>
 </body>
 </html>
