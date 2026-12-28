@@ -87,19 +87,21 @@ const pick = (ramp, v) => ramps[ramp][max(0,min(ramps[ramp].length-1,floor(v)))]
 const light = (ramp, base, patches, soft=.7) => (c,x,y) => {let v = base; for (const [px_,py,w,h,k,a=0] of patches){const X_ = x-px_, Y = y-py, u = (X_*cos(a)+Y*sin(a))/w, q = (Y*cos(a)-X_*sin(a))/h; v += k*exp(-(u*u+q*q))} return pick(ramp, v+(grain(x,y)-.5)*soft+.5)};
 let seed = 5; const rnd = () => (seed = seed*16807%2147483647)/2147483647;
 
-/* A bunch of hair along a spine of [x, y, half width]: a dark base, then strands from the shaded side to the lit side.
-   o runs across the bunch: -1 is the outer, lit edge and 1 the inner, shaded edge */
-function bunch(spine, side, count, flyaways){
+/* A bunch of hair along a spine of [x, y, half width], built from separate locks that each end in their own point.
+   A lock is [o, half width, from, to, spread, tone]. o runs across the bunch: -1 is the outer, lit edge and 1 the inner,
+   shaded edge. from and to are places along the spine, spread bends the tip away from the bunch, tone makes it lighter or darker */
+function bunch(spine, side){
   const line = smooth(spine,false), N = line.length-1;
-  const path = (o,from,to,spread=0) => Array.from({length:10},(_,i) => {const t = i/9, k = min(N,round((from+(to-from)*t)*N)), [x,y,w] = line[k], a = line[max(0,k-2)], b = line[min(N,k+2)], dx = b[0]-a[0], dy = b[1]-a[1], l = hypot(dx,dy)||1, off = (o+spread*t*t)*w*side;
+  const path = (o,from,to,spread=0) => Array.from({length:14},(_,i) => {const t = i/13, k = min(N,round((from+(to-from)*t)*N)), [x,y,w] = line[k], a = line[max(0,k-3)], b = line[min(N,k+3)], dx = b[0]-a[0], dy = b[1]-a[1], l = hypot(dx,dy)||1, off = (o*w+spread*t*t*t)*side;
     return [x+dy/l*off, y-dx/l*off]});
-  const taper = (p,w,a=.25,b=.55) => p.map(([x,y],i) => {const t = i/(p.length-1); return [x,y,w*(t<a ? .35+.65*t/a : t>b ? max(.12,1-(t-b)/(1-b)) : 1)]});
-  band(line.map(([x,y,w],i) => [x,y,w*(i>N*.9 ? .6 : .93)]), ramps.hair[2]);
-  const strand = (o,from,to,w,tone,spread) => band(taper(path(o,from,to,spread),w), (c,u) => pick('hair', tone+(c*side>.35 ? -1 : 0)-(u<.06||u>.93 ? 1 : 0)));
-  for (let i=0;i<count;i++){const o = 1-2*i/(count-1), lit = o<-.88 ? 3.4 : o<-.2 ? 5.2 : o<.3 ? 4.3 : 3.1; strand(o*.92, rnd()*.05, .86+rnd()*.14, 1.5+rnd()*.7, lit+(i%3===0 ? -1 : 0), (rnd()-.5)*.25)}
-  for (let i=0;i<count*1.9;i++){const o = rnd()*1.7-.85, a = rnd()*.6; strand(o, a, a+.25+rnd()*.3, .28+rnd()*.35, rnd()<.4 ? 1.2 : rnd()<.6 ? 2.2 : 3.2, .1)}          // gaps between strands
-  for (const [o,a,b,w] of [[-.66,.08,.5,.8],[-.34,.14,.62,.9],[-.8,.4,.8,.6],[.02,.3,.74,.6],[-.5,.5,.92,.7],[-.16,.55,.9,.5]]) strand(o,a,b,w,6.2,0);       // shine
-  for (const [o,a,b,sp] of flyaways) band(taper(path(o,a,b,sp),.75), (c,u) => ramps.hair[u>.7 ? 1 : 2]);
+  const taper = (p,w,a=.12,b=.6) => p.map(([x,y],i) => {const t = i/(p.length-1); return [x,y,max(.3,w*(t<a ? .6+.4*t/a : t>b ? 1-((t-b)/(1-b))**1.4 : 1))]});
+  const hair = (o,from,to,spread,tone,w=.5) => band(taper(path(o,from,to,spread),w,.1,.75), tone);
+  const lock = ([o,w,from,to,spread,tone]) => {
+    band(taper(path(o,from,to,spread),w), (c,u) => {const e = c*side, at = from+(to-from)*u, glow = exp(-(((at-.3)/.13)**2))+exp(-(((at-.68)/.12)**2));
+      return pick('hair', (e<-.66 && at>.24 && o>-.6 ? 2.3 : e<-.3 ? 5.6 : e<.2 ? 6 : e<.45 ? 5 : e<.7 ? 3.6 : 2.2)+tone+(e<.3 ? glow*1.1-.4 : 0)-(at<.05 ? 1.6 : 0)-(u>.9 ? 1 : 0))});
+    if (w>2.5) hair(o-.06, from+.3+rnd()*.1, to-.06, spread*.8, ramps.hair[tone<-1 ? 2 : 4], .6);                                  // one fine line inside each larger lock
+  };
+  return {base:(to=.8) => band(line.slice(0,floor(N*to)).map(([x,y,w],i,a) => [x,y,w*.8*min(1,(a.length-i)/12)]), ramps.hair[1]), lock, hair};
 }
 
 function draw(){
@@ -114,10 +116,14 @@ function draw(){
   });
 
   /* Twin tails, fastened high on the head */
-  part('tailL', () => bunch([[83,20,1.5],[77,23,4.8],[73,34,6.2],[65,48,7.2],[50,57,8.2],[35,66,9.8],[26,79,10.6],[24,92,7.4],[32,102,1.8]], 1, 17,
-    [[-1,.3,.72,-.5],[-1,.42,.86,-.42],[-.9,.55,.95,-.5],[1,.45,.72,.75],[1,.6,.9,.6],[.9,.5,.82,.9]]), {line:ramps.hair[0], cast:{on:['veil'],x:1,y:2}});
-  part('tailR', () => bunch([[117,20,1.5],[123,23,4.6],[129,34,6],[138,48,7],[147,61,8.4],[150,74,8.8],[148,87,6.8],[141,98,1.6]], -1, 15,
-    [[-1,.4,.82,-.45],[-1,.55,.95,-.5],[1,.5,.8,.6],[.9,.6,.95,.7]]), {line:ramps.hair[0], cast:{on:['veil'],x:1,y:2}});
+  {const L = bunch([[83,20,1.4],[77.5,22.5,3.8],[72,33,5],[64,45,5.6],[50,54.5,6.6],[35,63.5,8],[25,76,9],[22,90,7.4],[28,104,2.6]], 1);
+    part('looseL', () => {for (const [o,a,b,sp,t] of [[-1,.3,.74,-5,0],[-1,.42,.86,-4,1],[-1.05,.2,.55,-2.5,1],[1,.42,.74,9,1],[1,.5,.86,8,2],[.8,.62,.97,6,1],[1,.34,.6,5,2]]) L.hair(o,a,b,sp,ramps.hair[t],.6)}, {line:0});
+    part('tailL', () => {L.base(.84); [[-.95,1.5,.08,.84,-3,-1.2],[-.72,3,0,.93,-1.5,-.3],[-.34,3.4,0,1,0,.5],[.08,3.3,0,.98,.5,.1],[.45,2.8,0,.92,2.5,-.8],[.72,2.2,.06,.86,5,-1.4],[.95,1.5,.3,.74,6,-1.9],[.6,1.5,.5,.97,3.5,-.9]].sort((a,b) => a[0]-b[0]).forEach(L.lock);
+      for (const [o,a,b,t] of [[-.55,.12,.7,3],[.27,.06,.84,1],[.6,.14,.8,1]]) L.hair(o,a,b,0,ramps.hair[t],.65)}, {line:ramps.hair[0], cast:{on:['veil'],x:1,y:2}})}
+  {const R = bunch([[117,20,1.4],[122.5,22.5,3.8],[128.6,33,5],[137.4,46,5.4],[145.6,59,6.4],[150,72,7.4],[149.6,86,6.6],[145,101,2.4]], -1);
+    part('looseR', () => {for (const [o,a,b,sp,t] of [[-1,.4,.8,-3.5,1],[-1,.55,.94,-4,0],[1,.45,.8,6,1],[1,.6,.96,6,2],[.8,.7,1,4,1]]) R.hair(o,a,b,sp,ramps.hair[t],.6)}, {line:0});
+    part('tailR', () => {R.base(.84); [[-.95,1.5,.1,.86,-2.5,-1.4],[-.7,2.7,0,.95,-1.5,-.7],[-.3,3,0,1,0,.3],[.1,2.8,0,.97,1,-.5],[.5,2.6,0,.92,3,-1.4],[.8,2,.12,.85,4,-1.9],[.7,1.4,.5,.98,3,-1.2]].sort((a,b) => a[0]-b[0]).forEach(R.lock);
+      for (const [o,a,b,t] of [[-.52,.1,.78,3],[.3,.06,.86,1],[.64,.16,.8,1]]) R.hair(o,a,b,0,ramps.hair[t],.65)}, {line:ramps.hair[0], cast:{on:['veil'],x:1,y:2}})}
 
   /* Legs: sheer tights, so skin shows through where the leg faces the light */
   part('legR', () => {
@@ -186,31 +192,32 @@ function draw(){
 
   /* Head: hood behind, face, ear, then the hair and the front edge of the hood */
   part('hood', () => fill([[82.6,58],[80.6,44],[81.4,30],[86.6,20.5],[94,16.4],[100,15.6],[106,16.4],[114,20.5],[118.8,30],[119.4,44],[117.6,58],[111,62],[104,60],[96,60],[89,62]], light('dress',1,[[92,18,7,2.4,2.4,-.3],[82,38,1.4,9,1.6],[117.8,38,1.2,9,1.2]])), {cast:{on:['tailL','tailR','collar'],x:0,y:1}});
-  part('ear', () => {fill([[86,42.6],[83.2,42],[82.6,45],[84,49.4],[87,50]], ramps.skin[2]); px(84,44.6,ramps.skin[1]); px(84,45.6,ramps.skin[1]); px(84,49,ramps.gold[3])}, {line:0});
-  part('face', () => {
-    fill([[85.2,34],[85,44],[86.4,49],[90,53.4],[95,56.8],[99.4,58.4],[104,56.8],[109.4,53],[112.4,48],[113.2,42],[112.6,32],[99,26]],
-      light('skin',4.1,[[111,50,4,6,-1.5],[104,56.4,5,2,-1],[92,49,5,4,.7],[99,41,14,1.8,-1.1]],.5));
-    for (const [x,y] of [[88,49],[90,49],[92,49],[89,50],[91,50],[106,49],[108,49],[110,49],[107,50],[109,50]]) px(x,y,BLUSH,true);
-    px(99,50,ramps.skin[2]); px(100,51,ramps.skin[2]);
-    for (const [x,y,c] of [[98,54,1],[99,54,0],[100,54,0],[101,54,1],[99,56,2],[100,56,2]]) px(x,y,c ? ramps.skin[c] : LIP);
+  part('ear', () => {fill([[87,41],[83.4,40.6],[82,43.6],[83,47.6],[85.4,50.4],[88,50]], ramps.skin[3]); for (const [x,y,c] of [[84,43,1],[84,44,1],[85,45,1],[84,46,2],[85,47,2],[83,42,4],[84,49,-1],[84,50,-2]]) px(x,y,c<0 ? ramps.gold[c===-1 ? 3 : 2] : ramps.skin[c])}, {line:ramps.skin[0]});
+  part('face', () => { // turned a little towards the right of the screen
+    fill([[85.6,29],[85.6,43],[87.2,48.4],[90.8,53],[96,56.8],[101,58.6],[105.4,56.8],[109.8,52.6],[112.2,47.6],[113,42],[112.4,30],[99,24]],
+      light('skin',4.2,[[112,51,3.4,6,-1.4],[106,57,4,1.8,-1],[93,51,6,4,.6],[100,42.4,14,1.6,-.9]],.45));
+    for (const [x,y] of [[89,50],[90,50],[91,50],[92,50],[90,51],[91,51],[107,50],[108,50],[109,50],[108,51]]) px(x,y,ramps.skin[2],true); px(90,50,BLUSH,true); px(92,51,BLUSH,true); px(108,50,BLUSH,true);
+    px(102,50,ramps.skin[2]); px(102,51,ramps.skin[1]);
+    for (const [x,y,c] of [[100,54,1],[101,54,0],[102,54,0],[103,54,2],[101,56,2],[102,56,2]]) px(x,y,c ? ramps.skin[c] : LIP);
   }, {line:ramps.skin[0], cast:{on:['neck','collar','tie'],x:1,y:3}});
   part('hair', () => {
-    fill([[84,41],[83.4,33],[86.8,25],[93,20.8],[100,19.6],[107,20.8],[113.4,25],[116.6,33],[116.4,46],[113.8,47.6],[112.6,41],[108,39.4],[100,40.4],[92,39.6],[89,36],[86,42]], light('hair',4,[[97,28,7,5,1.5],[100,21,12,1.6,-1.8],[114.6,34,2.4,12,-1],[85,34,2,7,-1.2]]));
-    const lockTone = [5,5.6,6.2,5.2,6.4,5.4,6,4.8,4.4], L = (p,w,t) => band(smooth(p.map(([x,y]) => [x,y,0]),false).map((q,i,a) => {const u = i/(a.length-1); return [q[0],q[1],w*(u<.65 ? 1 : max(.15,1-(u-.65)/.35*.85))]}), (c,u,x,y) => pick('hair', t+(c>.5 ? -2.6 : c>.1 ? -1 : 0)-(u<.14 ? 1.6 : u<.24 ? .7 : 0)-(u>.84 ? .8 : 0)));
-    L([[89.5,24],[86,32],[84.6,41.6]],1.7,4); L([[91.4,23],[87.8,30],[87,37.6]],1.8,5);                                              // short strands by the ear
-    [[94,90.6,90.4,41.4],[96,93.6,93.6,40.6],[98,96.8,96.8,42],[99.6,99.8,100,40.6],[101.4,102.8,103.2,41.8],[103.2,105.8,106.4,40.2],[105.4,108.6,109.4,41.6],[107.4,111.4,112,41]].forEach(([a,b,c,y],i) => L([[a,21.6],[b,30],[c,y]],1.95,lockTone[i]));
-    L([[109.6,23],[114,32],[114.6,47.6]],1.8,5.2); L([[111.6,25],[116,33],[116.4,45]],1.1,3.4);                                      // lock beside the right eye
-    for (const [x,a,b,t,d] of [[91.6,35,40,1,-.6],[93.6,28,34,3,-.3],[95.2,33,41,1,-.3],[97.2,26,33,3,0],[98.8,35,40,2,0],[101.4,31,41,1,.2],[103.4,27,32,3,.3],[104.9,34.5,40,1,.4],[107,29,37,2,.5],[108.8,35,41,1,.5],[111.4,30,40,2,.6]]) line([[x-d,a,.2],[x,(a+b)/2,.3],[x+d*.4,b,.55]],ramps.hair[t]); // gaps
-    line([[88,27,.3],[93,23.4,.4],[100,22.4,.4],[107,23.4,.4],[112,27,.3]],ramps.hair[3]);                                        // shade under the hood
+    fill([[90.4,40],[89,34],[86,31.5],[85.4,28],[88.6,23.4],[94,20.6],[100,19.6],[107,20.8],[113.4,25],[116.6,33],[116.8,46],[114.6,49],[112.8,42],[109,41.4],[100,41.4],[94,41.4]],
+      light('hair',4.9,[[98,27.5,9,5,1.5],[100,20.4,13,1.7,-2.6],[115.6,33,2.2,13,-1.4],[86.6,29,2,4,-1.2]],.5));
+    const V = (x,apex,w,lean,t) => {const h = 41.5-apex; band([[x-lean,apex,.25],[x-lean*.4,apex+h*.5,w*.45],[x,41.5,w]], (c,u) => ramps.hair[u<.3 ? 3 : c<-.2 ? t+1 : t])}; // gaps that open downwards
+    V(92.8,31.5,.8,-.5,1); V(96.4,34.5,.9,-.2,2); V(99.8,30.5,.8,0,1); V(103.4,34,1,.2,1); V(106.8,30,.8,.4,1); V(110.6,32.5,.9,.6,1);
+    for (const [x,a,b,l,t] of [[94.6,28,34,-.4,4],[101.6,27,35,.1,4],[108.6,28,36,.6,3],[90.8,29,38,-.8,6],[92.4,25,33,-.7,6],[107.4,25,33,.5,6],[95.4,24,32,-.4,6],[97.2,29,40,-.2,6],[101,28,39,0,6],[105,33,40,.2,6],[102.8,23.6,31,.2,6]]) line([[x-l,a,.25],[x-l*.3,(a+b)/2,.45],[x,b,.25]],ramps.hair[t]);
+    const L = (p,w,t) => band(smooth(p.map(([x,y]) => [x,y,0]),false).map((q,i,a) => {const u = i/(a.length-1); return [q[0],q[1],max(.35,w*(u<.6 ? 1 : 1-(u-.6)/.4))]}), (c,u) => pick('hair', t+(c>.4 ? -2 : c<-.6 ? -1 : 0)-(u>.85 ? 1 : 0)));
+    L([[110.6,24],[114.2,32],[114.4,49.5]],1.6,5.4); L([[113.4,26],[116.4,34],[116.4,46]],.9,3.2);                                 // lock beside the right eye
+    L([[88,25],[84.8,31],[84,41]],.9,3.6); L([[89.6,25],[88.4,32],[89.4,39.4]],1,5);                                             // strands round the bare temple
   }, {line:ramps.hair[0], cast:{on:['face','ear'],x:0,y:1}});
-  id = ids.face;                                                                                                               // eyes sit over the fringe, as one dark lash line
-  {const E = ramps.eye, m = {k:INK,K:E[1],w:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],W:WHITE,l:ramps.skin[1],h:ramps.hair[1]};
-    stamp(['...kkkkkk...','.kkkkkkkkkk.','kkkbbaaaabK.','kk.wbWWaabw.','.k.wcWaaacw.','...wcbaabcw.','...sdcbbcds.','....ddWddd..','.....lll....'],85,40,m);
-    stamp(['...kkkkkk...','.kkkkkkkkkk.','.KbaaaabbkkK','.wbWWaabw.kk','.wcWaaacw.k.','.wcbaabcw...','.sdcbbcds...','..dddWdd....','....lll.....'],102,40,m);
-    for (let x=97;x<102;x++) px(x,40,ramps.hair[x%2 ? 1 : 2])}
+  id = ids.face;                                                                                                               // eyes sit over the fringe, joined by one dark line
+  {const E = ramps.eye, m = {k:INK,K:E[1],w:ramps.skin[5],W:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],l:ramps.skin[2],h:ramps.hair[1]};
+    for (let x=95;x<104;x++) px(x,40,ramps.hair[2]);
+    stamp(['....kkkkk...','..kkkKKKkk..','.kkkbbbabK..','kk.wbWWabcw.','.k.wcWaabcw.','...wcaabdcw.','...sdcccWds.','....dddddl..','.....lll....'],85,39,m);
+    stamp(['...kkkkk...','..kkKKKkkk.','..KbbabbkkK','.wbWWabcwkk','.wcWaabcw.k','.wcaabdcw..','.sdccWcds..','..lddddd...','....lll....'],102,39,m)}
   id = max(...Object.values(ids));
-  part('pin', () => {stamp(['r.r','.r.','r.r'],86,33,{r:RED}); px(87,36,ramps.gold[3]); px(88,37,ramps.gold[2])}, {line:0});
-  for (const [n,x,s] of [['bowL',82.4,-1],['bowR',117.6,1]]) part(n, () => fill([[x-2.2,17.6],[x+2,17],[x+2.6,21],[x+2,26],[x-1.8,26.4],[x-2.8,22]], light('dress',1.6,[[x-1,20,1.6,2.4,2.2]])));
+  part('pin', () => {stamp(['r.r','.R.','r.r'],86,33,{r:RED,R:ramps.gold[4]}); px(87,37,ramps.gold[3]); px(87,38,ramps.gold[2])}, {line:0});
+  for (const [n,x] of [['bowL',82.4],['bowR',117.6]]) part(n, () => fill([[x-1.2,17.8],[x+1.2,17.4],[x+1.6,21],[x+1.2,25],[x-1,25.4],[x-1.6,21.6]], light('dress',1.6,[[x-.6,20,1.2,2.4,2.4]])));
   for (const [n,x] of [['earringL',85],['earringR',114]]) part(n, () => stamp(['...3...','..434..','.3.3.2.','4433321','.3.2.1.','..322..','...2...','...1...'],x-3,51,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
 }
 draw();

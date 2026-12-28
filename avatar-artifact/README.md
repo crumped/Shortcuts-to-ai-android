@@ -13,7 +13,8 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: Ful
 | Round | Done |
 |---|---|
 | 1 | Proportions, outline, stance and colours measured from the reference. New twin tails, veil, bell sleeves, collar, face, dress, tights and boots |
-| Next ideas | Hair strands and loose tips, eye shape, cloth folds, hands, boots |
+| 2 | Hair and face. Tails built from separate pointed locks with loose hairs, and narrower. Smooth fringe with V-shaped gaps, bare left temple with hairpin, visible ear, head turned slightly to the right, softer eyes |
+| Next ideas | Cloth folds, sleeves, hands, boots |
 
 ## Measurements
 
@@ -31,7 +32,7 @@ Everything is in `index.html`; there is no build step and no library. Only the b
 | To change | Edit |
 |---|---|
 | Colours | `ramps`, each from dark to light |
-| Hair tails | `bunch` and the two spines passed to it |
+| Hair tails | The two spines passed to `bunch`, and the list of locks under each |
 | Any other part | Its `part(...)` block in `draw`, listed from back to front |
 | Light on cloth and skin | The patches passed to `light` |
 | Eyes, pendant, earrings | The letter grids passed to `stamp` |
