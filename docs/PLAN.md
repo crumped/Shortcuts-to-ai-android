@@ -8,11 +8,11 @@ No code is written until the decisions in section 7 are made.
 
 | Step | Result | Done when |
 |---|---|---|
-| 0. Phone checks | Section 6 answered; Java SDK makes one call on Android | Each link recorded as works / does not work |
+| 0. Phone checks | Section 6 answered | Each link recorded as works / does not work |
 | 1. Widget, mode A | Three buttons opening the Claude app | Works from the home screen, including when Claude is closed or not installed |
 | 2. Avatar viewer | Loads GLB at start; rotate, move, zoom, import | Reopens the last avatar after a restart; a damaged file does not crash it |
 | 3. Avatar creation | `avatar.json` format, checker, converter, Claude instructions | A picture becomes an avatar in the viewer |
-| 4. Own chat and voice, mode B | Text chat, history, mic, spoken replies | Mic tap to spoken answer without touching the screen again |
+| 4. Own chat and voice, mode B | Java SDK checked on Android first, then Text chat, history, mic, spoken replies | Mic tap to spoken answer without touching the screen again |
 | 5. Extras | Avatar image in widget, idle and talking animation | - |
 
 Steps 1 to 3 need no API key. Step 4 is the only one that does.
