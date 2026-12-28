@@ -16,14 +16,15 @@ How to turn a reference picture into a moving pixel-art avatar, and how to conti
 8. Face proportions must match the reference.
 9. The body must be as slim as in the reference.
 10. Movement: breathing, blinking, hair in the wind. Breathing must look natural, not like bouncing.
-11. Delivered as an artifact that opens in the Claude app. Keep the same link for every update.
-12. Later: emotions, short animations and an AI avatar, possibly in an Android app.
-13. Each project has its own directory with its workflow described.
+11. The character needs joints with defined movements. Moves must not look like the picture is being stretched or seen through a magnifier.
+12. Delivered as an artifact that opens in the Claude app. Keep the same link for every update.
+13. Later: emotions, short animations and an AI avatar, possibly in an Android app.
+14. Each project has its own directory with its workflow described.
 
 ### Working choices, can be changed
 
 - The character stays modestly dressed. The current one wears full tights where the reference shows bare thighs.
-- The view can be moved and zoomed. Buttons: the moves, the expressions, Body, Face, Closer, Further, Pause.
+- The view can be moved and zoomed. Buttons: the moves, Joints, the expressions, Body, Face, Closer, Further, Pause.
 - One HTML file, no library, no build step.
 - When the device asks for reduced motion, the avatar starts paused.
 
@@ -73,12 +74,40 @@ Measure proportions in rounds 1 and 2. In the first avatar the face and body wid
 - **Expressions:** change eyes, mouth and brows together, and switch while the eyes are shut. Brows over a fringe need light hair around them.
 - **Moves from a video:** ask for a recording attached to the chat, because Instagram links need a login. Take 8 to 12 pictures a second, count the length of one cycle, list what moves sideways, down and late. Then build the move from those numbers.
 - **Changing arm positions:** hide the change behind a short flash instead of bending one drawing into another.
-- **Legs** lean in straight lines. A curve from hip to foot looks like rubber.
+- **Never bend the drawing with smooth waves to make a move.** It looks like a magnifier. Use the skeleton in section 5.
 - **Hair and veil** repeat the head's movement about 0.3 s later at the tips.
 - **Speed:** about 12 drawings a second.
 - **Test for longer than a few seconds.** One bug appeared only after 45 drawings.
 
-## 5. Tools
+## 5. Skeleton
+
+Every move is made by turning joints. Bones keep their length. Nothing is stretched, except a short soft zone at a joint.
+
+| Joint | What it can do | Limit in this avatar |
+|---|---|---|
+| Pelvis | Moves sideways, sinks, tilts | tilt 12° each way, sinks 9 pixels |
+| Waist | Chest turns against the pelvis | 14° each way |
+| Neck | Head tilts; face features move to the side she looks at | 15° each way, 2 pixels |
+| Shoulder | Upper arm turns, shoulder can drop | set by each move |
+| Elbow | Follows from shoulder and wrist, or the forearm swings open | swing 0 to 60° |
+| Wrist | Hand turns with the forearm, or stays fixed on the hip | |
+| Hip | Leg swings sideways | 28° each way |
+| Knee | Follows from hip and foot. A bent leg looks shorter from the front | at most 18% shorter |
+| Ankle, foot | Stands flat, or lifts | 8 pixels |
+| Hair tails | Chain of small bones, each a little later than the one before | -40° to 35° |
+
+Rules:
+
+- Place feet first. A standing foot does not move. Legs spread wide pull the pelvis down.
+- Hands that touch the body are fixed to that body part, and the elbow follows.
+- The pelvis tilts against the chest when the weight goes to one leg.
+- An arm turned away from the viewer may look up to 14% shorter.
+- Before copying a move, mark head, neck, shoulders, elbows, wrists, waist, hips, knees and feet on 8 to 12 pictures of one cycle.
+- For a new picture, set the joints right after round 1 and draw each part so that it can turn around its joint.
+
+In the page, the **Joints** button shows the skeleton. In the code: `joints`, `limits` and `moves`.
+
+## 6. Tools
 
 Run from `avatar-artifact/`. They need Node with Playwright, and Python with Pillow.
 
@@ -93,16 +122,16 @@ Values for the first avatar, also the defaults: `--ref 517,736 --at 100,16 --sca
 
 How the drawing code works and where to change each part is in [README.md](README.md).
 
-## 6. Current state
+## 7. Current state
 
 Rounds 0 to 7 are done, with three moves: clap, dance, pray. The face, body and breathing were corrected after feedback.
 
-- The latest breathing has not been confirmed by the owner yet.
+- The skeleton and the new dance have not been confirmed by the owner yet.
 - The page has been checked in desktop Chromium only, not on a real phone.
 - The boots are 1 to 2 pixels wider than in the reference, so the straps stay visible.
 - The boot tops, lower legs and hairpin shape are guesses, because the picture hides or blurs them.
 - Next: talking without a move, wave, nod.
 
-## 7. Request to copy for a new picture
+## 8. Request to copy for a new picture
 
 > Turn the attached picture into a pixel-art avatar. Follow `avatar-artifact/PICTURE-TO-AVATAR.md`. Start with rounds 0 and 1 only, make it a new artifact in a new directory, and show me the result next to the reference before you continue.

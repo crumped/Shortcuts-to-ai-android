@@ -16,12 +16,23 @@ const out = path.resolve(process.argv[2]||'.'), page = 'file://'+path.resolve(__
         const [film,g] = sheet(W*10,H*4); for (let i=0;i<10;i++){draw(3+i*.36,['','','','half','','','shut','','',''][i],breathAt(i*.48)); show(); g.drawImage($('view'),(i%5)*W*2,floor(i/5)*H*2,W*2,H*2)}
         const names = Object.keys(moods), [faces,f] = sheet(names.length*320,400); names.forEach((n,i) => {draw(0,'',0,n); show(); f.drawImage($('view'),79,16,40,50,i*320,0,320,400)});
         const acts = Object.keys(moves).filter(n => n!=='stand'), [strip,k] = sheet(W*10,acts.length*325); let cut = 0;
-        acts.forEach((n,row) => {for (let i=0;i<8;i++){const T = 4+i*.2; draw(T,'',.3,moves[n].face,n,T); for (let y=0;y<H;y++) if (buf[y*W]||buf[y*W+W-1]) cut++; show(); k.drawImage($('view'),i*250,row*325,250,325)}});
+        acts.forEach((n,row) => {for (let i=0;i<8;i++){const T = 4+i*.1875; draw(T,'',.3,moves[n].face,n,T); for (let y=0;y<H;y++) if (buf[y*W]||buf[y*W+W-1]) cut++; show(); k.drawImage($('view'),i*250,row*325,250,325)}});
+        /* Skeleton: bones keep their length, joints stay inside their limits, feet on the floor do not slip */
+        const wrong = new Set(), len = (a,b) => hypot(a[0]-b[0],a[1]-b[1]); let slow = 0;
+        for (const n of acts) for (let i=0;i<120;i++){
+          const T = 4+i/20, P = moves[n].at(T), t1 = performance.now(); draw(T,'',.3,'calm',n,T); slow += performance.now()-t1; const {legs,arms,chains,waist,neck,head} = skeleton, test = (what,a,b,least,most=1.005) => {const k = a/b; if (!(k>=least && k<=most)) wrong.add(`${n} ${what} ${k.toFixed(2)}`)};
+          test('chest',len(waist,neck),len(joints.waist,joints.neck),.995); test('neck',len(neck,head),len(joints.neck,joints.head),.995);
+          for (const s of ['L','R']){const {rest,now} = legs[s]; test('thigh '+s,len(now[0],now[1]),len(rest[0],rest[1]),limits.knee[0]-.01,1.01); test('shin '+s,len(now[1],now[2]),len(rest[1],rest[2]),limits.knee[0]-.01,1.01);
+            if (abs(now[2][0]-P['foot'+s])>.6 || abs(now[2][1]-(joints['ankle'+s][1]-P['lift'+s]))>.6) wrong.add(`${n} foot ${s} not where it should stand`);
+            const a = arms[s]; test('upper arm '+s,len(a.now[0],a.now[1]),len(a.rest[0],a.rest[1]),.85); test('forearm '+s,len(a.now[1],a.now[2]),len(a.rest[1],a.rest[2]),.8,1.06);
+            const c = chains[s].now, q = tailRest[s]; for (let j=1;j<c.length;j++) test('tail '+s,len(c[j-1],c[j]),len(q[j-1],q[j]),.995)}
+          for (const k of ['pelvis','waist','neck','look','sink']) if (P[k]<limits[k][0] || P[k]>limits[k][1]) wrong.add(`${n} ${k} over its limit`)}
+        slow /= acts.length*120; const skeletonFaults = [...wrong];
         draw(); show(); const [one,q] = sheet(W,H); q.drawImage($('view'),0,0);
         const first = hash(); let bad = 0; const t = performance.now(); for (let i=0;i<600;i++){draw(); if (hash()!==first) bad++}
-        return {bad,ms:(performance.now()-t)/600,film:film.toDataURL(),faces:faces.toDataURL(),strip:strip.toDataURL(),cut,one:one.toDataURL()}});
+        return {bad,ms:(performance.now()-t)/600,film:film.toDataURL(),faces:faces.toDataURL(),strip:strip.toDataURL(),cut,skeletonFaults,slow,one:one.toDataURL()}});
       say(!r.bad,`same frame drawn 600 times, ${r.bad} differ`); say(r.ms<40,`${r.ms.toFixed(1)} ms per drawing`);
-      save('film.png',r.film); save('faces.png',r.faces); save('moves.png',r.strip); say(!r.cut,'no move touches the edge of the drawing'); save('drawing.png',r.one); await p.screenshot({path:path.join(out,'desktop.png')})}),
+      save('film.png',r.film); save('faces.png',r.faces); save('moves.png',r.strip); say(!r.skeletonFaults.length,`skeleton: bones keep their length, joints within limits ${r.skeletonFaults.slice(0,8).join('; ')}`); say(r.slow<40,`${r.slow.toFixed(1)} ms per drawing in the moves`); say(!r.cut,'no move touches the edge of the drawing'); save('drawing.png',r.one); await p.screenshot({path:path.join(out,'desktop.png')})}),
     open({viewport:{width:390,height:780},deviceScaleFactor:2},'phone', async p => {
       const a = await hash(p); await p.waitForTimeout(500); say(a!==await hash(p),'moves'); await p.click('#pause'); await p.waitForTimeout(150);
       const c = await hash(p); await p.waitForTimeout(400); say(c===await hash(p),'Pause stops it');
