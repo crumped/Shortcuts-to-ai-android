@@ -76,7 +76,7 @@ Viewer: one finger rotates, two fingers move, pinch zooms, double tap resets. Th
 
 - One repository and one app: the widget, chat and avatar share settings, and the avatar can later react during voice chat.
 - Kotlin, Jetpack Compose, compile/target SDK 37, min SDK 31.
-- Widget: Jetpack Glance. RemoteCompose is newer, but Google recommends Glance for most production widgets [12].
+- Widget: Jetpack Glance 1.2.0 (stable). RemoteCompose is still alpha, and Google recommends Glance for most production widgets [12].
 - 3D: SceneView 4.85.0 (Filament underneath).
 - Claude: official Java SDK (3.27.0). Its README does not mention Android, so check this first; the fallback is plain HTTPS.
 - Model: Claude Opus 5.6 by default, changeable in settings. A short exchange (2,000 tokens in, 300 out) costs about $0.014 at $4/$20 per million tokens, plus thinking tokens. Opus 5.6 requires 30-day data retention.
