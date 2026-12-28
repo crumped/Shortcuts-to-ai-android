@@ -2,6 +2,21 @@
 
 Status: proposal, no code yet. Facts checked 2026-12-28. Items marked **(test on phone)** are not confirmed by official documentation.
 
+## Work plan
+
+No code is written until the decisions in section 7 are made.
+
+| Step | Result | Done when |
+|---|---|---|
+| 0. Phone checks | Section 6 answered; Java SDK makes one call on Android | Each link recorded as works / does not work |
+| 1. Widget, mode A | Three buttons opening the Claude app | Works from the home screen, including when Claude is closed or not installed |
+| 2. Avatar viewer | Loads GLB at start; rotate, move, zoom, import | Reopens the last avatar after a restart; a damaged file does not crash it |
+| 3. Avatar creation | `avatar.json` format, checker, converter, Claude instructions | A picture becomes an avatar in the viewer |
+| 4. Own chat and voice, mode B | Text chat, history, mic, spoken replies | Mic tap to spoken answer without touching the screen again |
+| 5. Extras | Avatar image in widget, idle and talking animation | - |
+
+Steps 1 to 3 need no API key. Step 4 is the only one that does.
+
 ## 1. What is possible
 
 | Goal | Verdict | Why |
@@ -82,20 +97,7 @@ Viewer: one finger rotates, two fingers move, pinch zooms, double tap resets. Th
 - Model: Claude Opus 5.6 by default, changeable in settings. A short exchange (2,000 tokens in, 300 out) costs about $0.014 at $4/$20 per million tokens, plus thinking tokens. Opus 5.6 requires 30-day data retention.
 - Storage: Room for conversations, app files for avatars.
 
-## 6. Steps
-
-| Step | Result | Done when |
-|---|---|---|
-| 0. Phone checks | Section 7 answered; Java SDK makes one call on Android | Each link recorded as works / does not work |
-| 1. Widget, mode A | Three buttons opening the Claude app | Works from the home screen, including when Claude is closed or not installed |
-| 2. Avatar viewer | Loads GLB at start; rotate, move, zoom, import | Reopens the last avatar after a restart; a damaged file does not crash it |
-| 3. Avatar creation | `avatar.json` format, checker, converter, Claude instructions | A picture becomes an avatar in the viewer |
-| 4. Own chat and voice, mode B | Text chat, history, mic, spoken replies | Mic tap to spoken answer without touching the screen again |
-| 5. Extras | Avatar image in widget, idle and talking animation | - |
-
-Steps 1 to 3 need no API key. Step 4 is the only one that does.
-
-## 7. Phone checks
+## 6. Phone checks
 
 With USB debugging on and the Claude app installed:
 
@@ -108,7 +110,7 @@ With USB debugging on and the Claude app installed:
 3. With a chat open, go to the home screen and run the third. Does it return to that chat? Repeat after swiping Claude away.
 4. Copy a chat's address from claude.ai in a browser and open it on the phone. Does it open in the app? If so, "current chat" can be a chat you pin.
 
-## 8. Decisions needed
+## 7. Decisions needed
 
 1. Which Claude plan? On Max or Ultra, mode B can run on the monthly credits. They expire each month, and the linked Console organization cannot be changed without support.
 2. Is mode A's extra tap for voice acceptable, or is mode B needed?
