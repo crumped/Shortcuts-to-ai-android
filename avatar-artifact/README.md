@@ -2,13 +2,13 @@
 
 A full-body character in 2D pixel art, on a plain background, as a web page that opens in the Claude app or a browser. No AI is called from the page.
 
-**Current stage: one pose with gentle movement, improved in rounds against a reference picture.** Expressions are back since round 9. Moves come in later rounds.
+**Current stage: one pose with gentle movement, improved in rounds against a reference picture.** Expressions are back since round 9. Moves are back since round 10.
 
 To continue this avatar or convert another picture, follow [PICTURE-TO-AVATAR.md](PICTURE-TO-AVATAR.md).
 
 ## Usage
 
-Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: five expressions, then Body, Face, Closer, Further, Pause. To change her, tell Claude what looks wrong; it updates the same link.
+Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: four moves, five expressions, then Body, Face, Closer, Further, Pause. To change her, tell Claude what looks wrong; it updates the same link.
 
 ## Rounds
 
@@ -23,7 +23,8 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: fiv
 | 7 | Slimmer body, widths measured on the grid. Narrower upper arms, underbust, thighs, knees, calves and boots; the leg curves in at the knee |
 | 8 | Breathing rebuilt. Ribs widen, shoulders and arms lift, waist stretches, head and hips stay steady; 1.7 s in, 2.3 s out, 0.8 s rest |
 | 9 | Expressions: calm, smile, surprised, sad, sleepy. Own eyes, mouth and brows, own breathing speed and blinking; the change happens behind a blink |
-| Next | Short animations: wave, nod, talking mouth |
+| 10 | Moves timed from a video of the same character: clap and sing (1.25 s), dance with hands on hips (1.5 s), pray (2 s). Gold flash between moves; hair and veil follow the head a moment later |
+| Next | Talking mouth without a move, wave, nod |
 
 ## Measurements
 
@@ -65,6 +66,8 @@ The page redraws about 12 times a second. `draw(time, lid, breath)` makes one dr
 | Breathing size | `chest` and `arm` |
 | Time between blinks | `gap` in `moods` |
 | Shape of half-closed and closed eyes | `lids` |
+| Moves: timing, sway, steps | `moves` |
+| Arms of the moves | The block `Arms of the moves` in `draw` |
 | Expressions | `moods`: eyes, mouth, brows, blush, breathing speed, blinking |
 
-From outside the page, for example in the planned app: `avatar.mood('smile')`. `avatar.moods` lists the names.
+From outside the page, for example in the planned app: `avatar.mood('smile')`. `avatar.move('dance')` starts a move. `avatar.moods` and `avatar.moves` list the names.

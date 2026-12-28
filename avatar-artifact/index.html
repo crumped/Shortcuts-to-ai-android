@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pixel avatar</title>
-<meta name="claude:search" content="A full-body 2D pixel-art character in an anime, retro-game style, on a plain background, breathing and blinking while her hair, veil and sleeves move in the wind: silver wind-blown twin tails, black veil and dress with wide bell sleeves, sheer tights and boots. Drag to move, pinch or scroll to zoom. Expressions: calm, smile, surprised, sad and sleepy. Buttons for body, face, closer, further and pause.">
+<meta name="claude:search" content="A full-body 2D pixel-art character in an anime, retro-game style, on a plain background, breathing and blinking while her hair, veil and sleeves move in the wind: silver wind-blown twin tails, black veil and dress with wide bell sleeves, sheer tights and boots. Drag to move, pinch or scroll to zoom. Moves: clap and sing, dance, pray. Expressions: calm, smile, surprised, sad and sleepy. Buttons for body, face, closer, further and pause.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#ffe39a;--panel:#17100f;--btn:#2b1f1b;--on:#f3c451;--onink:#17100f;--edge:#5d4a2c}
@@ -15,7 +15,7 @@ body{margin:0;background:#7a63c6;color:var(--ink);font:16px/1.4 "Pixelify Sans",
 .stage{position:relative;overflow:hidden;touch-action:none;cursor:grab}.stage:active{cursor:grabbing}
 #view{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:pixelated}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.bars{display:grid;gap:8px;padding:8px;background:var(--panel);border-top:3px solid var(--edge)}
+.bars{display:grid;gap:6px;padding:8px;background:var(--panel);border-top:3px solid var(--edge)}
 .bar{display:flex;gap:6px;justify-content:center}
 .bar button{flex:1 1 auto;max-width:150px;padding-inline:2px;font-size:clamp(14px,4vw,17px)}
 button{font:600 17px/1.15 "Pixelify Sans","Courier New",monospace;color:inherit;background:var(--btn);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);min-height:46px;padding:8px;cursor:pointer}
@@ -29,6 +29,7 @@ button[aria-pressed=true],button[aria-expanded=true]{background:var(--on);color:
   <canvas id="view" width="200" height="260" role="img" aria-label="Pixel-art character with silver twin tails, a black veil and a black dress"></canvas>
 </main>
 <div class="bars">
+<div class="bar" role="group" aria-label="Move"><button data-move="stand" aria-pressed="true">Stand</button><button data-move="clap" aria-pressed="false">Clap</button><button data-move="dance" aria-pressed="false">Dance</button><button data-move="pray" aria-pressed="false">Pray</button></div>
 <div class="bar" role="group" aria-label="Expression"><button data-mood="calm" aria-pressed="true">Calm</button><button data-mood="smile" aria-pressed="false">Smile</button><button data-mood="surprised" aria-pressed="false">Surprised</button><button data-mood="sad" aria-pressed="false">Sad</button><button data-mood="sleepy" aria-pressed="false">Sleepy</button></div>
 <nav class="bar" aria-label="View"><button id="home">Body</button><button id="close">Face</button><button id="in">Closer</button><button id="out">Further</button><button id="pause">Pause</button></nav>
 </div>
@@ -52,7 +53,8 @@ const [INK,WHITE,RED,BLUSH,LIP] = ramps.misc, X = {ink:INK};
 /* ---- Drawing. `part` groups shapes: they share one outline and shapes inside it can be clipped to it ---- */
 const buf = new Uint8Array(W*H), owner = new Uint8Array(W*H), dim = new Uint8Array(W*H);
 let id = 0, box; const ids = {};
-const px = (x,y,c,clip) => {x = floor(x); y = floor(y); if (x<0||y<0||x>=W||y>=H) return; const i = y*W+x; if (clip && owner[i]!==id) return;
+let shift = null; // while set, moves solid parts by whole pixels: y => [dx, dy]
+const px = (x,y,c,clip) => {x = floor(x); y = floor(y); if (shift){const [u,v] = shift(y); x += u; y += v} if (x<0||y<0||x>=W||y>=H) return; const i = y*W+x; if (clip && owner[i]!==id) return;
   buf[i] = c; owner[i] = id; dim[i] = 0; if (x<box[0]) box[0]=x; if (y<box[1]) box[1]=y; if (x>box[2]) box[2]=x; if (y>box[3]) box[3]=y};
 function part(name, draw, {line=X.ink, cast}={}){
   id++; ids[name] = id; box = [W,H,0,0]; const me = id; draw(); const [x0,y0,x1,y1] = box, edge = [];
@@ -89,7 +91,7 @@ function band(points, tone, clip){
     for (let s=0;s<len;s+=.45){const t=s/len, x=a[0]+dx*t, y=a[1]+dy*t, w=max(.3,a[2]+(b[2]-a[2])*t), u=(i+t)/n;
       for (let q=0,m=Math.ceil(w/.22);q<=m;q++){const c = w*(2*q/m-1); px(x+nx*c, y+ny*c, typeof tone==='function' ? tone(c/w,u,x+nx*c,y+ny*c) : tone, clip)}}}
 }
-const stamp = (rows, x, y, map) => rows.forEach((r,j) => [...r].forEach((c,i) => map[c]!==undefined && px(x+i, y+j, map[c])));
+const stamp = (rows, x, y, map) => {if (bend){const [u,v] = bend(x,y); x += round(u); y += round(v)} rows.forEach((r,j) => [...r].forEach((c,i) => map[c]!==undefined && px(x+i, y+j, map[c])));}
 const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5], grain = (x,y) => (BAYER[(floor(y)&3)*4+(floor(x)&3)]+.5)/16; // fine dots between two tones
 const pick = (ramp, v) => ramps[ramp][max(0,min(ramps[ramp].length-1,floor(v)))];
 /* Soft painted light: patches of [x, y, width, height, strength, angle] on a base tone */
@@ -143,13 +145,34 @@ const breathAt = t => {const s = t%4.8; return s<1.7 ? ramp(s,0,1.7) : 1-ramp(s,
 const chest = b => (x,y) => [b*1.3*(x-100)/16*ramp(y,64,76)*(1-ramp(y,82,97)), -b*1.7*(1-ramp(y,82,108))];
 const arm = (b,side) => (x,y) => [b*side*1.3*ramp(y,64,78)*(1-ramp(y,84,108)), -b*(1.7-1.1*ramp(y,82,112))];
 
-function draw(t=0, lid='', b=0, mood='calm'){
-  const M = moods[mood];
+/* ---- Moves, timed from a video of the same character. at(T) gives the pose T seconds after the start:
+   hip, chest, head: sideways; drop: how far the body sinks; tilt, headTilt: slant; hair: sideways swing at the tips; hang: tails hang down instead of blowing out;
+   footL, footR: where the feet stand; liftL, liftR: feet off the floor; knee: knees sideways; open: hands apart; face, lid, sing: expression ---- */
+const REST = {hip:0,chest:0,head:0,drop:0,tilt:0,headTilt:0,hair:0,hang:0,footL:73,footR:119.4,liftL:0,liftR:0,knee:0,open:0};
+const moves = {
+  stand: {at:() => REST},
+  clap: {arms:'up', face:'smile', at:T => {const a = 2*PI*T/1.25, o = ramp(.5-.5*cos(a),.08,.8), s = sin(a/2);
+    return {...REST,hip:1.6*s,chest:.5*s,head:1.4*s,headTilt:1.2*s,drop:1.4*(1-o),hair:-3*s,hang:1,footL:83,footR:113,knee:1.2*s,open:o,sing:o>.75 ? 2 : o>.25 ? 1 : 0}}},
+  dance: {arms:'hips', face:'smile', at:T => {const a = 2*PI*T/1.5, S = q => {const v = sin(q); return v*(1.5-.5*v*v)}, s = S(a), l = a-.4*cos(a), g = a+.4*cos(a), up = q => 4.5*max(0,cos(q)**2-.35);
+    return {...REST,hip:6.5*s,chest:.5*s,head:-3*s,headTilt:-2*s,drop:4.5*s*s,tilt:1.5*s,hair:-14*s,hang:.85,footL:92+24*S(l),footR:106+24*S(g),liftL:up(l),liftR:up(g),knee:2*s}}},
+  pray: {arms:'up', face:'calm', at:T => {const s = sin(PI*T);
+    return {...REST,hip:4*s,chest:1.2*s,head:-1.6*s,headTilt:-1.4*s,drop:1.8*s*s,tilt:.8*s,hair:-5*s,hang:1,footL:86,footR:112,knee:3*s,lid:'shut'}}}};
+const songs = [[97,53,['L....L','.LLLL.','..22..']],[97,52,['LLLLLL','.LDDL.','..BB..']],[97,52,['LLLLLL','LDDDDL','LDBBDL','.LBBL.']]];
+
+function draw(t=0, lid='', b=0, mood='calm', move='stand', T=0){
+  const M = moods[mood], pose = moves[move].at, P = pose(T), arms = moves[move].arms, both = (...f) => (x,y) => f.reduce((a,g) => {const [u,v] = g(x,y); return [a[0]+u,a[1]+v]},[0,0]);
+  lid = P.lid||lid;
+  const torso = (x,y) => {const u = ramp(y,78,122); return [P.chest+(P.hip-P.chest)*u, P.drop+P.tilt*(x-100)/20*(1-u)]};
+  const head = y => [round(P.head+P.headTilt*(56-y)/22), round(P.drop)];
+  const leg = (foot,lift) => (x,y) => {const u = max(0,min(1,(y-128)/78)); return [P.hip+(foot-P.hip)*u+P.knee*4*u*(1-u), P.drop*(1-u)-lift*u]};
+  /* Tails and veil repeat what the head did a moment ago, later towards the tips */
+  const follow = (x0,side) => (x,y) => {const d = min(1.3,hypot(x-x0,y-20)/92), Q = pose(T-d*.3), h = Q.hang*ramp(d,.15,1.05);
+    return [Q.head+Q.headTilt*(56-y)/22*(1-ramp(d,.1,.4))+Q.hair*ramp(d,.12,1.1)+side*h*(side>0 ? 25 : 12), Q.drop+h*6]};
   buf.fill(0); owner.fill(0); dim.fill(0); id = 0; for (const n in ids) delete ids[n]; seed = 5;
   const D = ramps.dress, line = (p,tone,w=.5) => band(p.map(([x,y,v]) => [x,y,v||w]),tone,true);
 
   /* Veil: falls behind the shoulders, one corner blown out to the left */
-  bend = (x,y) => {const k = 2.4*ramp(y,46,82)*max(ramp(84-x,4,28),.6*ramp(x,122,137)), a = t*1.75-y*.03+(x>100 ? 1.4 : .5); return [k*sin(a), k*.5*cos(a*1.1)]};
+  bend = (x,y) => {const k = 2.4*ramp(y,46,82)*max(ramp(84-x,4,28),.6*ramp(x,122,137)), a = t*1.75-y*.03+(x>100 ? 1.4 : .5); const [u,v] = torso(x,y), n = ramp(y,40,66), [p_,q] = head(min(y,60)); return [k*sin(a)+p_+(u-p_)*n+P.hair*.25*ramp(y,60,84), k*.5*cos(a*1.1)+q+(v-q)*n]};
   part('veil', () => {
     fill([[84,24],[100,16],[118,24],[121,44],[126,58],[133,72],[139,88,1],[129,90],[118,84],[84,84],[74,79],[66,77.5],[59,78],[54.5,83,1],[56,73],[60,65.5],[69,59],[76,49],[79,36]],
       light('dress',1.3,[[66,69,9,4,1.9,-.5],[60,73,4,3,1.2],[74,58,3,10,1,.4],[127,72,3,14,1.3,-.4],[121,54,2,9,1.1]]));
@@ -160,28 +183,31 @@ function draw(t=0, lid='', b=0, mood='calm'){
   /* Twin tails, fastened high on the head */
   const tailL = swing(t,82,20,92,4.2,0), tailR = swing(t,118,20,88,3.6,1.3), looseL = swing(t,82,20,92,5.4,-.5,3), looseR = swing(t,118,20,88,4.6,.8,3);
   {const L = bunch([[83,20,1.4],[77.5,22.5,3.8],[72,33,5],[64,45,5.6],[50,54.5,6.6],[35,63.5,8],[25,76,9],[22,90,7.4],[28,104,2.6]], 1);
-    bend = looseL; wisps('looseL', [[0,[62,41],[43,46.5],[25,52],[12.5,61],[7.5,73],[7.5,87]], [1,[40,50],[24,56],[13.5,66],[10,78],[11.5,93]], [0,[34,56],[20,68],[15,84],[18,100],[22,107]],
+    bend = both(looseL,follow(82,1)); wisps('looseL', [[0,[62,41],[43,46.5],[25,52],[12.5,61],[7.5,73],[7.5,87]], [1,[40,50],[24,56],[13.5,66],[10,78],[11.5,93]], [0,[34,56],[20,68],[15,84],[18,100],[22,107]],
       [1,[58,58],[49,68],[44.5,79],[45.5,89],[50,95]], [2,[52,62],[43,74],[38.5,84],[38,93],[40.5,100]], [0,[40,72],[34.5,88],[33,99],[35.5,107]], [1,[24,90],[25.5,102],[31,110],[38,114]]]);
-    bend = tailL; part('tailL', () => {L.base(.84); [[-.95,1.5,.08,.84,-3,-1.2],[-.72,3,0,.93,-1.5,-.3],[-.34,3.4,0,1,0,.5],[.08,3.3,0,.98,.5,.1],[.45,2.8,0,.92,2.5,-.8],[.72,2.2,.06,.86,5,-1.4],[.95,1.5,.3,.74,6,-1.9],[.6,1.5,.5,.97,3.5,-.9]].sort((a,b) => a[0]-b[0]).forEach(L.lock);
+    bend = both(tailL,follow(82,1)); part('tailL', () => {L.base(.84); [[-.95,1.5,.08,.84,-3,-1.2],[-.72,3,0,.93,-1.5,-.3],[-.34,3.4,0,1,0,.5],[.08,3.3,0,.98,.5,.1],[.45,2.8,0,.92,2.5,-.8],[.72,2.2,.06,.86,5,-1.4],[.95,1.5,.3,.74,6,-1.9],[.6,1.5,.5,.97,3.5,-.9]].sort((a,b) => a[0]-b[0]).forEach(L.lock);
       for (const [o,a,b,t] of [[-.55,.12,.7,3],[.27,.06,.84,1],[.6,.14,.8,1]]) L.hair(o,a,b,0,ramps.hair[t],.65)}, {line:ramps.hair[0], cast:{on:['veil'],x:1,y:2}})}
   {const R = bunch([[117,20,1.4],[122.5,22.5,3.8],[128.6,33,5],[137.4,46,5.4],[145.6,59,6.4],[150,72,7.4],[149.6,86,6.6],[145,101,2.4]], -1);
-    bend = looseR; wisps('looseR', [[1,[137,39],[150,49],[160,62],[164,76],[162.5,92]], [0,[146,53],[158.5,67],[161.5,82],[159,97],[153.5,107]], [1,[152,80],[155,94],[153,106],[147,114]],
+    bend = both(looseR,follow(118,-1)); wisps('looseR', [[1,[137,39],[150,49],[160,62],[164,76],[162.5,92]], [0,[146,53],[158.5,67],[161.5,82],[159,97],[153.5,107]], [1,[152,80],[155,94],[153,106],[147,114]],
       [1,[134,54],[138,66],[137.5,78],[133.5,87]], [2,[139,64],[140.5,80],[138,94],[132,103]]]);
-    bend = tailR; part('tailR', () => {R.base(.84); [[-.95,1.5,.1,.86,-2.5,-1.4],[-.7,2.7,0,.95,-1.5,-.7],[-.3,3,0,1,0,.3],[.1,2.8,0,.97,1,-.5],[.5,2.6,0,.92,3,-1.4],[.8,2,.12,.85,4,-1.9],[.7,1.4,.5,.98,3,-1.2]].sort((a,b) => a[0]-b[0]).forEach(R.lock);
+    bend = both(tailR,follow(118,-1)); part('tailR', () => {R.base(.84); [[-.95,1.5,.1,.86,-2.5,-1.4],[-.7,2.7,0,.95,-1.5,-.7],[-.3,3,0,1,0,.3],[.1,2.8,0,.97,1,-.5],[.5,2.6,0,.92,3,-1.4],[.8,2,.12,.85,4,-1.9],[.7,1.4,.5,.98,3,-1.2]].sort((a,b) => a[0]-b[0]).forEach(R.lock);
       for (const [o,a,b,t] of [[-.52,.1,.78,3],[.3,.06,.86,1],[.64,.16,.8,1]]) R.hair(o,a,b,0,ramps.hair[t],.65)}, {line:ramps.hair[0], cast:{on:['veil'],x:1,y:2}})}
   bend = null;
 
   /* Legs: sheer tights, so skin shows through where the leg faces the light */
+  bend = leg(P.footR-119.4,P.liftR);
   part('legR', () => {
     band([[115,130,9],[115.2,145,8.3],[114.8,153,6.5],[115,161,5.3],[116.4,171,4.7],[118.6,181,4.7],[119.4,194,3.8],[119.4,212,2.6]], (c,u,x,y) => light('tights',2.1-abs(c+.15)*1.7,[[114,146,4,9,2.6],[116,163,2.6,9,1.9],[116.5,171.5,2.4,3,1.6],[118,184,2,8,1.5]])(c,x,y));
     line([[106,151.6,2.3],[125.5,150.6,2.3]],D[1]); line([[108,150,.4],[113,150.3,.5],[117,150,.4]],D[3]);
     line([[112.8,156,.3],[113.8,166,.6],[115.6,176,.3]],ramps.tights[4]); line([[118,158,.3],[119.4,170,.5],[121.4,186,.3]],ramps.tights[1]); line([[117,184,.3],[118,194,.5],[118.4,202,.3]],ramps.tights[4]);
   });
+  bend = leg(P.footL-73,P.liftL);
   part('legL', () => {
     band([[85,130,9],[84.6,145,8.2],[83.2,153,6.5],[82,161,5.6],[79.4,171,4.7],[77,181,4.8],[74.8,194,3.9],[73,212,2.7]], (c,u,x,y) => light('tights',2.3-abs(c+.2)*1.7,[[81,146,4,9,2.8],[78.5,163,2.6,9,2.1],[76.5,171.5,2.4,3,1.7],[74.5,184,2,8,1.6]])(c,x,y));
     line([[74,150.4,2.3],[94,152.6,2.3]],D[1]); line([[77,149.2,.4],[81,149.7,.5],[85,150.2,.4]],D[3]);
     line([[80.6,156,.3],[78.6,166,.6],[76.4,176,.3]],ramps.tights[4]); line([[85.6,158,.3],[82.4,170,.5],[79,186,.3]],ramps.tights[1]); line([[73.6,184,.3],[72.6,194,.5],[72,202,.3]],ramps.tights[4]);
   }, {cast:{on:['legR'],x:1,y:0}});
+  bend = null;
   /* Short narrow boots with straps, a thick sole and a block heel */
   const boot = (name, shaft, foot, sole, heel, lit, straps) => part(name, () => {
     fill(sole, D[1]); fill(heel, D[0]);
@@ -189,12 +215,16 @@ function draw(t=0, lid='', b=0, mood='calm'){
     line([[shaft[0][0]-4,204.4,.5],[shaft[0][0]+4,204.8,.5]],D[4]);
     for (const [x0,x1,y,dip] of straps){line([[x0,y+1.3,.5],[(x0+x1)/2,y+1.3+dip,.5],[x1,y+1.3,.5]],D[0]); line([[x0,y,.5],[(x0+x1)/2,y+dip,.5],[x1,y,.5]],D[3]); line([[x0+1.2,y+dip*.5,.3],[x0+2.4,y+dip*.8,.3]],D[6])}
   }, {cast:{on:['legL','legR'],x:0,y:1}});
+  shift = () => [round(P.footR-119.4),-round(P.liftR)];
   boot('bootR', [[119.4,204.5,3.4],[119.2,212,2.9],[119.2,220,2.9],[119.4,229,3.6]], [[116.2,222],[122.6,222],[123.6,229],[124,237,1],[115,237,1],[115.4,229]], [[114.6,236,1],[124.4,236,1],[124.4,240.4,1],[114.6,240.4,1]], [[116.6,240,1],[122.6,240,1],[122.6,241.4,1],[116.6,241.4,1]],
     [[118,211,.9,6,1.5],[118,219,.9,4,1.2],[118.2,234.4,2.4,1.8,2.8],[122.8,232,1,5,-1]], [[116,122.8,208.6,.7],[116.3,122.2,214.4,.7],[116,122.8,224.2,.8],[115.6,123.4,229.4,.9]]);
+  shift = () => [round(P.footL-73),-round(P.liftL)];
   boot('bootL', [[73.4,204.5,3.5],[72.8,212,3],[72.6,220,3],[72.8,229,3.7]], [[69.6,222],[75.8,222],[76.4,230],[76.6,237,1],[65,237.6,1],[64.4,234.6],[67.2,229.6]], [[64.2,236.4,1],[70.8,236.4,1],[71.6,239.6,1],[64.2,240.4,1]], [[72.8,236,1],[77,236,1],[76.6,241,1],[73.2,241,1]],
     [[71.6,211,.9,6,1.7],[71.4,219,.9,4,1.3],[68,233,2.8,1.4,3,-.35],[75.8,232,1,5,-1]], [[70,77,208.8,.7],[69.8,76,214.6,.7],[69.6,76,224.2,.8],[68,76.4,229.6,.9]]);
+  shift = null;
 
   /* Neck and the wide pale collar */
+  bend = torso;
   part('neck', () => fill([[95.5,50],[104.5,50],[104.5,60],[107,66],[93,66],[95.5,60]], light('skin',3.6,[[103,56,3,8,-1.6],[100,56,7,2.5,-1.6]])));
   part('collar', () => {
     fill([[85.6,63.5,1],[93,62.6],[97,64],[100,65.5],[103,64],[107,62.6],[113.6,63.5,1],[111.5,68],[106.5,71.8],[100,73],[93,71.8],[88,68]], light('skin',4.5,[[108,69,6,3,-1.2],[100,66,3,2,-1.3],[91,65,5,2,.8]]));
@@ -204,7 +234,7 @@ function draw(t=0, lid='', b=0, mood='calm'){
   part('slits', () => {fill([[111,119],[118,119],[118,139],[110,139]],ramps.tights[3]); fill([[80,124],[86,124],[86,139],[79,139]],ramps.tights[4])}, {line:0});
 
   /* Dress: one smooth front panel, warm where it is lit and blue-black in shadow, with a single diagonal fold and open slits */
-  bend = chest(b);
+  bend = both(chest(b),torso);
   part('dress', () => {
     fill([[79.5,65,1],[86,64.5,1],[88.5,68.6],[93,72.2],[100,73.6],[106.5,72.2],[111.5,68.6],[114,64.5,1],[121,65.5,1],[119,74],[113.8,83],[111,90],[110.6,97.5],[113,104.5],[116.8,110.5],[121.4,119],[124.4,127],[122.8,135.6,1],[118.6,137],[116.4,136.6,1],[113.4,122,1],[110.8,138.8,1],[99,140.2],[85,139.4,1],[82.8,125.6,1],[80.4,136.8,1],[78,135.8,1],[76.4,127.5],[79.4,118.5],[83.4,110.5],[87.2,104.5],[89.4,97.5],[89,90],[86.2,83],[81,74]],
       light('dress',1.8,[[95,78,9,5,2.3],[107.5,78,5.5,4.4,1.3],[100,88,14,2.2,-1.4],[92.6,98,3,9,1.5],[90.6,117,4.4,13,2.3,.22],[97.4,113,5,11,1.4],[109.6,99,3.4,12,-.8],[105,130,11,8,-1.7,-.55],[118.6,117,2.2,8,1.4,-.42],[120.6,129,2.2,5,.9],[79.4,127,1.8,7,1.5,.15],
@@ -215,7 +245,7 @@ function draw(t=0, lid='', b=0, mood='calm'){
     line([[113,112,.3],[107,115.6,.4],[101.4,121,.4],[98.4,127,.3]],D[4]); line([[114.6,112.6,.4],[108,116.8,.7],[102.4,122.4,.7],[99,130,.4]],D[1]);    // the diagonal fold
     line([[89,110,.3],[86,119,.6],[84.2,126,.3]],D[0]); line([[84.6,127,.3],[86.2,138,.4]],D[4]); line([[112.6,123,.3],[110,137.4,.4]],D[3]);
     const m = {w:ramps.hair[6],s:ramps.hair[4],d:ramps.hair[2]};                                                                 // small silver ornaments
-    stamp(['..s..','.dws.','swwws','.sws.','d.s.s'],...[86,106],m); stamp(['s..','.w.','..s'],109,105,m); stamp(['.s','wd','.s'],82,122,m); px(111,109,m.w); px(88,113,m.s);
+    stamp(['..s..','.dws.','swwws','.sws.','d.s.s'],...[86,106],m); stamp(['s..','.w.','..s'],109,105,m); stamp(['.s','wd','.s'],82,122,m); stamp(['w'],111,109,m); stamp(['s'],88,113,m);
   }, {cast:{on:['legL','legR'],x:1,y:3}});
   bend = null;
 
@@ -225,6 +255,7 @@ function draw(t=0, lid='', b=0, mood='calm'){
     band([P(4,108.2,.4),P(8,107.9,.4),P(12,108.2,.3)], S[5]); band([P(4,109.4,.4),P(8,109.6,.4),P(13,110.6,.3)], A[2]); band([P(4,110.2,.4),P(8,110.8,.4),P(12,112.2,.3)], S[4]); band([P(3,111,.4),P(6,112,.3),P(8.4,113.4,.3)], A[3]);
     band([P(1.6,107.2,.5),P(4,105.6,.4),P(6.4,105,.3)], S[4]);
   }, {line:ramps.hair[1]});
+  if (!arms){
   bend = arm(b,-1); hand('handL',-1,53); bend = arm(b,1); hand('handR',1,148); bend = null;
 
   /* Bell sleeves: long soft folds and a ragged hem that droops to a point */
@@ -235,13 +266,36 @@ function draw(t=0, lid='', b=0, mood='calm'){
   bend = (x,y) => {const k = 1.5*ramp(y,88,122), a = t*1.75-y*.035+.9, [u,v] = arm(b,1)(x,y); return [k*sin(a)+u, k*.3*cos(a)+v]};
   sleeve('sleeveR', [[120.4,65.4],[116,68.5],[116.4,77],[119.6,86],[122.8,95],[125.6,103],[128.6,112],[130.6,119],[132.2,125,1],[133.6,119.6,1],[136.4,121.4,1],[138.6,115.6,1],[142.4,117,1],[144,112.6,1],[148,113.2,1],[149.6,107],[147.4,103],[140,99],[133.2,94],[128.6,87],[125.8,79],[123.6,70]], 1.6,
     [[121,75,1.5,7,1.9,-.2],[125.4,89,1.4,8,1.9,-.45],[138,102.6,1.6,7,1.5,-.9],[132.4,103,1,12,-1.4,-.45],[126.4,100,1.1,11,-1.2,-.32],[129.4,107,.9,10,1.3,-.28],[136,110,.9,7,1.2,-.42],[140,111,.8,6,-1.2,-.5],[122.4,85.6,4,.9,-1.4,.5],[126,90,4,.7,-1,.5],[131,120,2,4,-.8,-.2],[122.4,69,2,1.6,1.4]], ['dress','legR','veil','tailR','handR']);
-  bend = null;
+  }
 
   /* Choker, tie and square pendant */
+  bend = torso;
   part('tie', () => {band([[95,59.6,1.1],[100,60.8,1.1],[105,59.6,1.1]], D[2]); band([[100,60,1.3],[99.8,66,1.1],[99.6,70,.9]], D[1]); line([[96,59.2,.3],[99,60,.3]],D[5])}, {line:0});
   part('pendant', () => stamp(['4433','4332','3322','3221','2211'],97,69,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
+  bend = null;
+
+  /* Arms of the moves, drawn for the left of the screen and mirrored for the right */
+  for (const [side,n] of arms ? [[1,'R'],[-1,'L']] : []){
+    const m = list => list.map(([x,y,...k]) => [side<0 ? x : 200-x,y,...k]), glow = list => light('dress',side<0 ? 1.75 : 1.55,list.map(([x,y,w,h,k,a=0]) => side<0 ? [x,y,w,h,k,a] : [200-x,y,w,h,k,-a]),.42), S = ramps.skin, cast = {on:['dress','veil','tailL','tailR','collar'],x:1,y:1};
+    if (arms==='hips'){
+      bend = both(arm(b*.7,side),torso);
+      part('hand'+n, () => {fill(m([[80,103.6],[86,104],[90.6,106.4],[92.6,109.6,1],[89.4,110],[90.8,113,1],[86.6,112.2],[84,110],[80,109.6]]),light('skin',4.4,[[side<0 ? 84 : 116,109.6,5,1.6,-1.4]],.4)); line(m([[86,107.4,.3],[89.6,109.4,.3]]),S[2]); line(m([[85.4,109.4,.3],[88.4,112,.3]]),S[2])}, {line:S[0],cast});
+      part('sleeve'+n, () => {fill(m([[80,65.4],[85,68.5],[84,77.5],[78.4,86],[71.6,93],[77,98.6],[83.4,102.4,1],[82,109.6,1],[77,112],[73.4,116.4,1],[70,114.6,1],[65.6,119.4,1],[61.4,114.6],[56.4,106],[54,97],[57,88],[63.6,79.6],[70.4,72.6],[75.6,67.4]]),
+        glow([[76,71.6,5,2.2,2.3,-.75],[64.4,83,6,2,2.3,-.85],[58.6,97,1.8,7,2,-.15],[69,88,6,1.4,-1.4,-.8],[66,99,1.3,9,-1.5,-.55],[71,103,7,1.4,1.7,.55],[69,110,5,1.4,-1.2,.6],[63.4,107,1.2,7,1.3,-.5],[79.6,106,1.6,4,-1.3]]))}, {cast});
+    } else {
+      const gap = P.open*(side<0 ? 5 : 17), reach = (x,y) => {const k = exp(-((x-100-side*3)**2/260+(y-78)**2/330)); return [side*gap*k,P.open*2*k]};
+      bend = both(arm(b*.7,side),torso);
+      const [u,v] = bend(100,74), go = [round(u+side*gap*(side<0 ? 1 : .78)),round(v+P.open*(side<0 ? 2 : -4))], lean = P.open*side*.12; bend = null; shift = y => [go[0]+round((80-y)*lean),go[1]];
+      part('hand'+n, () => {fill([[100,85],[100,68],[100+side*1.2,65],[100+side*2.6,66.4],[100+side*3.4,72],[100+side*5,75.4],[100+side*5.6,81],[100+side*4.6,86]],light('skin',side<0 ? 4.9 : 4.1,[[100+side*4.6,82,2,5,-1.2]],.4)); line([[100+side*1.8,67.4,.3],[100+side*2,75,.3]],S[1]); line([[100+side*3.4,75.6,.3],[100+side*3,80,.3]],S[1])}, {line:ramps.hair[0],cast:{...cast,on:[...cast.on,'tie','pendant']}});
+      shift = null; bend = both(arm(b*.7,side),torso,reach);
+      part('sleeve'+n, () => {fill(m([[80,65.4],[85,68.5],[86.6,76],[89.6,81],[94,80.4,1],[99.4,85.4,1],[98,92],[95,98.6,1],[91.6,98],[87.6,104.4,1],[82,102.6],[75.4,99.6],[71.4,92],[71.6,81],[75.4,70]]),
+        glow([[77.4,74,1.8,8,2.4,.2],[74.6,89,1.7,7,2.1,-.1],[83,85,1.4,8,-1.7,-.35],[88,90,8,1.8,2,-.6],[90.4,96,6,1.3,-1.4,-.7],[83.6,97,5,2,1.4,-.5],[96.6,86,2,4,-1.2],[80,95,1,6,-1.2,-.5]]))}, {cast});
+    }
+    bend = null; shift = null;
+  }
 
   /* Head: hood behind, face, ear, then the hair and the front edge of the hood */
+  shift = head;
   part('hood', () => fill([[82.6,58],[80.6,44],[81.4,30],[86.6,20.5],[94,16.4],[100,15.6],[106,16.4],[114,20.5],[118.8,30],[119.4,44],[117.6,58],[111,62],[104,60],[96,60],[89,62]], light('dress',1,[[92,18,7,2.4,2.4,-.3],[82,38,1.4,9,1.6],[117.8,38,1.2,9,1.2]])), {cast:{on:['tailL','tailR','collar'],x:0,y:1}});
   part('ear', () => {fill([[87,41],[83.4,40.6],[82,43.6],[83,47.6],[85.4,50.4],[88,50]], ramps.skin[3]); for (const [x,y,c] of [[84,43,1],[84,44,1],[85,45,1],[84,46,2],[85,47,2],[83,42,4],[84,49,-1],[84,50,-2]]) px(x,y,c<0 ? ramps.gold[c===-1 ? 3 : 2] : ramps.skin[c])}, {line:ramps.skin[0]});
   part('face', () => { // turned a little towards the right of the screen
@@ -250,7 +304,7 @@ function draw(t=0, lid='', b=0, mood='calm'){
     for (const [x,y] of [[87,50],[88,50],[89,50],[90,50],[88,51],[89,51],[106,50],[107,50],[108,50],[107,51]]) px(x,y,ramps.skin[2],true); px(88,50,BLUSH,true); px(90,51,BLUSH,true); px(107,50,BLUSH,true);
     px(100,49,ramps.skin[2]); px(100,50,ramps.skin[1]);
     if (M.blush) for (const [x,y] of [[87,49],[89,49],[88,50],[90,50],[87,51],[89,51],[106,49],[108,49],[107,50],[109,50],[106,51],[108,51]]) px(x,y,BLUSH,true);
-    stamp(M.mouth[2],M.mouth[0],M.mouth[1],{L:LIP,D:ramps.misc[7],B:BLUSH,1:ramps.skin[1],2:ramps.skin[2]});
+    const mouth = P.sing!==undefined ? songs[P.sing] : M.mouth; stamp(mouth[2],mouth[0],mouth[1],{L:LIP,D:ramps.misc[7],B:BLUSH,1:ramps.skin[1],2:ramps.skin[2]});
   }, {line:ramps.skin[0], cast:{on:['neck','collar','tie'],x:1,y:3}});
   part('hair', () => {
     fill([[90.4,40],[89,34],[86,31.5],[85.4,28],[88.6,23.4],[94,20.6],[100,19.6],[107,20.8],[113.4,25],[116.6,33],[116.8,46],[114.6,49],[112.8,42],[109,41.4],[100,41.4],[94,41.4]],
@@ -273,13 +327,14 @@ function draw(t=0, lid='', b=0, mood='calm'){
   part('pin', () => stamp(['..h..','..r..','hrgrr','..r..','..r..','..d..'],86,30,{r:RED,h:ramps.misc[6],d:ramps.misc[7],g:ramps.gold[4]}), {line:ramps.hair[0]});           // red cross with a gold centre
   for (const [n,x] of [['bowL',82.4],['bowR',117.6]]) part(n, () => fill([[x-1.2,17.8],[x+1.2,17.4],[x+1.6,21],[x+1.2,25],[x-1,25.4],[x-1.6,21.6]], light('dress',1.6,[[x-.6,20,1.2,2.4,2.4]])));
   for (const [n,x] of [['earringL',85],['earringR',114]]) part(n, () => stamp(['...3...','..434..','.3.3.2.','4433321','.3.2.1.','..322..','...2...','...1...'],x-3,51,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
+  shift = null;
 }
 /* Shows the drawing */
 const screen = $('view').getContext('2d'), image = screen.createImageData(W,H), dots = new Uint32Array(image.data.buffer);
 let colours;
-function show(){
+function show(flash){
   colours = colours || pal.map(c => new Uint32Array(new Uint8Array(c).buffer)[0]);
-  for (let i=0;i<buf.length;i++) dots[i] = colours[buf[i]];
+  for (let i=0;i<buf.length;i++) dots[i] = buf[i] && flash ? flash : colours[buf[i]];
   screen.putImageData(image,0,0);
 }
 
@@ -302,9 +357,10 @@ stage.addEventListener('wheel', e => {e.preventDefault(); if (abs(e.deltaY)>2) z
 new ResizeObserver(fit).observe(stage);
 
 /* ---- Movement: 12 drawings a second, like a game sprite ---- */
-let moving = !matchMedia('(prefers-reduced-motion:reduce)').matches, clock = 0, breath = 0, last = 0, blink = [], nextBlink = 2, mood = 'calm', nextMood = '';
+let moving = !matchMedia('(prefers-reduced-motion:reduce)').matches, clock = 0, breath = 0, last = 0, blink = [], nextBlink = 2, mood = 'calm', nextMood = '', move = 'stand', start = 0, flash = [], face = '';
+const GOLD = new Uint32Array(new Uint8Array([243,196,85,255]).buffer)[0], PALE = new Uint32Array(new Uint8Array([255,234,160,255]).buffer)[0];
 const closeEyes = () => ['half',...Array(moods[mood].shut).fill('shut'),'half'];
-function paint(lid=''){draw(clock,lid,breathAt(breath),mood); show()}
+function paint(lid=''){draw(clock,lid,breathAt(breath),face||mood,move,clock-start); show(flash.length ? flash.shift()() : 0)}
 function frame(ms){
   if (!moving) return; requestAnimationFrame(frame); if (ms-last<80) return;
   const dt = min(.2,(ms-last)/1000); clock += dt; breath += dt*moods[mood].breath; last = ms;
@@ -315,11 +371,22 @@ function frame(ms){
 function run(on){moving = on; $('pause').textContent = on ? 'Pause' : 'Move'; if (on){last = performance.now(); requestAnimationFrame(frame)} else {if (nextMood) mood = nextMood; nextMood = ''; blink = []; paint()}}
 $('pause').onclick = () => run(!moving);
 /* The face changes while the eyes are shut. avatar.mood('smile') does the same from outside the page */
+const mark = name => {for (const b of document.querySelectorAll('[data-mood]')) b.setAttribute('aria-pressed',b.dataset.mood===name)};
 const avatar = window.avatar = {moods:Object.keys(moods), mood(name){
   if (!Object.hasOwn(moods,name)) return false;
-  for (const b of document.querySelectorAll('[data-mood]')) b.setAttribute('aria-pressed',b.dataset.mood===name);
+  mark(name);
+  face = '';
   if (moving){nextMood = name; blink = ['half','shut','half']; nextBlink = clock+moods[name].gap[0]+1} else {mood = name; paint()}
   return true}};
+/* A move starts behind a short gold flash and repeats until another one is chosen */
+Object.assign(avatar,{moves:Object.keys(moves), move(name){
+  if (!Object.hasOwn(moves,name)) return false;
+  for (const b of document.querySelectorAll('[data-move]')) b.setAttribute('aria-pressed',b.dataset.move===name);
+  if (name===move) return true;
+  const change = () => {move = name; start = clock; face = moves[name].face||''; blink = []; mark(face||mood)};
+  if (!moving) run(true);
+  flash = [() => GOLD, () => {change(); return PALE}, () => GOLD]; return true}});
+for (const b of document.querySelectorAll('[data-move]')) b.onclick = () => avatar.move(b.dataset.move);
 for (const b of document.querySelectorAll('[data-mood]')) b.onclick = () => avatar.mood(b.dataset.mood);
 paint(); if (moving) run(true); else $('pause').textContent = 'Move';
 
