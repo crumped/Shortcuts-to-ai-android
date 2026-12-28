@@ -110,7 +110,7 @@ With USB debugging on and the Claude app installed:
 
 ## 8. Decisions needed
 
-1. Which Claude plan? Max or Ultra makes mode B effectively prepaid up to the monthly credit.
+1. Which Claude plan? On Max or Ultra, mode B can run on the monthly credits. They expire each month, and the linked Console organization cannot be changed without support.
 2. Is mode A's extra tap for voice acceptable, or is mode B needed?
 3. Personal use only, or publish on Google Play?
 4. Is voxel art the look you mean?
@@ -118,7 +118,7 @@ With USB debugging on and the Claude app installed:
 ## Sources
 
 1. https://code.claude.com/docs/en/legal-and-compliance
-2. https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers (amounts read from a search summary, not the page itself)
+2. https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers
 3. https://github.com/anthropics/claude-code/issues/108936 (user report, closed without an Anthropic answer)
 4. https://github.com/sceneview/sceneview
 5. https://github.com/clayboicardi/modern-claude-widget
