@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel avatar</title>
+<meta name="claude:search" content="A full-body 3D pixel-art character in an anime, retro-game style: silver twin tails, black veil and dress, gold jewellery, a winged halo and a violet cloud sky. Drag to turn, pinch or scroll to zoom, two fingers to move. Buttons change emotion, play moves such as wave, talk and dance, set pixel size and recolour hair, eyes and clothes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#5a2fd0;--ink:#ffeec2;--panel:#1a1118;--btn:#38253a;--on:#f3c451;--onink:#1a1118}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;display:grid;grid-template-rows:minmax(260px,54%) minmax(0,1fr);overflow:hidden}
+.stage{position:relative}
+#sky,#view{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+h1,h2{font-family:"Pixelify Sans","Courier New",monospace;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:32px;margin-bottom:18px}
+h2{font-size:21px;margin:22px 0 10px}h1+h2{margin-top:0}
+.cam{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+#wait{position:absolute;inset:auto 20px 20px;text-align:center;margin:0}
+.panel{background:var(--panel);border-top:4px solid var(--on);overflow-y:auto;padding:20px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+button{font:700 15px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;background:var(--btn);border:0;border-radius:6px;min-height:44px;padding:8px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.cam button{width:44px;padding:10px;background:var(--panel)}
+.cam svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5}
+#moods canvas{display:block;width:60px;height:45px;margin:0 auto 6px;image-rendering:pixelated;border-radius:3px}
+.colour{display:flex;align-items:center;gap:10px;min-height:44px}
+.colour input{width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+#colours{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.foot button{padding-inline:16px}
+@media(min-width:860px){body{grid-template:100%/minmax(0,1fr) 360px}h1{font-size:40px}.panel{padding:28px 24px;border-top:0;border-left:4px solid var(--on)}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="view" aria-label="3D pixel-art character. Drag to turn, pinch or scroll to zoom, use two fingers to move."></canvas>
+  <div class="cam" id="cam">
+    <button id="left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="home" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg></button>
+  </div>
+  <p id="wait" role="status">Loading the 3D view…</p>
+</main>
+<section class="panel" aria-label="Avatar controls">
+  <h1>Pixel avatar</h1>
+  <h2>Emotion</h2><div class="row" id="moods"></div>
+  <h2>Move</h2><div class="row" id="moves"></div>
+  <h2>Pixel size</h2><div class="row" id="grains"></div>
+  <h2>Scene</h2><div class="row" id="scenes"></div>
+  <h2>Colours</h2><div class="row" id="colours"></div>
+  <div class="foot"><button id="undo">Original colours</button></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* ---- Settings ---- */
+const original = {hair:'#cfc3e6', eyes:'#b04a9a', skin:'#f6d3cb', dress:'#2f2838', leggings:'#4a3350', gold:'#eeb53a'};
+const names = {hair:'Hair', eyes:'Eyes', skin:'Skin', dress:'Dress', leggings:'Leggings', gold:'Gold'};
+const moods = {calm:'Calm',happy:'Happy',wink:'Wink',surprised:'Surprised',sad:'Sad',angry:'Angry',sleepy:'Sleepy'};
+const moves = {idle:'Rest',wave:'Wave',talk:'Talk',walk:'Walk',jump:'Jump',dance:'Dance'};
+const grains = {2:'Fine',3:'Medium',5:'Chunky'}, scenes = {heaven:'Halo and sky',plain:'Avatar only'};
+const state = {mood:'calm', move:'idle', grain:'2', scene:'heaven', colours:{}};
+const palette = {...original};
+const $ = id => document.getElementById(id), {sin, cos, abs, max, min, PI} = Math;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let clock = 0, started = 0, stale = true, onLook = () => {}, onSize = () => {};
+
+/* ---- Face: 24 x 24 pixels. Drawn on the left half and mirrored, unless a side is given. ---- */
+const looks = {
+  calm:     {eye:'open', brow:[[5,10,3]], mouth:'line'},
+  happy:    {eye:'arc',  brow:[[5,9,3]],  mouth:'laugh', blush:1},
+  wink:     {eye:'open', right:'shut', brow:[[5,10,3]], mouth:'smile', blush:1},
+  surprised:{eye:'wide', brow:[[5,8,3]],  mouth:'round'},
+  sad:      {eye:'half', brow:[[7,9,2],[5,10,2]], mouth:'frown', tear:1},
+  angry:    {eye:'half', brow:[[5,9,2],[7,10,2]], mouth:'teeth'},
+  sleepy:   {eye:'shut', brow:[[5,11,3]], mouth:'small', blush:1}
+};
+const mouths = {
+  line:[[10,20,4,1,'m']], smile:[[9,19,1,1,'m'],[14,19,1,1,'m'],[10,20,4,1,'m']], small:[[11,20,2,1,'m']],
+  laugh:[[9,19,6,1,'m'],[10,20,4,1,'t'],[11,21,2,1,'m']], round:[[11,19,2,1,'m'],[10,20,4,1,'m'],[11,21,2,1,'m']],
+  frown:[[10,20,4,1,'m'],[9,21,1,1,'m'],[14,21,1,1,'m']], teeth:[[9,19,6,1,'m'],[9,20,6,1,'w'],[9,21,6,1,'m']],
+  half:[[10,20,4,1,'m'],[11,21,2,1,'t']]
+};
+function drawFace(ctx, mood, {blink, talk, ground}={}){
+  const f = looks[mood], eye = new THREE.Color(palette.eyes), tone = k => '#'+eye.clone().multiplyScalar(k).getHexString();
+  const ink = {k:'#2a1830', w:'#fff', m:'#8a2c4a', t:'#f08a94', c:'#ee9aa4', b:tone(.45), i:tone(.95), l:'#'+eye.clone().lerp(new THREE.Color('#ffffff'),.5).getHexString(), d:'#68b8f8', h:'#7d6c98'};
+  ctx.clearRect(0,0,24,24); if (ground){ctx.fillStyle = ground; ctx.fillRect(0,0,24,24)}
+  const r = (x,y,w,h,c) => {ctx.fillStyle = ink[c]; ctx.fillRect(x,y,w,h)};
+  for (const side of [0,1]){
+    const s = (x,y,w,h,c) => r(side ? 24-x-w : x, y, w, h, c);
+    let e = side && f.right || f.eye; if (blink && e!=='arc') e = 'shut';
+    if (e==='arc'){s(5,13,3,1,'k'); s(4,14,1,2,'k'); s(8,14,1,2,'k')}
+    else if (e==='shut'){s(4,15,1,1,'k'); s(5,16,3,1,'k'); s(8,15,1,1,'k')}
+    else {
+      const top = e==='wide' ? 11 : e==='half' ? 13 : 12;
+      s(4,top+1,1,1,'k'); s(4,top,5,1,'k');
+      s(5,top+1,4,16-top,'w'); s(6,top+1,3,16-top,'i'); s(6,top+1,3,1,'b'); s(7,top+2,1,max(1,13-top+1),'b');
+      s(6,16,3,1,'l'); r(side?15:6, top+1, 1, e==='half'?1:2, 'w');
+    }
+    f.brow.forEach(([x,y,w]) => s(x,y,w,1,'h'));
+    if (f.blush){s(4,18,3,1,'c')}
+  }
+  if (f.tear) r(6,17,1,4,'d');
+  for (const m of mouths[talk ? ['small','half','round','laugh'][talk-1] : f.mouth]) r(...m);
+}
+
+/* ---- Buttons ---- */
+function choices(box, list, key, face){
+  $(box).innerHTML = Object.entries(list).map(([id,name]) => `<button id="${key}-${id}" data-v="${id}">${face?'<canvas width="24" height="18" aria-hidden="true"></canvas>':''}${name}</button>`).join('');
+  $(box).onclick = e => {const t = e.target.closest('button'); if (t) set(key, t.dataset.v)};
+}
+function set(key, value){
+  const lists = {mood:moods, move:moves, grain:grains, scene:scenes};
+  if (!lists[key] || !Object.hasOwn(lists[key], value)) return;
+  state[key] = String(value); if (key==='move') started = clock;
+  if (key==='grain' || key==='scene') onSize();
+  changed();
+}
+function changed(){
+  for (const [box,key] of [['moods','mood'],['moves','move'],['grains','grain'],['scenes','scene']])
+    for (const t of $(box).children) t.setAttribute('aria-pressed', t.dataset.v===state[key]);
+  stale = true;
+  try {localStorage.setItem('pixel-avatar-2', JSON.stringify(state))} catch {}
+  window.claude?.hot?.snapshot(() => state);
+}
+function recolour(){
+  Object.assign(palette, original, state.colours);
+  for (const id in names) $('c-'+id).value = palette[id];
+  const big = document.createElement('canvas'); big.width = big.height = 24;
+  for (const t of $('moods').children){
+    drawFace(big.getContext('2d'), t.dataset.v, {ground:palette.skin});
+    t.querySelector('canvas').getContext('2d').drawImage(big, 0, -6);
+  }
+  onLook(); changed();
+}
+/* For an app that shows this page: avatar.mood('happy'), avatar.move('talk') */
+window.avatar = {mood:v => set('mood',v), move:v => set('move',v), moods:Object.keys(moods), moves:Object.keys(moves)};
+
+/* ---- Moves. Turns are [x,y,z]. arm, elbow and leg names end in L or R (left or right of the screen). ---- */
+const play = {
+  idle: t => {const s = still ? 0 : sin(t*1.8); return {armL:[0,0,-.42-.03*s], armR:[0,0,.42+.03*s], elbowL:[-.12,0,-.18], elbowR:[-.12,0,.18], head:[.02*s, still?0:.1*sin(t*.5), 0], y:.5*s}},
+  wave: t => ({armL:[0,0,-.35], elbowL:[-.15,0,-.1], armR:[-.75,0,1.5], elbowR:[-.5,0,1.0+.4*sin(t*8)], head:[0,0,-.1], y:.4*sin(t*3)}),
+  talk: t => ({armL:[-.35,0,-.3], elbowL:[-1.1-.25*sin(t*3),0,.1], armR:[-.35,0,.3], elbowR:[-1.1+.3*sin(t*2.4),0,-.1], head:[.05*sin(t*4),.12*sin(t*1.3),.05*sin(t*2)]}),
+  walk: t => {const s = sin(t*5); return {legL:[s*.27,0,0], legR:[-s*.27,0,0], kneeL:[max(0,cos(t*5))*.7,0,0], kneeR:[max(0,-cos(t*5))*.7,0,0], armL:[-s*.5,0,-.2], armR:[s*.5,0,.2], elbowL:[-.35,0,0], elbowR:[-.35,0,0], y:abs(cos(t*5))*1.4, hips:[0,s*.08,0]}},
+  jump: t => {const p = (t*.9)%1, up = p>.25&&p<.85 ? sin((p-.25)/.6*PI) : 0, dip = p<=.25 ? sin(p/.25*PI) : p>=.85 ? sin((p-.85)/.15*PI)*.6 : 0;
+    return {y:up*20-dip*3.5, legL:[-dip*.3-up*.05,0,0], legR:[-dip*.3-up*.3,0,0], kneeL:[dip+up*.3,0,0], kneeR:[dip+up*1.1,0,0], armL:[-dip*.4,0,-.4-up*1.7], armR:[-dip*.4,0,.4+up*1.7], head:[dip*.15-up*.1,0,0]}},
+  dance: t => {const s = sin(t*4.5), c = cos(t*9); return {y:abs(s)*2.4, spin:s*.5, hips:[0,0,s*.07], armL:[-.3,0,-1.25-.75*s], armR:[-.3,0,1.25-.75*s], elbowL:[0,0,-.6+.4*c], elbowR:[0,0,.6+.4*c], head:[.06*c,-s*.25,-s*.14], legL:[max(0,s)*-.28,0,-.06], legR:[max(0,-s)*-.28,0,.06], kneeL:[max(0,s)*.8,0,0], kneeR:[max(0,-s)*.8,0,0]}}
+};
+
+function start(saved){
+  if (saved && typeof saved==='object'){
+    for (const [k,l] of [['mood',moods],['move',moves],['grain',grains],['scene',scenes]]) if (Object.hasOwn(l, saved[k])) state[k] = saved[k];
+    if (still) state.move = 'idle';
+    for (const id in names) if (/^#[0-9a-f]{6}$/i.test(saved.colours?.[id])) state.colours[id] = saved.colours[id];
+  }
+  choices('moods', moods, 'mood', true); choices('moves', moves, 'move'); choices('grains', grains, 'grain'); choices('scenes', scenes, 'scene');
+  $('colours').innerHTML = Object.entries(names).map(([id,name]) => `<label class="colour"><input type="color" id="c-${id}">${name}</label>`).join('');
+  $('colours').oninput = e => {state.colours[e.target.id.slice(2)] = e.target.value; recolour()};
+  $('undo').onclick = () => {state.colours = {}; recolour()};
+  recolour();
+  let renderer;
+  try {renderer = new THREE.WebGLRenderer({canvas:$('view'), antialias:false, alpha:true})}
+  catch {$('wait').textContent = 'The 3D view could not start in this browser. Try updating it or opening the page in another one.'; return}
+
+  /* -- Pixel-art materials: four flat shades with a dithered edge, plus a one-pixel dark outline -- */
+  const shared = {time:{value:0}, res:{value:new THREE.Vector2(1,1)}};
+  const sway = 'attribute float sway; uniform float time; vec3 bend(vec3 p){ p.x += sin(time*1.9 + p.y*.09)*sway*2.2; p.z += cos(time*1.5 + p.y*.07)*sway*1.6; return p; }';
+  const mats = {};
+  function shades(id, hex){
+    const c = new THREE.Color(hex), hsl = c.getHSL({}), make = (dh,ds,l) => new THREE.Color().setHSL((hsl.h+dh+1)%1, min(1,max(0,hsl.s+ds)), min(.97,max(.02,l)));
+    if (id==='gold') return [make(-.055,-.1,hsl.l*.42), make(-.025,0,hsl.l*.78), c, make(.02,.1,.86)];
+    if (id==='skin') return [make(-.045,-.3,hsl.l*.76), make(-.03,-.15,hsl.l*.9), c, make(0,0,hsl.l+(1-hsl.l)*.6)];
+    const dark = hsl.l<.35;
+    return [make(.03,.08,hsl.l*(dark?.45:.66)), make(.015,.03,hsl.l*(dark?.75:.85)), c, make(0,0,dark ? hsl.l*1.6+.03 : hsl.l+(1-hsl.l)*.6)];
+  }
+  const fixed = {feather:'#efe4dc', cloth:'#fbf3ee', thread:'#ffffff', pearl:'#d957c8'};
+  function mat(id){
+    return mats[id] = mats[id] || new THREE.ShaderMaterial({
+      side:THREE.DoubleSide,
+      uniforms:{...shared, c:{value:shades(id, palette[id]||fixed[id])}, shine:{value:id==='gold'?1:id==='hair'?.5:0}},
+      vertexShader:sway+'varying vec3 n; varying vec3 e; void main(){ vec4 p = modelViewMatrix*vec4(bend(position),1.); n = normalMatrix*normal; e = -p.xyz; gl_Position = projectionMatrix*p; }',
+      fragmentShader:`uniform vec3 c[4]; uniform float shine; varying vec3 n; varying vec3 e;
+        void main(){ vec3 m = normalize(n); if(!gl_FrontFacing) m = -m; vec3 l = normalize(vec3(-.45,.75,.6));
+          float d = dot(m,l)*.5+.5; d += shine*pow(max(dot(m,normalize(l+normalize(e))),0.),24.)*.5;
+          vec2 g = mod(floor(gl_FragCoord.xy),2.); d += (g.x==g.y ? .018 : -.018);
+          gl_FragColor = vec4(d<.36 ? c[0] : d<.6 ? c[1] : d<.93 ? c[2] : c[3], 1.); }`
+    });
+  }
+  const line = new THREE.ShaderMaterial({side:THREE.BackSide, uniforms:shared,
+    vertexShader:sway+'uniform vec2 res; void main(){ gl_Position = projectionMatrix*modelViewMatrix*vec4(bend(position),1.); vec2 o = (projectionMatrix*vec4(normalMatrix*normal,0.)).xy; gl_Position.xy += o/max(length(o),.0001)*2./res*gl_Position.w; }',
+    fragmentShader:'void main(){ gl_FragColor = vec4(.09,.05,.12,1.); }'});
+  function add(parent, geo, id, pos=[0,0,0], outline=true){
+    const m = new THREE.Mesh(geo, mat(id)); m.position.set(...pos); parent.add(m);
+    if (outline) m.add(new THREE.Mesh(geo, line));
+    return m;
+  }
+  const joint = (parent, x, y, z) => {const g = new THREE.Group(); g.position.set(x,y,z); parent.add(g); return g};
+  const ball = (x,y=x,z=x) => new THREE.SphereGeometry(1,20,14).scale(x,y,z);
+  const lathe = (pts, depth=1, seg=24, from=0, arc=PI*2) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), seg, from, arc).scale(1,1,depth);
+  const limb = (r1,r2,len) => lathe([[.01,0],[r1*.75,-.3],[r1,-1.6],[r2,-len+1.2],[r2*.75,-len],[.01,-len-.4]].reverse());
+  const vec = p => new THREE.Vector3(...p);
+  function strand(points, r, flat=1, loose=0){ // tapered lock of hair along a curve
+    const curve = new THREE.CatmullRomCurve3(points.map(vec)), n = 22, k = 9, g = new THREE.TubeGeometry(curve, n, 1, k, false), a = g.attributes.position, w = [];
+    for (let i=0;i<=n;i++){const u = i/n, c = curve.getPointAt(u), s = r*(.3+.7*sin(min(1,u*3)*PI/2))*Math.pow(1-u,.55)+.05;
+      for (let j=0;j<=k;j++){const q = i*(k+1)+j; a.setXYZ(q, c.x+(a.getX(q)-c.x)*s, c.y+(a.getY(q)-c.y)*s, c.z+(a.getZ(q)-c.z)*s*flat); w.push(u*u*loose)}}
+    g.setAttribute('sway', new THREE.Float32BufferAttribute(w,1)); g.computeVertexNormals(); return g;
+  }
+  const loosen = (g, top, bottom, k) => {const p = g.attributes.position, w = []; for (let i=0;i<p.count;i++) w.push(max(0,(top-p.getY(i))/(top-bottom))**2*k); g.setAttribute('sway', new THREE.Float32BufferAttribute(w,1)); return g};
+
+  /* -- The figure: about 100 units tall, feet at 0 -- */
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 10, 1500), j = {};
+  const figure = joint(scene,0,0,0); j.hips = joint(figure,0,50,0);
+  for (const [s,x] of [['L',-1],['R',1]]){
+    const leg = j['leg'+s] = joint(figure, x*4.3, 49, 0), knee = j['knee'+s] = joint(leg,0,-21,0);
+    add(leg, limb(4.1,3,22), 'leggings');
+    add(knee, limb(3,2.1,22), 'leggings');
+    add(knee, lathe([[2.5,-25],[2.6,-19],[3.3,-9],[3.5,-8],[3,-7.6]]), 'dress');
+    add(knee, new THREE.TorusGeometry(3.4,.45,6,20).rotateX(PI/2), 'gold', [0,-8.4,0]);
+    add(knee, ball(2.7,2.2,4.7), 'dress', [0,-25.6,1.7]);
+    const arm = j['arm'+s] = joint(j.hips, x*7.2, 25, 0), elbow = j['elbow'+s] = joint(arm,0,-12.5,0);
+    add(arm, limb(2.7,2.1,13), 'dress');
+    add(elbow, ball(1.5,2.6,1.1), 'skin', [0,-14.6,.3]);
+    add(elbow, limb(1.4,1.1,13), 'skin');
+    add(elbow, loosen(lathe([[5.4,-12.5],[4.2,-9],[2.7,-3.5],[2.2,0],[1.6,1]],.8), 0,-12.5,.25), 'dress');
+    add(elbow, new THREE.TorusGeometry(5.3,.42,6,24).rotateX(PI/2).scale(1,1,.8), 'gold', [0,-12.4,0]);
+  }
+  add(j.hips, lathe([[4.6,8],[4.7,11],[6.2,18],[6.7,22],[7.4,25],[5.6,27.2],[2.4,28]],.72), 'dress');
+  const hem = [];
+  for (let i=0;i<=8;i++) hem.push([4.7+8*Math.pow((8-i)/8,.8), -19+27*i/8]);
+  add(j.hips, loosen(lathe(hem,.96,30), 4,-19,.3), 'dress');
+  add(j.hips, new THREE.TorusGeometry(12.5,.55,6,36).rotateX(PI/2).scale(1,1,.96), 'gold', [0,-18.6,0]);
+  add(j.hips, new THREE.TorusGeometry(4.9,.7,6,28).rotateX(PI/2).scale(1,1,.76), 'gold', [0,9,0]);
+  add(j.hips, lathe([[6.2,24.8],[5.4,27],[2.7,29]],.78), 'cloth');
+  add(j.hips, limb(2.1,2.1,8), 'skin', [0,33,0]);
+  add(j.hips, new THREE.OctahedronGeometry(1.7).scale(1,1.3,.7), 'gold', [0,23.6,5]);
+
+  const head = j.head = joint(j.hips,0,32,0), skull = ball(8,9,7.8), sp = skull.attributes.position;
+  for (let i=0;i<sp.count;i++){const y = sp.getY(i); if (y<0){const k = 1-.42*Math.pow(-y/9,1.7); sp.setX(i,sp.getX(i)*k); sp.setZ(i,sp.getZ(i)*(1-.2*Math.pow(-y/9,2)))}}
+  skull.computeVertexNormals(); add(head, skull, 'skin', [0,8.5,0]);
+  const mask = skull.clone().scale(1.015,1.005,1.02), mp = mask.attributes.position, uv = mask.attributes.uv;
+  for (let i=0;i<mp.count;i++) uv.setXY(i, mp.getX(i)/17+.5, mp.getY(i)/18+.5);
+  mask.setIndex([...mask.index.array].filter((_,i,a) => {const t = i-i%3; return mp.getZ(a[t])>1 && mp.getZ(a[t+1])>1 && mp.getZ(a[t+2])>1}));
+  const faceCanvas = Object.assign(document.createElement('canvas'), {width:24,height:24}), faceCtx = faceCanvas.getContext('2d'), faceTex = new THREE.CanvasTexture(faceCanvas);
+  faceTex.magFilter = faceTex.minFilter = THREE.NearestFilter; faceTex.generateMipmaps = false;
+  const face = new THREE.Mesh(mask, new THREE.MeshBasicMaterial({map:faceTex, alphaTest:.5})); face.position.y = 8.5; head.add(face);
+
+  // Hair, veil and jewellery
+  add(head, new THREE.SphereGeometry(8.9,24,16,0,PI*2,0,PI*.56).scale(1,1.04,1).rotateX(-.42), 'hair', [0,9.2,-.2]);
+  for (const [x,len,lean] of [[-6.6,8.2,-.4],[-4.3,6.4,0],[-2,5.6,.5],[.3,6.6,-.5],[2.4,5.6,.2],[4.5,6.6,.2],[6.7,8.2,.4]]){
+    const z = Math.sqrt(max(0,8.7*8.7-x*x));
+    add(head, strand([[x*.6,17.4,z*.66],[x*.95,15.2,z*.97],[x+lean*.5,14.6-len*.4,z*1.05],[x+lean,14.6-len,z*.99]],1.75,.6), 'hair');
+  }
+  add(head, loosen(lathe([[10.5,-14],[9.6,-6],[9.4,2],[9.6,9]],.95,20,PI*.56,PI*.88), 6,-14,.45), 'dress', [0,1,-.6]);
+  add(head, new THREE.SphereGeometry(9.7,24,14,0,PI*2,0,PI*.5).scale(1,1.03,1).rotateX(-.95), 'dress', [0,9.6,-.6]);
+  for (const x of [-1,1]){
+    add(head, strand([[x*7.4,13,3.6],[x*8.5,8,4.4],[x*8.3,2,4.4],[x*7.4,-5,4.8]],1.7,.7,.25), 'hair');
+    add(head, ball(1.15), 'gold', [x*8.5,3.4,2]); add(head, ball(.8,1.3,.8), 'gold', [x*8.5,1.2,2]);
+    const tail = j[x<0?'tailL':'tailR'] = joint(head, x*7.6, 15.5, -1.5);
+    add(tail, new THREE.TorusGeometry(2.1,.95,8,18).rotateY(PI/2).rotateZ(x*.5), 'gold', [x*1,.6,0]);
+    for (const [dx,dz,r,len] of [[0,0,3.5,1],[2.6,1.6,2.5,.88],[-2.2,-1.8,2.7,.94]])
+      add(tail, strand([[0,0,0],[x*5,4,dz*.4],[x*(11+dx),0,dz],[x*(14+dx),-13*len,dz],[x*(13+dx),-27*len,dz*1.5],[x*(16+dx*1.6),-41*len,dz*1.4]],r,.8,.9), 'hair');
+  }
+
+  /* -- Halo, wings, ring with charms, pedestal -- */
+  const heaven = joint(scene,0,0,0), halo = joint(heaven,0,118,0), ring = joint(heaven,0,38,0);
+  const band = (R,r) => new THREE.TorusGeometry(R,r,8,64).rotateX(PI/2);
+  add(halo, band(19,1.9), 'gold');
+  for (let i=0;i<6;i++){
+    const wing = joint(halo,0,0,0); wing.rotation.y = i*PI/3+.3;
+    const root = joint(wing,19,0,0); root.rotation.z = .16; root.userData.k = i; halo.userData.wings = [...(halo.userData.wings||[]), root];
+    for (let f=0;f<6;f++) add(root, strand([[0,0,0],[8,1.6-f*.1,(f-2.5)*1.2],[24-abs(f-2)*2.6,2.5-f*.3,(f-2.5)*3.6]],2.3,.55), 'feather');
+  }
+  add(ring, band(47,1.3), 'gold');
+  for (let i=0;i<4;i++){
+    const a = i*PI/2+.75, charm = joint(ring, cos(a)*47, 0, sin(a)*47); charm.rotation.y = -a+PI/2;
+    add(charm, lathe([[5.2,-11],[4.7,-9.6],[3.2,-6],[2.6,-1.5],[1.2,0],[.01,.4]]), 'gold'); // bell
+    add(charm, ball(1.4), 'gold', [0,-11.2,0]); add(charm, ball(2), 'gold', [0,2,0]);
+    for (const s of [-1,1]) for (let f=0;f<3;f++) add(charm, strand([[0,-1,0],[s*4,2+f,0],[s*(10-f*1.6),6-f*3.6,0]],1.5,.4), 'gold');
+    const top = new THREE.Vector3(cos(a)*19,80,sin(a)*19), base = new THREE.Vector3(cos(a)*47,3,sin(a)*47);
+    const thread = add(ring, new THREE.TubeGeometry(new THREE.LineCurve3(top,base),1,.16,4), 'thread', [0,0,0], false);
+    thread.userData.a = PI/2-a; ring.userData.threads = [...(ring.userData.threads||[]), thread];
+  }
+  add(scene, lathe([[.01,-4.5],[11,-4.5],[14,-3],[14.4,-1.4],[13.4,-.3],[12,-.9],[.01,-.9]],1,40), 'gold');
+  const pearls = joint(heaven,0,0,0); // turned with the camera, so they stay behind the figure
+  for (const [x,y,z,r] of [[-62,88,-40,4],[-74,66,-30,6],[-50,104,-60,3],[66,92,-40,5],[78,74,-30,7],[58,58,-60,3]]) add(pearls, ball(r), 'pearl', [x,y,z]);
+
+  onLook = () => {for (const id in mats) if (palette[id]) mats[id].uniforms.c.value = shades(id, palette[id]); stale = true};
+
+  /* -- Sky: flat cloud banks on a small canvas, enlarged -- */
+  function sky(w,h){
+    const s = $('sky'); s.width = w; s.height = h; const g = s.getContext('2d');
+    let seed = 7; const rnd = () => (seed = seed*16807%2147483647)/2147483647;
+    const flat = ['#2f55d8','#4a35c4']; g.fillStyle = state.scene==='plain' ? '#5a2fd0' : flat[0]; g.fillRect(0,0,w,h);
+    if (state.scene==='plain') return;
+    const bank = (y,r,tones) => tones.forEach((c,k) => {g.fillStyle = c; seed = 7+y|0||1; for (let x=-r;x<w+r;x+=r*.8){const q = r*(.7+.5*rnd()), dy = rnd()*r*.5; g.beginPath(); g.arc(x+k*r*.12, y+dy+k*r*.34, q*(1-k*.1), 0, 7); g.fill()} g.fillRect(0,y+r*(.7+k*.3),w,h)});
+    const u = min(w,h)/9;
+    bank(h*.12,u*1.1,['#8d6bea','#6a45dc','#5733cf']);
+    g.fillStyle = '#6540dc'; g.beginPath(); g.arc(w/2,h*.45,min(w,h)*.42,0,7); g.fill();
+    bank(h*.66,u*.9,['#cf7cf0','#b44fdf','#9a36cf']);
+    bank(h*.84,u*.8,['#e59af2','#c94fd9','#b02cc9']);
+  }
+
+  /* -- Camera and size -- */
+  const orbit = new THREE.OrbitControls(camera, $('view'));
+  Object.assign(orbit, {enableDamping:true, dampingFactor:.12, minDistance:70, maxDistance:700, maxPolarAngle:PI*.62});
+  let fit = 300, fresh = true;
+  function home(){orbit.target.set(0,64,0); camera.position.set(fit*.2, 64+fit*.13, fit*.97); orbit.update()}
+  onSize = () => {
+    const box = $('view').parentNode, k = +state.grain, w = Math.ceil(box.clientWidth/k), h = Math.ceil(box.clientHeight/k); if (!w || !h) return;
+    renderer.setPixelRatio(1); renderer.setSize(w,h,false); shared.res.value.set(w,h);
+    camera.aspect = w/h; camera.updateProjectionMatrix();
+    heaven.visible = state.scene==='heaven'; sky(w,h);
+    fit = max(158, 96/camera.aspect)/(2*Math.tan(PI*14/180)); if (fresh) home();
+  };
+  const watch = new ResizeObserver(() => onSize()); watch.observe($('view').parentNode); onSize();
+  orbit.addEventListener('start', () => fresh = false);
+  function nudge(turn, zoom){
+    fresh = false; const o = camera.position.clone().sub(orbit.target);
+    o.applyAxisAngle(new THREE.Vector3(0,1,0), turn).multiplyScalar(zoom).clampLength(70,700); camera.position.copy(orbit.target).add(o);
+  }
+  $('left').onclick = () => nudge(-PI/6,1); $('right').onclick = () => nudge(PI/6,1);
+  $('in').onclick = () => nudge(0,.8); $('out').onclick = () => nudge(0,1.25);
+  $('home').onclick = () => {fresh = true; home()};
+
+  $('wait').hidden = true;
+  let last = performance.now(), shown = '', lift = 0, fall = 0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt = min(.05,(now-last)/1000); last = now; clock += dt;
+    const pose = play[state.move](clock-started), ease = 1-Math.exp(-dt*12), before = figure.position.y;
+    for (const name in j) if (!name.startsWith('tail')){
+      const r = j[name].rotation, to = pose[name] || [0,0,0];
+      r.x += (to[0]-r.x)*ease; r.y += (to[1]-r.y)*ease; r.z += (to[2]-r.z)*ease;
+    }
+    figure.position.y += ((pose.y||0)-before)*ease; figure.rotation.y += ((pose.spin||0)-figure.rotation.y)*ease;
+    if (dt>0){fall += ((before-figure.position.y)/dt*.012-lift*.14)*dt*60*.25; fall *= .86; lift = max(-.5,min(.7,lift+fall))} // tails lag behind jumps
+    j.tailL.rotation.z = -lift; j.tailR.rotation.z = lift;
+    if (!still || state.move!=='idle') shared.time.value = clock;
+    if (!still){halo.rotation.y = clock*.18; ring.rotation.y = halo.rotation.y; halo.userData.wings.forEach(w => w.rotation.z = .16+.14*sin(clock*1.6+w.userData.k))}
+    const blink = !still && clock%3.9>3.76, talk = state.move==='talk' ? 1+[0,1,2,1,3,1,0,2][Math.floor(clock*8)%8] : 0, want = blink+'/'+talk;
+    if (stale || want!==shown){drawFace(faceCtx, state.mood, {blink, talk}); faceTex.needsUpdate = true; stale = false; shown = want}
+    orbit.update(); const view = orbit.getAzimuthalAngle(); pearls.rotation.y = view;
+    for (const t of ring.userData.threads) t.visible = cos(t.userData.a+ring.rotation.y-view)<.8; // never across the face
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+}
+function boot(live){
+  let saved = live && live.mood ? live : null;
+  if (!saved) try {saved = JSON.parse(localStorage.getItem('pixel-avatar-2'))} catch {}
+  start(saved);
+}
+if (!window.THREE || !THREE.OrbitControls) $('wait').textContent = 'The 3D library did not load. Check your connection and reload the page.';
+else window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
