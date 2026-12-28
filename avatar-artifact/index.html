@@ -3,72 +3,66 @@
 <head>
 <meta charset="utf-8">
 <title>Pixel avatar</title>
-<meta name="claude:search" content="A full-body 3D pixel-art character in an anime, retro-game style: silver twin tails, black veil and dress, gold jewellery, a winged halo and a violet cloud sky. Drag to turn, pinch or scroll to zoom, two fingers to move. Buttons change emotion, play moves such as wave, talk and dance, set pixel size and recolour hair, eyes and clothes.">
+<meta name="claude:search" content="A full-body 3D pixel-art character in an anime, retro-game style, standing on a gold disc under a huge winged halo, inside a gold ring carried by four golden angels, in violet and magenta clouds. Drag to turn, pinch or scroll to zoom. A black and gold bar opens emotions, moves, views, pixel size and colours.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#5a2fd0;--ink:#ffeec2;--panel:#1a1118;--btn:#38253a;--on:#f3c451;--onink:#1a1118}
+:root{color-scheme:dark;--bg:#ae2dcb;--ink:#ffe39a;--panel:#17100f;--btn:#2b1f1b;--on:#f3c451;--onink:#17100f;--edge:#5d4a2c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;display:grid;grid-template-rows:minmax(260px,54%) minmax(0,1fr);overflow:hidden}
-.stage{position:relative}
-#sky,#view{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;cursor:grab}
-#view:active{cursor:grabbing}
-h1,h2{font-family:"Pixelify Sans","Courier New",monospace;font-weight:600;line-height:1.05;margin:0}
-h1{font-size:32px;margin-bottom:18px}
-h2{font-size:21px;margin:22px 0 10px}h1+h2{margin-top:0}
-.cam{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Pixelify Sans","Courier New",monospace;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.stage{position:relative;overflow:hidden}
+#sky,#view{position:absolute;left:0;top:0;display:block;image-rendering:pixelated}
+#view{touch-action:none;cursor:grab}#view:active{cursor:grabbing}
+h1{position:absolute;left:0;right:0;top:9%;margin:0;text-align:center;font-size:clamp(34px,11vw,60px);line-height:1;letter-spacing:.04em;color:#fff3d6;text-shadow:3px 0 #17100f,-3px 0 #17100f,0 3px #17100f,0 -3px #17100f,3px 3px #17100f,-3px 3px #17100f,3px -3px #17100f,-3px -3px #17100f;pointer-events:none}
+h1.off{opacity:0}
+h2{font-size:19px;font-weight:600;margin:16px 0 8px}h2:first-child{margin-top:0}
 #wait{position:absolute;inset:auto 20px 20px;text-align:center;margin:0}
-.panel{background:var(--panel);border-top:4px solid var(--on);overflow-y:auto;padding:20px}
-.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
-button{font:700 15px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;background:var(--btn);border:0;border-radius:6px;min-height:44px;padding:8px;cursor:pointer}
-button[aria-pressed=true]{background:var(--on);color:var(--onink)}
-:focus-visible{outline:3px solid var(--on);outline-offset:2px}
-.cam button{width:44px;padding:10px;background:var(--panel)}
-.cam svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5}
-#moods canvas{display:block;width:72px;height:54px;max-width:100%;margin:0 auto 6px;image-rendering:pixelated;border-radius:3px}
+.sheet{position:absolute;inset:auto 0 0;margin:auto;width:min(100%,720px);max-height:62%;overflow-y:auto;background:var(--panel);padding:14px;border-top:3px solid var(--edge)}
+.bar{display:flex;gap:8px;padding:8px;background:var(--panel);border-top:3px solid var(--edge);justify-content:center}
+.bar button{flex:1;max-width:172px;padding-inline:4px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}
+button{font:600 17px/1.15 "Pixelify Sans","Courier New",monospace;color:inherit;background:var(--btn);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);min-height:46px;padding:8px;cursor:pointer}
+button[aria-pressed=true],button[aria-expanded=true]{background:var(--on);color:var(--onink)}
+:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#moods canvas{display:block;width:64px;height:48px;max-width:100%;margin:0 auto 5px;image-rendering:pixelated}
 .colour{display:flex;align-items:center;gap:10px;min-height:44px}
 .colour input{width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer}
 #colours{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
-.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.foot button{padding-inline:16px}
-@media(min-width:860px){body{grid-template:100%/minmax(0,1fr) 360px}h1{font-size:40px}.panel{padding:28px 24px;border-top:0;border-left:4px solid var(--on)}}
+#undo{margin-top:10px;padding-inline:16px}
 </style>
 </head>
 <body>
-<main class="stage">
+<main class="stage" id="stage">
   <canvas id="sky" aria-hidden="true"></canvas>
-  <canvas id="view" aria-label="3D pixel-art character. Drag to turn, pinch or scroll to zoom, use two fingers to move."></canvas>
-  <div class="cam" id="cam">
-    <button id="left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button id="right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button id="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button id="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-    <button id="close" aria-label="Look at the face"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9v2M15 9v2M8 15c2 2 6 2 8 0"/></svg></button>
-    <button id="home" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg></button>
-  </div>
+  <canvas id="view" aria-label="3D pixel-art character under a winged halo. Drag to turn, pinch or scroll to zoom, use two fingers to move."></canvas>
+  <h1 id="title">HEAVEN</h1>
   <p id="wait" role="status">Loading the 3D view…</p>
+  <section class="sheet" id="s-mood" aria-label="Emotion" hidden><div class="row" id="moods"></div></section>
+  <section class="sheet" id="s-move" aria-label="Move" hidden><div class="row" id="moves"></div></section>
+  <section class="sheet" id="s-view" aria-label="View" hidden><div class="row">
+    <button id="home">Whole scene</button><button id="body">Figure</button><button id="close">Face</button>
+    <button id="left">Turn left</button><button id="right">Turn right</button><button id="in">Closer</button><button id="out">Further</button></div></section>
+  <section class="sheet" id="s-look" aria-label="Look" hidden>
+    <h2>Pixel size</h2><div class="row" id="grains"></div>
+    <h2>Scene</h2><div class="row" id="scenes"></div>
+    <h2>Colours</h2><div class="row" id="colours"></div>
+    <button id="undo">Original colours</button></section>
 </main>
-<section class="panel" aria-label="Avatar controls">
-  <h1>Pixel avatar</h1>
-  <h2>Emotion</h2><div class="row" id="moods"></div>
-  <h2>Move</h2><div class="row" id="moves"></div>
-  <h2>Pixel size</h2><div class="row" id="grains"></div>
-  <h2>Scene</h2><div class="row" id="scenes"></div>
-  <h2>Colours</h2><div class="row" id="colours"></div>
-  <div class="foot"><button id="undo">Original colours</button></div>
-</section>
-
+<nav class="bar" id="bar" aria-label="Controls">
+  <button data-s="mood" aria-expanded="false" aria-controls="s-mood">Emotion</button><button data-s="move" aria-expanded="false" aria-controls="s-move">Move</button><button data-s="view" aria-expanded="false" aria-controls="s-view">View</button><button data-s="look" aria-expanded="false" aria-controls="s-look">Look</button>
+</nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
 /* ---- Settings ---- */
-const original = {hair:'#e4dcf0', eyes:'#8d7cb0', skin:'#fbe3de', dress:'#2a2433', leggings:'#4a3350', gold:'#eeb53a'};
+const original = {hair:'#e6dde6', eyes:'#857a9c', skin:'#fae4e0', dress:'#241f28', leggings:'#4b3540', gold:'#edb440'};
 const names = {hair:'Hair', eyes:'Eyes', skin:'Skin', dress:'Dress', leggings:'Leggings', gold:'Gold'};
 const moods = {calm:'Calm',happy:'Happy',wink:'Wink',surprised:'Surprised',sad:'Sad',angry:'Angry',sleepy:'Sleepy'};
 const moves = {idle:'Rest',wave:'Wave',talk:'Talk',walk:'Walk',jump:'Jump',dance:'Dance'};
-const grains = {1:'Detailed',2:'Fine',3:'Medium',5:'Chunky'}, scenes = {heaven:'Halo and sky',plain:'Avatar only'};
-const state = {mood:'calm', move:'idle', grain:devicePixelRatio>=1.5?'1':'2', v:3, scene:'heaven', colours:{}};
+const grains = {1:'Detailed','1.5':'Original',2:'Rough',3:'Chunky'}, scenes = {heaven:'Halo and sky',plain:'Avatar only'};
+const state = {mood:'calm', move:'idle', grain:'1.5', v:4, scene:'heaven', colours:{}};
 const palette = {...original};
 const $ = id => document.getElementById(id), {sin, cos, abs, max, min, PI} = Math;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -164,26 +158,32 @@ function recolour(){
   }
   onLook(); changed();
 }
+$('bar').onclick = e => {
+  const t = e.target.closest('button'); if (!t) return;
+  for (const b of $('bar').children){const open = b===t && b.getAttribute('aria-expanded')!=='true'; b.setAttribute('aria-expanded', open); $('s-'+b.dataset.s).hidden = !open}
+};
+const shut = () => {for (const b of $('bar').children){b.setAttribute('aria-expanded', false); $('s-'+b.dataset.s).hidden = true}};
+addEventListener('keydown', e => e.key==='Escape' && shut());
 /* For an app that shows this page: avatar.mood('happy'), avatar.move('talk') */
 window.avatar = {mood:v => set('mood',v), move:v => set('move',v), moods:Object.keys(moods), moves:Object.keys(moves)};
 
 /* ---- Moves. Turns are [x,y,z]. arm, elbow and leg names end in L or R (left or right of the screen). ---- */
 const play = {
-  idle: t => {const s = still ? 0 : sin(t*1.8); return {armL:[0,0,-.42-.03*s], armR:[0,0,.42+.03*s], elbowL:[-.12,0,-.18], elbowR:[-.12,0,.18], head:[.02*s, still?0:.1*sin(t*.5), 0], y:.5*s}},
+  idle: t => {const s = still ? 0 : sin(t*1.8); return {armL:[-.05,0,-.52-.03*s], armR:[-.05,0,.52+.03*s], elbowL:[-.1,0,-.2], elbowR:[-.1,0,.2], head:[.02*s, still?0:.1*sin(t*.5), 0], y:.5*s}},
   wave: t => ({armL:[0,0,-.35], elbowL:[-.15,0,-.1], armR:[-.75,0,1.5], elbowR:[-.5,0,1.0+.4*sin(t*8)], head:[0,0,-.1], y:.4*sin(t*3)}),
   talk: t => ({armL:[-.35,0,-.3], elbowL:[-1.1-.25*sin(t*3),0,.1], armR:[-.35,0,.3], elbowR:[-1.1+.3*sin(t*2.4),0,-.1], head:[.05*sin(t*4),.12*sin(t*1.3),.05*sin(t*2)]}),
-  walk: t => {const s = sin(t*5); return {legL:[s*.27,0,0], legR:[-s*.27,0,0], kneeL:[max(0,cos(t*5))*.7,0,0], kneeR:[max(0,-cos(t*5))*.7,0,0], armL:[-s*.5,0,-.2], armR:[s*.5,0,.2], elbowL:[-.35,0,0], elbowR:[-.35,0,0], y:abs(cos(t*5))*1.4, hips:[0,s*.08,0]}},
+  walk: t => {const s = sin(t*5); return {legL:[s*.3,0,0], legR:[-s*.3,0,0], kneeL:[max(0,cos(t*5))*.7,0,0], kneeR:[max(0,-cos(t*5))*.7,0,0], armL:[-s*.5,0,-.2], armR:[s*.5,0,.2], elbowL:[-.35,0,0], elbowR:[-.35,0,0], y:abs(cos(t*5))*1.4, hips:[0,s*.08,0]}},
   jump: t => {const p = (t*.9)%1, up = p>.25&&p<.85 ? sin((p-.25)/.6*PI) : 0, dip = p<=.25 ? sin(p/.25*PI) : p>=.85 ? sin((p-.85)/.15*PI)*.6 : 0;
     return {y:up*20-dip*3.5, legL:[-dip*.3-up*.05,0,0], legR:[-dip*.3-up*.3,0,0], kneeL:[dip+up*.3,0,0], kneeR:[dip+up*1.1,0,0], armL:[-dip*.4,0,-.4-up*1.7], armR:[-dip*.4,0,.4+up*1.7], head:[dip*.15-up*.1,0,0]}},
-  dance: t => {const s = sin(t*4.5), c = cos(t*9); return {y:abs(s)*2.4, spin:s*.5, hips:[0,0,s*.07], armL:[-.3,0,-1.25-.75*s], armR:[-.3,0,1.25-.75*s], elbowL:[0,0,-.6+.4*c], elbowR:[0,0,.6+.4*c], head:[.06*c,-s*.25,-s*.14], legL:[max(0,s)*-.28,0,-.06], legR:[max(0,-s)*-.28,0,.06], kneeL:[max(0,s)*.8,0,0], kneeR:[max(0,-s)*.8,0,0]}}
+  dance: t => {const s = sin(t*4.5), c = cos(t*9); return {y:abs(s)*2.4, spin:s*.5, hips:[0,0,s*.07], armL:[-.3,0,-1.25-.75*s], armR:[-.3,0,1.25-.75*s], elbowL:[0,0,-.6+.4*c], elbowR:[0,0,.6+.4*c], head:[.06*c,-s*.25,-s*.14], legL:[max(0,s)*-.35,0,-.13], legR:[max(0,-s)*-.35,0,.13], kneeL:[max(0,s)*.8,0,0], kneeR:[max(0,-s)*.8,0,0]}}
 };
 
 function start(saved){
   if (saved && typeof saved==='object'){
     for (const [k,l] of [['mood',moods],['move',moves],['grain',grains],['scene',scenes]]) if (Object.hasOwn(l, saved[k])) state[k] = saved[k];
     if (still) state.move = 'idle';
-    if (saved.v!==3) state.grain = devicePixelRatio>=1.5 ? '1' : '2'; // saved before the detailed face
-    for (const id in names) if (/^#[0-9a-f]{6}$/i.test(saved.colours?.[id])) state.colours[id] = saved.colours[id];
+    if (saved.v!==4) state.grain = '1.5'; // saved by an earlier design
+    for (const id in names) if (saved.v===4 && /^#[0-9a-f]{6}$/i.test(saved.colours?.[id])) state.colours[id] = saved.colours[id];
   }
   choices('moods', moods, 'mood', true); choices('moves', moves, 'move'); choices('grains', grains, 'grain'); choices('scenes', scenes, 'scene');
   $('colours').innerHTML = Object.entries(names).map(([id,name]) => `<label class="colour"><input type="color" id="c-${id}">${name}</label>`).join('');
@@ -203,14 +203,17 @@ function start(saved){
     if (id==='gold') return [make(-.055,-.1,hsl.l*.42), make(-.025,0,hsl.l*.78), c, make(.02,.1,.86)];
     if (id==='skin') return [make(-.05,-.35,hsl.l*.8), make(-.03,-.25,hsl.l*.93), c, make(0,0,hsl.l+(1-hsl.l)*.6)];
     const dark = hsl.l<.35;
-    if (id==='hair') return [make(.01,-.02,hsl.l*.62), make(0,0,hsl.l*.83), c, make(0,0,hsl.l+(1-hsl.l)*.75)];
+    if (id==='hair') return [make(-.08,.12,hsl.l*.6), make(-.06,.14,hsl.l*.82), c, make(0,0,hsl.l+(1-hsl.l)*.8)];
+    if (id==='feather') return [make(.7,-.35,hsl.l*.72), make(.02,-.3,hsl.l*.87), c, make(0,0,.97)];
+    if (id==='bronze') return [make(-.03,0,hsl.l*.6), make(-.01,0,hsl.l*.85), c, make(.03,.1,hsl.l*1.35)];
     return [make(.03,.08,hsl.l*(dark?.45:.66)), make(.015,.03,hsl.l*(dark?.75:.85)), c, make(0,0,dark ? hsl.l*1.6+.03 : hsl.l+(1-hsl.l)*.6)];
   }
-  const fixed = {feather:'#efe4dc', cloth:'#fbf3ee', thread:'#ffffff', pearl:'#d957c8', pin:'#c9304c'};
+  const fixed = {bronze:'#c07a22', feather:'#f3e2d0', cloth:'#fbf3ee', thread:'#ffffff', pearl:'#d957c8', pin:'#c9304c'};
+  const tone = id => id==='hair2' ? mixed(palette.hair,'#4d3f58',.45) : palette[id]||fixed[id];
   function mat(id){
     return mats[id] = mats[id] || new THREE.ShaderMaterial({
       side:THREE.DoubleSide,
-      uniforms:{...shared, c:{value:shades(id, palette[id]||fixed[id])}, shine:{value:id==='gold'?1:id==='hair'?.5:0}, lift:{value:id==='skin'?.15:0}},
+      uniforms:{...shared, c:{value:shades(id==='hair2'?'hair':id, tone(id))}, shine:{value:id==='gold'?1:id==='hair'?.5:0}, lift:{value:id==='skin'?.15:0}},
       vertexShader:sway+'varying vec3 n; varying vec3 e; void main(){ vec4 p = modelViewMatrix*vec4(bend(position),1.); n = normalMatrix*normal; e = -p.xyz; gl_Position = projectionMatrix*p; }',
       fragmentShader:`uniform vec3 c[4]; uniform float shine; uniform float lift; varying vec3 n; varying vec3 e;
         void main(){ vec3 m = normalize(n); if(!gl_FrontFacing) m = -m; vec3 l = normalize(vec3(-.45,.75,.6));
@@ -219,59 +222,71 @@ function start(saved){
           gl_FragColor = vec4(d<.36 ? c[0] : d<.6 ? c[1] : d<.93 ? c[2] : c[3], 1.); }`
     });
   }
-  const line = new THREE.ShaderMaterial({side:THREE.BackSide, uniforms:shared,
-    vertexShader:sway+'uniform vec2 res; void main(){ gl_Position = projectionMatrix*modelViewMatrix*vec4(bend(position),1.); vec2 o = (projectionMatrix*vec4(normalMatrix*normal,0.)).xy; gl_Position.xy += o/max(length(o),.0001)*2./res*gl_Position.w; }',
+  const lines = {}, lineFor = back => lines[back] = lines[back] || new THREE.ShaderMaterial({side:THREE.BackSide, uniforms:{...shared, back:{value:back}}, // back: hides lines between surfaces closer than this
+    vertexShader:sway+'uniform vec2 res; uniform float back; void main(){ vec4 v = modelViewMatrix*vec4(bend(position),1.); gl_Position = projectionMatrix*v; vec4 q = projectionMatrix*vec4(v.xyz*(1.+back/length(v.xyz)),1.); gl_Position.z = q.z/q.w*gl_Position.w; vec2 o = (projectionMatrix*vec4(normalMatrix*normal,0.)).xy; gl_Position.xy += o/max(length(o),.0001)*2./res*gl_Position.w; }',
     fragmentShader:'void main(){ gl_FragColor = vec4(.09,.05,.12,1.); }'});
-  function add(parent, geo, id, pos=[0,0,0], outline=true){
+  function add(parent, geo, id, pos=[0,0,0], outline=true, back=0){
+    if (Array.isArray(geo)) geo = join(geo);
     const m = new THREE.Mesh(geo, mat(id)); m.position.set(...pos); parent.add(m);
-    if (outline) m.add(new THREE.Mesh(geo, line));
+    if (outline) m.add(new THREE.Mesh(geo, lineFor(back)));
     return m;
+  }
+  function join(list){ // many shapes as one, so phones draw them quickly
+    const pos = [], nor = [], swy = [], idx = [];
+    for (const g of list){const o = pos.length/3, n = g.attributes.position.count;
+      for (const v of g.attributes.position.array) pos.push(v); for (const v of g.attributes.normal.array) nor.push(v);
+      for (let i=0;i<n;i++) swy.push(g.attributes.sway ? g.attributes.sway.getX(i) : 0);
+      for (const i of g.index.array) idx.push(o+i)}
+    const g = new THREE.BufferGeometry(); g.setIndex(idx);
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor,3)); g.setAttribute('sway', new THREE.Float32BufferAttribute(swy,1));
+    return g;
   }
   const joint = (parent, x, y, z) => {const g = new THREE.Group(); g.position.set(x,y,z); parent.add(g); return g};
   const ball = (x,y=x,z=x) => new THREE.SphereGeometry(1,20,14).scale(x,y,z);
   const lathe = (pts, depth=1, seg=24, from=0, arc=PI*2) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), seg, from, arc).scale(1,1,depth);
   const limb = (r1,r2,len) => lathe([[.01,0],[r1*.75,-.3],[r1,-1.6],[r2,-len+1.2],[r2*.75,-len],[.01,-len-.4]].reverse());
   const vec = p => new THREE.Vector3(...p);
-  function strand(points, r, flat=1, loose=0){ // tapered lock of hair along a curve
+  function strand(points, r, flat=1, loose=0, flatY=1){ // tapered lock of hair along a curve
     const curve = new THREE.CatmullRomCurve3(points.map(vec)), n = 22, k = 9, g = new THREE.TubeGeometry(curve, n, 1, k, false), a = g.attributes.position, w = [];
     for (let i=0;i<=n;i++){const u = i/n, c = curve.getPointAt(u), s = r*(.3+.7*sin(min(1,u*3)*PI/2))*Math.pow(1-u,.55)+.05;
-      for (let j=0;j<=k;j++){const q = i*(k+1)+j; a.setXYZ(q, c.x+(a.getX(q)-c.x)*s, c.y+(a.getY(q)-c.y)*s, c.z+(a.getZ(q)-c.z)*s*flat); w.push(u*u*loose)}}
+      for (let j=0;j<=k;j++){const q = i*(k+1)+j; a.setXYZ(q, c.x+(a.getX(q)-c.x)*s, c.y+(a.getY(q)-c.y)*s*flatY, c.z+(a.getZ(q)-c.z)*s*flat); w.push(u*u*loose)}}
     g.setAttribute('sway', new THREE.Float32BufferAttribute(w,1)); g.computeVertexNormals(); return g;
   }
   const loosen = (g, top, bottom, k) => {const p = g.attributes.position, w = []; for (let i=0;i<p.count;i++) w.push(max(0,(top-p.getY(i))/(top-bottom))**2*k); g.setAttribute('sway', new THREE.Float32BufferAttribute(w,1)); return g};
 
   /* -- The figure: about 100 units tall, feet at 0 -- */
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 10, 1500), j = {};
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 10, 3000), j = {};
   const figure = joint(scene,0,0,0); j.hips = joint(figure,0,50,0);
   for (const [s,x] of [['L',-1],['R',1]]){
-    const leg = j['leg'+s] = joint(figure, x*4.3, 49, 0), knee = j['knee'+s] = joint(leg,0,-21,0);
-    add(leg, limb(4.1,3,22), 'leggings');
-    add(knee, limb(3,2.1,22), 'leggings');
-    add(knee, lathe([[2.5,-25],[2.6,-19],[3.3,-9],[3.5,-8],[3,-7.6]]), 'dress');
-    add(knee, new THREE.TorusGeometry(3.4,.45,6,20).rotateX(PI/2), 'gold', [0,-8.4,0]);
-    add(knee, ball(2.7,2.2,4.7), 'dress', [0,-25.6,1.7]);
-    const arm = j['arm'+s] = joint(j.hips, x*7.2, 25, 0), elbow = j['elbow'+s] = joint(arm,0,-12.5,0);
-    add(arm, limb(2.7,2.1,13), 'dress');
-    add(elbow, ball(1.5,2.6,1.1), 'skin', [0,-14.6,.3]);
-    add(elbow, limb(1.4,1.1,13), 'skin');
-    add(elbow, loosen(lathe([[5.4,-12.5],[4.2,-9],[2.7,-3.5],[2.2,0],[1.6,1]],.8), 0,-12.5,.25), 'dress');
-    add(elbow, new THREE.TorusGeometry(5.3,.42,6,24).rotateX(PI/2).scale(1,1,.8), 'gold', [0,-12.4,0]);
+    const leg = j['leg'+s] = joint(figure, x*4.7, 50, 0), knee = j['knee'+s] = joint(leg,0,-22,0), foot = j['foot'+s] = joint(knee,0,-23,0);
+    add(leg, limb(4.4,2.8,23), 'leggings');
+    add(leg, lathe([[4.05,-10.6],[4.25,-10.4],[4.35,-8.8],[4.1,-8.6]]), 'dress'); // band above the knee
+    add(knee, limb(2.9,2,22), 'leggings');
+    add(knee, lathe([[2.5,-22],[2.5,-17],[3.2,-8],[3.4,-7],[2.8,-6.6]]), 'dress');
+    for (const y of [-9.5,-13,-16.5]) add(knee, new THREE.TorusGeometry(2.95-(y+9.5)*-.07,.32,5,16).rotateX(PI/2), 'dress', [0,y,0]);
+    add(foot, ball(2.6,2.2,4.6), 'dress', [0,-1.6,1.5]);
+    add(foot, new THREE.BoxGeometry(4.6,1.5,7.8), 'dress', [0,-3.5,1.6]); add(foot, new THREE.BoxGeometry(3.4,2,2.4), 'dress', [0,-3,-2]);
+    const arm = j['arm'+s] = joint(j.hips, x*7.6, 26.4, 0), elbow = j['elbow'+s] = joint(arm,0,-11.5,0);
+    add(arm, limb(2.8,2.2,12.2), 'dress');
+    add(elbow, [ball(1.35,2,1).translate(0,-15.4,.2), strand([[x*.5,-15.6,.2],[x*.9,-17.4,.3],[x*1.4,-19,.6]],.62), strand([[-x*.2,-15.8,.2],[0,-18,.4],[x*.3,-20,.7]],.62), strand([[-x*.9,-15,.4],[-x*1.7,-16.6,.9],[-x*1.8,-17.8,1.2]],.55)], 'skin', [0,0,0], true, .8);
+    add(elbow, limb(1.3,1,15), 'skin');
+    add(elbow, loosen(lathe([[6.6,-14.5],[5.6,-11],[3.4,-4.5],[2.4,0],[1.6,1.2]],.72), 0,-14.5,.35), 'dress');
+    add(elbow, loosen(lathe([[5.6,-13.6],[4.4,-10.5]],.7), 0,-14.5,.35), 'leggings', [0,0,0], false);
   }
-  add(j.hips, lathe([[4.6,8],[4.7,11],[6.2,18],[6.7,22],[7.4,25],[5.6,27.2],[2.4,28]],.72), 'dress');
-  const hem = [];
-  for (let i=0;i<=8;i++) hem.push([4.7+8*Math.pow((8-i)/8,.8), -19+27*i/8]);
-  add(j.hips, loosen(lathe(hem,.96,30), 4,-19,.3), 'dress');
-  add(j.hips, new THREE.TorusGeometry(12.5,.55,6,36).rotateX(PI/2).scale(1,1,.96), 'gold', [0,-18.6,0]);
-  add(j.hips, new THREE.TorusGeometry(4.9,.7,6,28).rotateX(PI/2).scale(1,1,.76), 'gold', [0,9,0]);
-  add(j.hips, lathe([[7,26.1],[6.2,27.6],[2.5,29.2]],.86), 'cloth');
-  add(j.hips, limb(2.1,2.1,8), 'skin', [0,33,0]);
-  add(j.hips, lathe([[2.3,29.4],[2.5,29.5],[2.5,30.7],[2.3,30.8]]), 'dress'); // choker
-  add(j.hips, new THREE.BoxGeometry(1.5,1.9,.8), 'gold', [0,28.6,3.5]);
-  add(j.hips, new THREE.OctahedronGeometry(1.7).scale(1,1.3,.7), 'gold', [0,22.6,5]);
+  add(j.hips, lathe([[9.6,-1],[8.6,5],[6,12.5],[5.6,15],[6.6,19],[7.2,22.4],[7.7,26],[6.2,28.2],[2.5,29]],.7), 'dress');
+  add(j.hips, loosen(lathe([[10.9,-8],[10.5,-5],[9.9,-2],[9.5,0]],.82,30), 0,-8,.12), 'dress');
+  for (const x of [-1,1]) add(j.hips, strand([[x*7,3,6.2],[x*8.3,-3,6.6],[x*8.8,-8.2,6.6]],.42), 'leggings'); // seams at the slits
+  for (const [x,y,z,a] of [[-3,12.5,4.2,-1.6],[2.6,11.4,4.4,1.5],[-2.4,15,4.1,1.2]]) add(j.hips, strand([[x,y,z],[x+a*.9,y-1.4,z+.35],[x+a*2.4,y-1.9,z+.1]],.28), 'leggings', [0,0,0], false); // folds
+  add(j.hips, lathe([[7.1,26.6],[6.2,28.2],[2.4,29.7]],.84), 'skin');
+  add(j.hips, limb(2,2,8), 'skin', [0,34,0]);
+  add(j.hips, lathe([[2.2,30.2],[2.35,30.3],[2.35,31.2],[2.2,31.3]]), 'dress'); // choker
+  for (const x of [-1,1]) add(j.hips, strand([[x*1.6,30.5,1.9],[x*2,28.6,4],[x*.9,26.4,5.9]],.3), 'dress');
+  add(j.hips, new THREE.BoxGeometry(1.9,2.5,.9), 'gold', [0,26,6.2]);
 
-  const head = j.head = joint(j.hips,0,31.4,0), skull = new THREE.SphereGeometry(1,32,24).scale(8.5,8.8,7.8), sp = skull.attributes.position;
+  figure.scale.setScalar(.86);
+  const head = j.head = joint(j.hips,0,32.6,0), skull = new THREE.SphereGeometry(1,32,24).scale(8.5,8.8,7.8), sp = skull.attributes.position;
   for (let i=0;i<sp.count;i++){const y = sp.getY(i); if (y<0){const k = 1-.44*Math.pow(-y/8.8,2.3); sp.setX(i,sp.getX(i)*k); sp.setZ(i,sp.getZ(i)*(1-.18*Math.pow(-y/8.8,2)))}}
-  head.scale.setScalar(1.18); skull.computeVertexNormals(); add(head, skull, 'skin', [0,8.5,0]);
+  head.scale.setScalar(1.03); skull.computeVertexNormals(); add(head, skull, 'skin', [0,8.5,0]);
   const mask = skull.clone().scale(1.015,1.005,1.02), mp = mask.attributes.position, uv = mask.attributes.uv;
   for (let i=0;i<mp.count;i++) uv.setXY(i, mp.getX(i)/17.4+.5, mp.getY(i)/17.8+.5);
   mask.setIndex([...mask.index.array].filter((_,i,a) => {const t = i-i%3; return mp.getZ(a[t])>1 && mp.getZ(a[t+1])>1 && mp.getZ(a[t+2])>1}));
@@ -281,7 +296,7 @@ function start(saved){
     const m = new THREE.Mesh(mask, new THREE.ShaderMaterial({transparent:true, depthWrite:false, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor,
       uniforms:{map:{value:map}, pull:{value:pull}},
       vertexShader:'uniform float pull; varying vec2 u; void main(){ u = uv; vec4 p = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*p; vec4 q = projectionMatrix*vec4(p.xyz*(1.-pull/length(p.xyz)),1.); gl_Position.z = q.z/q.w*gl_Position.w; }',
-      fragmentShader:'uniform sampler2D map; varying vec2 u; void main(){ gl_FragColor = texture2D(map,u); }'}));
+      fragmentShader:'uniform sampler2D map; varying vec2 u; void main(){ gl_FragColor = texture2D(map,u,-1.); }'}));
     m.position.y = 8.5; m.renderOrder = 1+pull; head.add(m); return {ctx, map};
   };
   const face = layer(.05), brows = layer(3.2);
@@ -289,84 +304,116 @@ function start(saved){
   // Hair, veil and jewellery
   add(head, new THREE.SphereGeometry(8.9,24,16,0,PI*2,0,PI*.56).scale(1,1.04,1).rotateX(-.42), 'hair', [0,9.2,-.2]);
   const lock = (x,len,lean,r,out) => {const z = Math.sqrt(max(0,79-x*x))*out;
-    add(head, strand([[x*.55,17.7,z*.62],[x*.93,15.6,z*.95],[x+lean*.4,14.8-len*.45,z*1.03],[x+lean,14.8-len,z*.98]],r,.55), 'hair')};
-  for (const [x,len,lean] of [[-5.6,6.2,.3],[-3.2,5.6,-.3],[-.9,5.9,.3],[1.3,5.5,-.2],[3.5,5.8,.3],[5.8,6.3,-.2]]) lock(x,len,lean,1.15,1);
-  for (const [x,len,lean] of [[-7.2,8.4,-.3],[-4.5,5.2,.5],[-2.1,5.3,.4],[.2,4.8,-.4],[2.5,5.2,.3],[4.7,5.1,-.4],[7.3,8.4,.3]]) lock(x,len,lean,1.5,1.05);
+    return strand([[x*.55,17.7,z*.62],[x*.93,15.6,z*.95],[x+lean*.4,14.8-len*.45,z*1.03],[x+lean,14.8-len,z*.98]],r,.55)};
+  add(head, [[-5.6,6.2,.3],[-3.2,5.6,-.3],[-.9,5.9,.3],[1.3,5.5,-.2],[3.5,5.8,.3],[5.8,6.3,-.2]].map(([x,len,lean]) => lock(x,len+.3,lean,1.1,1)), 'hair2');
+  add(head, [[-7.2,8.4,-.3],[-4.5,5.2,.5],[-2.1,5.3,.4],[.2,4.8,-.4],[2.5,5.2,.3],[4.7,5.1,-.4],[7.3,8.4,.3]].map(([x,len,lean]) => lock(x,len,lean,1.45,1.05)), 'hair');
   for (const g of [[2.6,.7],[.7,2.6]]) add(head, new THREE.BoxGeometry(g[0],g[1],.7), 'pin', [-4.9,12.9,8.9]).rotation.set(0,-.5,.35); // hairpin
-  add(head, loosen(lathe([[10.5,-14],[9.6,-6],[9.4,2],[9.6,9]],.95,20,PI*.56,PI*.88), 6,-14,.45), 'dress', [0,1,-.6]);
-  add(head, new THREE.SphereGeometry(9.7,24,14,0,PI*2,0,PI*.5).scale(1,1.03,1).rotateX(-.95), 'dress', [0,9.6,-.6]);
+  const veil = loosen(lathe([[16.5,-15],[14.6,-9],[12,-2],[10.8,4],[10.7,10]],.8,22,PI*.52,PI*.96), 6,-15,.7), vp = veil.attributes.position; // blown to the left
+  for (let i=0;i<vp.count;i++){const k = max(0,(8-vp.getY(i))/23); vp.setX(i, vp.getX(i)-k*k*7)}
+  veil.computeVertexNormals(); add(head, veil, 'dress', [0,1,-.4]);
+  add(head, new THREE.SphereGeometry(10.8,26,16,0,PI*2,0,PI*.5).scale(1,1.0,1).rotateX(-.82), 'dress', [0,9.4,-.6]); // hood
   for (const x of [-1,1]){
     add(head, strand([[x*7.4,13,3.6],[x*8.5,8,4.4],[x*8.3,2,4.4],[x*7.4,-5,4.8]],1.7,.7,.25), 'hair');
     const cross = joint(head, x*8.9, 3.6, 6.4); cross.scale.setScalar(.68); // earring
     add(cross, ball(.8), 'gold'); add(cross, new THREE.BoxGeometry(1,5,.8), 'gold', [0,-3,.2]); add(cross, new THREE.BoxGeometry(3.6,1,.8), 'gold', [0,-2.4,.2]);
     for (const [a,b] of [[0,-5.6],[-2,-2.4],[2,-2.4]]) add(cross, ball(.75), 'gold', [a,b,.2]);
-    const tail = j[x<0?'tailL':'tailR'] = joint(head, x*7.6, 15.5, -1.5);
-    add(tail, new THREE.TorusGeometry(2.1,.95,8,18).rotateY(PI/2).rotateZ(x*.5), 'gold', [x*1,.6,0]);
-    for (const [dx,dz,r,len] of [[0,0,3.5,1],[2.6,1.6,2.5,.88],[-2.2,-1.8,2.7,.94]])
-      add(tail, strand([[0,0,0],[x*5,4,dz*.4],[x*(11+dx),0,dz],[x*(14+dx),-13*len,dz],[x*(13+dx),-27*len,dz*1.5],[x*(16+dx*1.6),-41*len,dz*1.4]],r,.8,.9), 'hair');
+    const tail = j[x<0?'tailL':'tailR'] = joint(head, x*8.6, 15.5, .4);
+    add(tail, new THREE.TorusGeometry(2.1,.8,8,18).rotateY(PI/2).rotateZ(x*.6), 'dress', [x*.6,.2,0]);
+    add(tail, ball(2.3), 'hair', [x*1.6,.7,.2]);
+    // The wind comes from the right, so the left tail is longer and flies further out
+    const path = x<0 ? [[0,0],[-3.6,2],[-7.5,-4],[-10,-14],[-16,-23],[-25,-28],[-23,-38]] : [[0,0],[3.4,1.6],[6.6,-4],[8,-13],[11.5,-21],[17.5,-26],[15,-34]];
+    const lay = (o,k,r,z) => strand(path.map(([a,b],q) => {const u = q/6, w = sin(min(1,u*1.5)*PI/2)*(x<0?4:3.3);
+      return [a+x*o*w+(q===6 ? sin(k*2.4)*2 : 0), b+o*w*.6*(1-u)-(q===6 ? 1+1.8*(1+cos(k*1.9)) : 0), z+sin(k*1.7)*1.3*u]}), r, .7, 1);
+    add(tail, [-1,-.62,-.28,.08,.4,.72,1].map((o,k) => lay(o,k,1.75,.8)), 'hair', [0,0,0], true, .7);
+    add(tail, [-.85,-.45,-.1,.24,.56,.9].map((o,k) => lay(o,k+.5,1.7,-.4)), 'hair2', [0,0,0], true, .7);
+    add(tail, [-1.35,1.35].map((o,k) => lay(o,k+4,.8,0)), 'hair', [0,0,0], true, .7);
   }
 
   /* -- Halo, wings, ring with charms, pedestal -- */
-  const heaven = joint(scene,0,0,0), halo = joint(heaven,0,118,0), ring = joint(heaven,0,38,0);
-  const band = (R,r) => new THREE.TorusGeometry(R,r,8,64).rotateX(PI/2);
-  add(halo, band(19,1.9), 'gold');
+  const heaven = joint(scene,0,0,0), tilt = joint(heaven,0,125,0), halo = joint(tilt,0,0,0), ring = joint(heaven,0,34,0);
+  tilt.rotation.order = 'YXZ'; // leans towards the viewer
+  const band = (R,r) => new THREE.TorusGeometry(R,r,8,72).rotateX(PI/2);
+  add(halo, band(32,3), 'gold');
+  const feathers = [];
+  for (let k=0;k<10;k++) feathers.push(strand([[k*3,.6,-1],[14+k*3.1,2.2,7-k*.9],[29+k*2.9-(k%3),1+k*.35,18-k*2.3]],3.1,1,0,.35));
+  for (let k=0;k<7;k++) feathers.push(strand([[k*2.6,1.8,-2],[9+k*3.4,3,2-k*.5],[17+k*4,2.6,7-k*1.3]],2.6,1,0,.4));
+  feathers.push(strand([[0,1,-2.4],[22,4,-4.6],[50,4,-4.5]],2.6,1,0,.6));
+  const plume = join(feathers); halo.userData.wings = [];
   for (let i=0;i<6;i++){
-    const wing = joint(halo,0,0,0); wing.rotation.y = i*PI/3+.3;
-    const root = joint(wing,19,0,0); root.rotation.z = .16; root.userData.k = i; halo.userData.wings = [...(halo.userData.wings||[]), root];
-    for (let f=0;f<6;f++) add(root, strand([[0,0,0],[8,1.6-f*.1,(f-2.5)*1.2],[24-abs(f-2)*2.6,2.5-f*.3,(f-2.5)*3.6]],2.3,.55), 'feather');
+    const wing = joint(halo,0,0,0); wing.rotation.y = i*PI/3+.42;
+    const root = joint(wing,31,0,0); root.scale.set(.88,1,1); root.userData.k = i; root.userData.a = wing.rotation.y; halo.userData.wings.push(root); add(root, plume, 'feather', [0,0,0], true, 2.4);
   }
-  add(ring, band(47,1.3), 'gold');
+  add(ring, band(82,2), 'gold');
+  ring.userData.threads = [];
   for (let i=0;i<4;i++){
-    const a = i*PI/2+.75, charm = joint(ring, cos(a)*47, 0, sin(a)*47); charm.rotation.y = -a+PI/2;
-    add(charm, lathe([[5.2,-11],[4.7,-9.6],[3.2,-6],[2.6,-1.5],[1.2,0],[.01,.4]]), 'gold'); // bell
-    add(charm, ball(1.4), 'gold', [0,-11.2,0]); add(charm, ball(2), 'gold', [0,2,0]);
-    for (const s of [-1,1]) for (let f=0;f<3;f++) add(charm, strand([[0,-1,0],[s*4,2+f,0],[s*(10-f*1.6),6-f*3.6,0]],1.5,.4), 'gold');
-    const top = new THREE.Vector3(cos(a)*19,80,sin(a)*19), base = new THREE.Vector3(cos(a)*47,3,sin(a)*47);
-    const thread = add(ring, new THREE.TubeGeometry(new THREE.LineCurve3(top,base),1,.16,4), 'thread', [0,0,0], false);
-    thread.userData.a = PI/2-a; ring.userData.threads = [...(ring.userData.threads||[]), thread];
+    const a = i*PI/2+2.0, angel = joint(ring, cos(a)*82, 0, sin(a)*82); angel.rotation.y = -a+PI/2; angel.scale.setScalar(.8);
+    add(angel, lathe([[9.4,-19],[9.7,-18],[6.8,-11],[4.2,-4.5],[2.6,.5],[3.4,4],[3.2,6.5],[1.4,8]],1,9), 'gold'); // gown
+    add(angel, ball(4.7), 'gold', [0,11.6,0]);
+    add(angel, new THREE.TorusGeometry(5,1,6,22).rotateX(PI/2), 'gold', [0,19.4,0]);
+    for (const s of [-1,1]){
+      add(angel, strand([[s*3,4.5,0],[s*7,1.5,2],[s*5.6,-1.5,4.4],[s*1.5,-1,5]],1.7), 'gold'); // arms round the ring
+      const lobe = (w,h,x,y,t) => ball(w,h,.9).rotateZ(s*t).translate(s*x,y,-3.4);
+      add(angel, [lobe(9.4,5.8,11,8,.62), lobe(7.4,4.6,10,.5,-.12), lobe(3.4,3,17.5,11.5,0), lobe(3,2.8,16.4,3.5,0)], 'bronze', [0,0,0], true, 2);
+    }
+    const top = new THREE.Vector3(cos(a)*32,91,sin(a)*32), base = new THREE.Vector3(cos(a)*82,15.5,sin(a)*82);
+    const thread = add(ring, new THREE.TubeGeometry(new THREE.LineCurve3(top,base),1,.28,4), 'thread', [0,0,0], false);
+    thread.userData.a = PI/2-a; ring.userData.threads.push(thread);
   }
-  add(scene, lathe([[.01,-4.5],[11,-4.5],[14,-3],[14.4,-1.4],[13.4,-.3],[12,-.9],[.01,-.9]],1,40), 'gold');
+  add(scene, lathe([[.01,-6],[14,-6],[18.5,-4],[19.6,-1.8],[18.8,-.2],[17,-.3],[15.6,-1.4],[.01,-1.4]],1,48), 'gold', [0,0,0], true, 2.5);
   const pearls = joint(heaven,0,0,0); // turned with the camera, so they stay behind the figure
-  for (const [x,y,z,r] of [[-62,88,-40,4],[-74,66,-30,6],[-50,104,-60,3],[66,92,-40,5],[78,74,-30,7],[58,58,-60,3]]) add(pearls, ball(r), 'pearl', [x,y,z]);
+  for (const [x,y,z,r] of [[-88,70,-60,8],[-92,92,-60,9],[-74,84,-60,8],[-62,97,-60,6],[-46,112,-60,6],[-38,112,-60,5],[-94,114,-60,7],[68,122,-60,4.5],[70,104,-60,9],[94,92,-60,10],[104,76,-60,8],[88,130,-60,5],[60,74,-60,5]]) add(pearls, ball(r*.72), 'pearl', [x,y,z], false);
 
-  onLook = () => {for (const id in mats) if (palette[id]) mats[id].uniforms.c.value = shades(id, palette[id]); stale = true};
+  onLook = () => {for (const id in mats) mats[id].uniforms.c.value = shades(id==='hair2'?'hair':id, tone(id)); stale = true};
 
-  /* -- Sky: flat cloud banks on a small canvas, enlarged -- */
-  function sky(w,h){
+  /* -- Sky: puffs in flat tones, lit from the upper left, on a small canvas -- */
+  function sky(w,h,mid,u){ // mid: height of the figure's feet, u: pixels per unit
     const s = $('sky'); s.width = w; s.height = h; const g = s.getContext('2d');
-    let seed = 7; const rnd = () => (seed = seed*16807%2147483647)/2147483647;
-    const flat = ['#2f55d8','#4a35c4']; g.fillStyle = state.scene==='plain' ? '#5a2fd0' : flat[0]; g.fillRect(0,0,w,h);
-    if (state.scene==='plain') return;
-    const bank = (y,r,tones) => tones.forEach((c,k) => {g.fillStyle = c; seed = 7+y|0||1; for (let x=-r;x<w+r;x+=r*.8){const q = r*(.7+.5*rnd()), dy = rnd()*r*.5; g.beginPath(); g.arc(x+k*r*.12, y+dy+k*r*.34, q*(1-k*.1), 0, 7); g.fill()} g.fillRect(0,y+r*(.7+k*.3),w,h)});
-    const u = min(w,h)/9;
-    bank(h*.12,u*1.1,['#8d6bea','#6a45dc','#5733cf']);
-    g.fillStyle = '#6540dc'; g.beginPath(); g.arc(w/2,h*.45,min(w,h)*.42,0,7); g.fill();
-    bank(h*.66,u*.9,['#cf7cf0','#b44fdf','#9a36cf']);
-    bank(h*.84,u*.8,['#e59af2','#c94fd9','#b02cc9']);
+    let seed = 11; const rnd = () => (seed = seed*16807%2147483647)/2147483647;
+    if (state.scene==='plain'){g.fillStyle = '#5c36d6'; g.fillRect(0,0,w,h); return}
+    const Y = v => mid-v*u, disc = (x,y,q,c) => {g.fillStyle = c; g.beginPath(); g.arc(x,y,q,0,7); g.fill()};
+    const puff = (x,y,q,t) => {disc(x,y,q,t[2]); g.save(); g.beginPath(); g.arc(x,y,q,0,7); g.clip(); disc(x+q*.1,y+q*.13,q,t[1]); disc(x+q*.22,y+q*.5,q,t[0]); g.restore()};
+    const bank = (v,q,t,step=.95) => {for (let x=-q*u;x<w+q*u;x+=q*u*step) puff(x+rnd()*q*u*.3, Y(v)+rnd()*q*u*.4, q*u*(.75+.45*rnd()), t)};
+    g.fillStyle = '#2f62e0'; g.fillRect(0,0,w,h);
+    const top = mid/u, low = top-46;
+    bank(top-26,20,['#5a34d0','#7046dc','#9a7cea'],.8); bank(top-42,17,['#5832d2','#653cd8','#7a52e0'],.8);
+    g.fillStyle = '#5a34d4'; g.fillRect(0,Y(low),w,h);
+    for (const [q,c] of [[68,'#6038d8'],[52,'#683fdb'],[34,'#7449de']]) disc(w/2,Y(88),q*u,c);
+    g.strokeStyle = '#8a68e4'; g.lineWidth = 1; for (const [v,a,b] of [[140,118,16],[62,112,13]]){g.beginPath(); g.ellipse(w/2,Y(v),a*u,b*u,0,0,7); g.stroke()}
+    bank(38,11,['#8a34cc','#9c40d6','#b862e4'],.8); bank(29,11,['#a835cc','#b944d8','#cf6ee6'],.8);
+    g.fillStyle = '#ae2dcb'; g.fillRect(0,Y(22),w,h);
+    for (const e of [-1,1]) for (const [x,v,q] of [[92,20,10],[80,14,9],[70,8,7],[96,6,11],[84,2,8],[104,-6,9],[60,14,6]]) puff(w/2+e*x*u, Y(v), q*u, ['#c35bd9','#d67ce4','#ecaaf0']);
+    g.fillStyle = '#ae2dcb'; g.fillRect(0,Y(-6),w,h);
   }
 
   /* -- Camera and size -- */
   const orbit = new THREE.OrbitControls(camera, $('view'));
-  Object.assign(orbit, {enableDamping:true, dampingFactor:.12, minDistance:70, maxDistance:700, maxPolarAngle:PI*.62});
-  let fit = 300, fresh = true;
-  function home(){orbit.target.set(0,64,0); camera.position.set(fit*.2, 64+fit*.13, fit*.97); orbit.update()}
+  Object.assign(orbit, {enableDamping:true, dampingFactor:.12, minDistance:70, maxDistance:1100, maxPolarAngle:PI*.62});
+  let fit = 380, fresh = true, aim = 68;
+  function look(y, tall, wide, side, up){
+    const d = max(tall, wide/camera.aspect)/(2*Math.tan(PI*14/180));
+    orbit.target.set(0,y,0); camera.position.set(d*side, y+d*up, d*Math.sqrt(1-side*side-up*up)); orbit.update();
+  }
+  const home = () => look(aim, 186, 166, .02, .2);
   onSize = () => {
-    const box = $('view').parentNode, k = +state.grain, w = Math.ceil(box.clientWidth/k), h = Math.ceil(box.clientHeight/k); if (!w || !h) return;
+    const box = $('stage'), dpr = devicePixelRatio||1, k = max(1,Math.round(state.grain*dpr))/dpr, w = Math.ceil(box.clientWidth/k), h = Math.ceil(box.clientHeight/k); if (!w || !h) return;
     renderer.setPixelRatio(1); renderer.setSize(w,h,false); shared.res.value.set(w,h);
+    for (const c of [$('view'),$('sky')]){c.style.width = w*k+'px'; c.style.height = h*k+'px'}
     camera.aspect = w/h; camera.updateProjectionMatrix();
-    heaven.visible = state.scene==='heaven'; sky(w,h);
-    fit = max(158, 96/camera.aspect)/(2*Math.tan(PI*14/180)); if (fresh) home();
+    heaven.visible = state.scene==='heaven';
+    const seen = max(186, 166/camera.aspect); aim = 66-(seen-186)*.1; // on tall screens the figure stands above the middle
+    sky(w, h, h/2+aim*h/seen, h/seen); if (fresh) home();
   };
   const watch = new ResizeObserver(() => onSize()); watch.observe($('view').parentNode); onSize();
   orbit.addEventListener('start', () => fresh = false);
   function nudge(turn, zoom){
     fresh = false; const o = camera.position.clone().sub(orbit.target);
-    o.applyAxisAngle(new THREE.Vector3(0,1,0), turn).multiplyScalar(zoom).clampLength(70,700); camera.position.copy(orbit.target).add(o);
+    o.applyAxisAngle(new THREE.Vector3(0,1,0), turn).multiplyScalar(zoom).clampLength(70,1100); camera.position.copy(orbit.target).add(o);
   }
   $('left').onclick = () => nudge(-PI/6,1); $('right').onclick = () => nudge(PI/6,1);
   $('in').onclick = () => nudge(0,.8); $('out').onclick = () => nudge(0,1.25);
-  $('close').onclick = () => {fresh = false; const d = 46*max(1,1.05/camera.aspect)/(2*Math.tan(PI*14/180)); orbit.target.set(0,90,0); camera.position.set(d*.16,90+d*.04,d*.98); orbit.update()};
-  $('home').onclick = () => {fresh = true; home()};
+  $('close').onclick = () => {fresh = false; look(70,46,40,.12,.04); shut()};
+  $('body').onclick = () => {fresh = false; look(47,108,84,.1,.1); shut()};
+  $('home').onclick = () => {fresh = true; home(); shut()};
 
   $('wait').hidden = true;
   let last = performance.now(), shown = '', lift = 0, fall = 0;
@@ -375,18 +422,19 @@ function start(saved){
     const dt = min(.05,(now-last)/1000); last = now; clock += dt;
     const pose = play[state.move](clock-started), ease = 1-Math.exp(-dt*12), before = figure.position.y;
     for (const name in j) if (!name.startsWith('tail')){
-      const r = j[name].rotation, to = pose[name] || [0,0,0];
+      const r = j[name].rotation, to = pose[name] || (name==='legL' ? [0,0,-.12] : name==='legR' ? [0,0,.12] : name==='footL' ? [0,0,.12] : name==='footR' ? [0,0,-.12] : [0,0,0]);
       r.x += (to[0]-r.x)*ease; r.y += (to[1]-r.y)*ease; r.z += (to[2]-r.z)*ease;
     }
     figure.position.y += ((pose.y||0)-before)*ease; figure.rotation.y += ((pose.spin||0)-figure.rotation.y)*ease;
     if (dt>0){fall += ((before-figure.position.y)/dt*.012-lift*.14)*dt*60*.25; fall *= .86; lift = max(-.5,min(.7,lift+fall))} // tails lag behind jumps
     j.tailL.rotation.z = -lift; j.tailR.rotation.z = lift;
     if (!still || state.move!=='idle') shared.time.value = clock;
-    if (!still){halo.rotation.y = clock*.18; ring.rotation.y = halo.rotation.y; halo.userData.wings.forEach(w => w.rotation.z = .16+.14*sin(clock*1.6+w.userData.k))}
+    if (!still){halo.rotation.y = clock*.1; ring.rotation.y = halo.rotation.y;}
+    halo.userData.wings.forEach(w => {const turn = w.userData.a+halo.rotation.y; w.rotation.x = .5*cos(turn); w.rotation.z = .1*sin(turn)+.03+(still ? 0 : .09*sin(clock*1.6+w.userData.k))});
     const blink = !still && clock%3.9>3.76, talk = state.move==='talk' ? 1+[0,1,2,1,3,1,0,2][Math.floor(clock*8)%8] : 0, want = blink+'/'+talk;
     if (stale || want!==shown){drawFace(face.ctx, state.mood, {blink, talk}); drawBrows(brows.ctx, state.mood); face.map.needsUpdate = brows.map.needsUpdate = true; stale = false; shown = want}
-    orbit.update(); const view = orbit.getAzimuthalAngle(); pearls.rotation.y = view;
-    for (const t of ring.userData.threads) t.visible = cos(t.userData.a+ring.rotation.y-view)<.8; // never across the face
+    orbit.update(); const view = orbit.getAzimuthalAngle(); pearls.rotation.y = tilt.rotation.y = view; tilt.rotation.x = .16; $('title').classList.toggle('off', !fresh || camera.aspect>.8 || state.scene==='plain');
+    for (const t of ring.userData.threads) t.visible = cos(t.userData.a+ring.rotation.y-view)<.94; // never across the face
     renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);
