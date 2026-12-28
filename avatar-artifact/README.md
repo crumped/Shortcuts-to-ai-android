@@ -18,6 +18,7 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: Ful
 | 4 | Details. Long loose hairs that leave the tails, narrower half-lowered eyes, hairpin redrawn as a red cross with a gold centre |
 | 5 | Movement in this pose. Breathing in whole-pixel steps, blinking at irregular intervals, wind in the hair, veil and sleeves, Pause button. Starts paused when the device asks for reduced motion |
 | 6 | Face proportions, measured on a grid over the reference. Shorter rounder chin, narrower face, taller eyes, nose and mouth centred under the eyes |
+| 7 | Slimmer body, widths measured on the grid. Narrower upper arms, underbust, thighs, knees, calves and boots; the leg curves in at the knee |
 | Next | Expressions: smile, surprise, sad, sleepy |
 
 ## Measurements
