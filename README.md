@@ -5,7 +5,7 @@ Each project has its own directory, build and README. None of them connects to a
 | Project | What it is | Status |
 |---|---|---|
 | [`shortcut-widget/`](shortcut-widget/README.md) | Home screen widget with three buttons that open the official Claude app | Version 0.1 |
-| [`avatar-artifact/`](avatar-artifact/README.md) | 2D pixel-art character with emotions and moves, as a page in the Claude app | Version 1 |
+| [`avatar-artifact/`](avatar-artifact/README.md) | 2D pixel-art character, as a page in the Claude app | In progress: one still pose |
 | [`avatar-viewer/`](avatar-viewer/README.md) | Android app for the same character: offline, animations, later AI | Planned, no code yet |
 
 ## Why no AI access

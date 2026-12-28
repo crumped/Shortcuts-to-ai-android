@@ -1,28 +1,28 @@
 # Pixel avatar
 
-A full-body character in 2D pixel art, on a plain background, as a web page that opens in the Claude app or a browser. No AI is called from the page. The design follows a reference picture.
+A full-body character in 2D pixel art, on a plain background, as a web page that opens in the Claude app or a browser. No AI is called from the page.
 
-An earlier version was a 3D model. It could turn all the way round, but the hair and face looked stiff, so it was replaced. It is still in the git history.
-
-## Functions
-
-| Function | Details |
-|---|---|
-| Emotions | Calm, happy, wink, surprised, sad, angry, sleepy, with blinking |
-| Moves | Rest (breathing, hair in the wind), wave, talk (mouth moves), walk, jump, dance |
-| View | Drag to turn slightly, pinch or scroll to zoom, two fingers to move. Buttons for full body, face, zoom, turn and mirror |
-| Look | Seven colours, including the background |
-| Memory | Remembers your choices in that browser |
-
-She cannot be seen from the side or back; each of those would be a separate drawing. With the system's "reduce motion" setting on, she stands still until you choose a move.
+**Current stage: one still pose, improved in rounds against a reference picture.** Emotions, moves and colour choices were taken out so all work goes into this pose. They come back once the drawing is right; the earlier code is in the git history.
 
 ## Usage
 
-Open the artifact in Claude. The black and gold bar opens Emotion, Move, View and Look; press the same button again to close its panel. To change her, ask Claude in words or send a picture; it edits `index.html` and updates the same link.
+Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: Full body, Face, Closer, Further. To change her, tell Claude what looks wrong; it updates the same link.
 
-## How the drawing works
+## Rounds
 
-The picture is 200 x 260 pixels. Code draws each part (tails, legs, dress, arms, head) as curves, from back to front, straight into those pixels with a small set of colours. Each part gets a dark outline and can drop a shadow on the parts behind it. Eyes and mouths are small grids of letters, one letter per pixel. Limbs bend at joints, and turning shifts near parts more than far ones.
+| Round | Done |
+|---|---|
+| 1 | Proportions, outline, stance and colours measured from the reference. New twin tails, veil, bell sleeves, collar, face, dress, tights and boots |
+| Next ideas | Hair strands and loose tips, eye shape, cloth folds, hands, boots |
+
+## Measurements
+
+The reference is drawn in blocks of 4.235 screen pixels, which makes her about 148 blocks tall. This drawing uses about 1.5 pixels per block, 225 in all, so there is room for more detail. To turn a point in the reference image into a point in the drawing:
+
+- x = 100 + (image x - 517) x 0.359
+- y = 16 + (image y - 736) x 0.359
+
+One known difference: the tights cover the whole leg.
 
 ## Development
 
@@ -30,15 +30,14 @@ Everything is in `index.html`; there is no build step and no library. Only the b
 
 | To change | Edit |
 |---|---|
-| Colours | `original`, `buildPalette` |
-| Emotions | `eyes`, `mouths` and `looks`, then add the name to `moods` |
-| Moves | `play`, then add the name to `moves` |
-| Body, hair, clothes | `draw` |
+| Colours | `ramps`, each from dark to light |
+| Hair tails | `bunch` and the two spines passed to it |
+| Any other part | Its `part(...)` block in `draw`, listed from back to front |
+| Light on cloth and skin | The patches passed to `light` |
+| Eyes, pendant, earrings | The letter grids passed to `stamp` |
 
-Workflow:
+Each round:
 
-1. Edit `index.html` and open it in a browser.
-2. Compare it with the reference side by side. Check every emotion and move at phone and computer width.
-3. Commit, then ask Claude to update the existing artifact.
-
-Other code can control her with `avatar.mood('happy')` and `avatar.move('talk')`.
+1. Choose one or two areas and enlarge them in the reference.
+2. Edit, then compare side by side at the same scale, full body and face.
+3. Update the table above, commit, and ask Claude to update the existing artifact.
