@@ -24,7 +24,7 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: fou
 | 8 | Breathing rebuilt. Ribs widen, shoulders and arms lift, waist stretches, head and hips stay steady; 1.7 s in, 2.3 s out, 0.8 s rest |
 | 9 | Expressions: calm, smile, surprised, sad, sleepy. Own eyes, mouth and brows, own breathing speed and blinking; the change happens behind a blink |
 | 10 | Moves timed from a video of the same character: clap and sing (1.25 s), dance with hands on hips (1.5 s), pray (2 s). Gold flash between moves; hair and veil follow the head a moment later |
-| 11 | Skeleton: 14 body joints with limits, bones of fixed length, a chain in each tail. Dance rebuilt as a step-touch from joint positions measured in the video. Joints button shows the bones |
+| 11 | Skeleton: 15 body joints, bones of fixed length, a chain in each tail. Dance rebuilt as a step-touch from joint positions measured in the video. Joints button shows the bones |
 | Next | Talking mouth without a move, wave, nod |
 
 ## Measurements
