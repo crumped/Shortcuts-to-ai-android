@@ -4,9 +4,11 @@ A full-body character in 2D pixel art, on a plain background, as a web page that
 
 **Current stage: one pose with gentle movement, improved in rounds against a reference picture.** Emotions, moves and colour choices were taken out so all work goes into this pose. They come back in later rounds; the earlier code is in the git history.
 
+To continue this avatar or convert another picture, follow [PICTURE-TO-AVATAR.md](PICTURE-TO-AVATAR.md).
+
 ## Usage
 
-Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: Full body, Face, Closer, Further. To change her, tell Claude what looks wrong; it updates the same link.
+Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: Body, Face, Closer, Further, Pause. To change her, tell Claude what looks wrong; it updates the same link.
 
 ## Rounds
 
