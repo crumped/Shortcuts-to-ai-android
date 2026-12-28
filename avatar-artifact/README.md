@@ -2,7 +2,7 @@
 
 A full-body character in 2D pixel art, on a plain background, as a web page that opens in the Claude app or a browser. No AI is called from the page.
 
-**Current stage: one still pose, improved in rounds against a reference picture.** Emotions, moves and colour choices were taken out so all work goes into this pose. They come back once the drawing is right; the earlier code is in the git history.
+**Current stage: one pose with gentle movement, improved in rounds against a reference picture.** Emotions, moves and colour choices were taken out so all work goes into this pose. They come back in later rounds; the earlier code is in the git history.
 
 ## Usage
 
