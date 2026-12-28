@@ -119,8 +119,14 @@ const lids = {
   half:[['..........','..lllllll.','.lllllllll','.kkkkkkkk.','kkKbbbbKkk','k.wWaacdw.','..wbaacdw.','...sddds..','...lllll..'],['..........','.lllllll..','llllllll..','.kkkkkkkk.','kkKbbbbKkk','.wWaacdw.k','.wbaacdw..','..sddds...','..lllll...']],
   shut:[['..........','..........','...lllll..','..........','..........','k........k','kkk....kk.','..kkkkkk..','...l.l.l..'],['..........','..........','..lllll...','..........','..........','k........k','.kk....kkk','..kkkkkk..','..l.l.l...']]};
 
-function draw(t=0, lid=''){
-  buf.fill(0); owner.fill(0); dim.fill(0); id = 0; seed = 5;
+/* Breath, 0 empty to 1 full: 1.7 s in, 2.3 s out, 0.8 s rest */
+const breathAt = t => {const s = t%4.8; return s<1.7 ? ramp(s,0,1.7) : 1-ramp(s,1.7,4)};
+/* How a breath moves the body: shoulders and ribs lift, the ribs widen, the waist stretches, the hips stay */
+const chest = b => (x,y) => [b*1.3*(x-100)/16*ramp(y,64,76)*(1-ramp(y,82,97)), -b*1.7*(1-ramp(y,82,108))];
+const arm = (b,side) => (x,y) => [b*side*1.3*ramp(y,64,78)*(1-ramp(y,84,108)), -b*(1.7-1.1*ramp(y,82,112))];
+
+function draw(t=0, lid='', b=0){
+  buf.fill(0); owner.fill(0); dim.fill(0); id = 0; for (const n in ids) delete ids[n]; seed = 5;
   const D = ramps.dress, line = (p,tone,w=.5) => band(p.map(([x,y,v]) => [x,y,v||w]),tone,true);
 
   /* Veil: falls behind the shoulders, one corner blown out to the left */
@@ -179,6 +185,7 @@ function draw(t=0, lid=''){
   part('slits', () => {fill([[111,119],[118,119],[118,139],[110,139]],ramps.tights[3]); fill([[80,124],[86,124],[86,139],[79,139]],ramps.tights[4])}, {line:0});
 
   /* Dress: one smooth front panel, warm where it is lit and blue-black in shadow, with a single diagonal fold and open slits */
+  bend = chest(b);
   part('dress', () => {
     fill([[79.5,65,1],[86,64.5,1],[88.5,68.6],[93,72.2],[100,73.6],[106.5,72.2],[111.5,68.6],[114,64.5,1],[121,65.5,1],[119,74],[113.8,83],[111,90],[110.6,97.5],[113,104.5],[116.8,110.5],[121.4,119],[124.4,127],[122.8,135.6,1],[118.6,137],[116.4,136.6,1],[113.4,122,1],[110.8,138.8,1],[99,140.2],[85,139.4,1],[82.8,125.6,1],[80.4,136.8,1],[78,135.8,1],[76.4,127.5],[79.4,118.5],[83.4,110.5],[87.2,104.5],[89.4,97.5],[89,90],[86.2,83],[81,74]],
       light('dress',1.8,[[95,78,9,5,2.3],[107.5,78,5.5,4.4,1.3],[100,88,14,2.2,-1.4],[92.6,98,3,9,1.5],[90.6,117,4.4,13,2.3,.22],[97.4,113,5,11,1.4],[109.6,99,3.4,12,-.8],[105,130,11,8,-1.7,-.55],[118.6,117,2.2,8,1.4,-.42],[120.6,129,2.2,5,.9],[79.4,127,1.8,7,1.5,.15],
@@ -191,6 +198,7 @@ function draw(t=0, lid=''){
     const m = {w:ramps.hair[6],s:ramps.hair[4],d:ramps.hair[2]};                                                                 // small silver ornaments
     stamp(['..s..','.dws.','swwws','.sws.','d.s.s'],...[86,106],m); stamp(['s..','.w.','..s'],109,105,m); stamp(['.s','wd','.s'],82,122,m); px(111,109,m.w); px(88,113,m.s);
   }, {cast:{on:['legL','legR'],x:1,y:3}});
+  bend = null;
 
   /* Small flat hands, pale silver on top */
   const hand = (name, s, x) => part(name, () => {const P = (a,b,w) => [x+s*a,b,w], S = ramps.skin, A = ramps.hair;
@@ -198,14 +206,14 @@ function draw(t=0, lid=''){
     band([P(4,108.2,.4),P(8,107.9,.4),P(12,108.2,.3)], S[5]); band([P(4,109.4,.4),P(8,109.6,.4),P(13,110.6,.3)], A[2]); band([P(4,110.2,.4),P(8,110.8,.4),P(12,112.2,.3)], S[4]); band([P(3,111,.4),P(6,112,.3),P(8.4,113.4,.3)], A[3]);
     band([P(1.6,107.2,.5),P(4,105.6,.4),P(6.4,105,.3)], S[4]);
   }, {line:ramps.hair[1]});
-  hand('handL',-1,53); hand('handR',1,148);
+  bend = arm(b,-1); hand('handL',-1,53); bend = arm(b,1); hand('handR',1,148); bend = null;
 
   /* Bell sleeves: long soft folds and a ragged hem that droops to a point */
   const sleeve = (name, outline, base, folds, on) => part(name, () => fill(outline, light('dress',base,folds,.42)), {cast:{on,x:1,y:1}});
-  bend = (x,y) => {const k = 1.7*ramp(y,88,122), a = t*1.75-y*.035; return [k*sin(a), k*.3*cos(a)]};
+  bend = (x,y) => {const k = 1.7*ramp(y,88,122), a = t*1.75-y*.035, [u,v] = arm(b,-1)(x,y); return [k*sin(a)+u, k*.3*cos(a)+v]};
   sleeve('sleeveL', [[80,65.4],[85,68.5],[84.4,77],[80.4,86],[77.2,95],[74.4,103],[71.2,112],[69,119],[67,125,1],[65,119,1],[63,121,1],[60.6,115.4,1],[57.4,116.8,1],[55.4,112.8,1],[52,113.4,1],[50.4,107],[52.6,103],[60,99],[66.8,94],[71.4,87],[74.2,79],[76.4,70]], 1.75,
     [[78,74,1.7,8,2.4,.2],[73,89,1.5,8,2.3,.5],[62,102.4,1.7,8,2.1,.95],[66.6,103,1,12,-1.7,.45],[72.8,101,1.3,13,-1.5,.33],[70,109,1,10,1.6,.3],[63.4,110,.9,7,1.3,.45],[60,111,.8,6,-1.4,.5],[54,107,1.4,4,1.2,.5],[76.6,85.6,4,.9,-1.6,-.5],[73.6,89.6,4,.7,-1.1,-.5],[80.6,80,1.6,6,-1,.3],[68,120,2,4,-1,.2]], ['dress','legL','veil','tailL','handL']);
-  bend = (x,y) => {const k = 1.5*ramp(y,88,122), a = t*1.75-y*.035+.9; return [k*sin(a), k*.3*cos(a)]};
+  bend = (x,y) => {const k = 1.5*ramp(y,88,122), a = t*1.75-y*.035+.9, [u,v] = arm(b,1)(x,y); return [k*sin(a)+u, k*.3*cos(a)+v]};
   sleeve('sleeveR', [[120.4,65.4],[116,68.5],[116.4,77],[119.6,86],[122.8,95],[125.6,103],[128.6,112],[130.6,119],[132.2,125,1],[133.6,119.6,1],[136.4,121.4,1],[138.6,115.6,1],[142.4,117,1],[144,112.6,1],[148,113.2,1],[149.6,107],[147.4,103],[140,99],[133.2,94],[128.6,87],[125.8,79],[123.6,70]], 1.6,
     [[121,75,1.5,7,1.9,-.2],[125.4,89,1.4,8,1.9,-.45],[138,102.6,1.6,7,1.5,-.9],[132.4,103,1,12,-1.4,-.45],[126.4,100,1.1,11,-1.2,-.32],[129.4,107,.9,10,1.3,-.28],[136,110,.9,7,1.2,-.42],[140,111,.8,6,-1.2,-.5],[122.4,85.6,4,.9,-1.4,.5],[126,90,4,.7,-1,.5],[131,120,2,4,-.8,-.2],[122.4,69,2,1.6,1.4]], ['dress','legR','veil','tailR','handR']);
   bend = null;
@@ -244,13 +252,12 @@ function draw(t=0, lid=''){
   for (const [n,x] of [['bowL',82.4],['bowR',117.6]]) part(n, () => fill([[x-1.2,17.8],[x+1.2,17.4],[x+1.6,21],[x+1.2,25],[x-1,25.4],[x-1.6,21.6]], light('dress',1.6,[[x-.6,20,1.2,2.4,2.4]])));
   for (const [n,x] of [['earringL',85],['earringR',114]]) part(n, () => stamp(['...3...','..434..','.3.3.2.','4433321','.3.2.1.','..322..','...2...','...1...'],x-3,51,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
 }
-/* Shows the drawing. breath 0, 1 or 2 lifts the chest and head by whole pixels, repeating a row at the waist and one under the bust */
+/* Shows the drawing */
 const screen = $('view').getContext('2d'), image = screen.createImageData(W,H), dots = new Uint32Array(image.data.buffer);
 let colours;
-function show(breath=0){
+function show(){
   colours = colours || pal.map(c => new Uint32Array(new Uint8Array(c).buffer)[0]);
-  for (let y=0;y<H;y++){let from = y; if (breath && y<98) from = min(y+1,97); if (breath>1 && y<85) from = min(y+2,85);
-    for (let x=0;x<W;x++) dots[y*W+x] = colours[buf[from*W+x]]}
+  for (let i=0;i<buf.length;i++) dots[i] = colours[buf[i]];
   screen.putImageData(image,0,0);
 }
 
@@ -278,7 +285,7 @@ function frame(ms){
   if (!moving) return; requestAnimationFrame(frame); if (ms-last<80) return;
   clock += min(.2,(ms-last)/1000); last = ms;
   if (clock>nextBlink){blink = ['half','shut','half']; if (Math.random()<.2) blink.push('','half','shut','half'); nextBlink = clock+2.4+Math.random()*3.6}
-  draw(clock, blink.shift()||''); show(round(1-cos(clock*1.5)));
+  draw(clock, blink.shift()||'', breathAt(clock)); show();
 }
 function run(on){moving = on; $('pause').textContent = on ? 'Pause' : 'Move'; if (on){last = performance.now(); requestAnimationFrame(frame)}}
 $('pause').onclick = () => run(!moving);

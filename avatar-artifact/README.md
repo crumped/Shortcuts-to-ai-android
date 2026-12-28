@@ -19,6 +19,7 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: Ful
 | 5 | Movement in this pose. Breathing in whole-pixel steps, blinking at irregular intervals, wind in the hair, veil and sleeves, Pause button. Starts paused when the device asks for reduced motion |
 | 6 | Face proportions, measured on a grid over the reference. Shorter rounder chin, narrower face, taller eyes, nose and mouth centred under the eyes |
 | 7 | Slimmer body, widths measured on the grid. Narrower upper arms, underbust, thighs, knees, calves and boots; the leg curves in at the knee |
+| 8 | Breathing rebuilt. Ribs widen, shoulders and arms lift, waist stretches, head and hips stay steady; 1.7 s in, 2.3 s out, 0.8 s rest |
 | Next | Expressions: smile, surprise, sad, sleepy |
 
 ## Measurements
@@ -51,12 +52,13 @@ Each round:
 
 ## Movement
 
-The page redraws about 12 times a second. `draw(time, lid)` makes one drawing and `show(breath)` puts it on screen.
+The page redraws about 12 times a second. `draw(time, lid, breath)` makes one drawing and `show()` puts it on screen.
 
 | To change | Edit |
 |---|---|
 | Wind strength and delay in the hair | The `swing(...)` calls: size, phase, lag |
 | Veil and sleeves | The `bend = ...` lines just before those parts |
-| Breathing speed | `cos(clock*1.5)` in `frame` |
+| Breathing rhythm | `breathAt` |
+| Breathing size | `chest` and `arm` |
 | Time between blinks | `nextBlink` in `frame` |
 | Shape of half-closed and closed eyes | `lids` |
