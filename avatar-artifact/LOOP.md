@@ -27,11 +27,11 @@ Studio artifact: slug `352fd613-fc72-431e-82cb-ea1bfe88a6ac`, https://claude.ai/
 
 - Round 1 (silhouette, hands): kept, 4.9 against 4.1 for the version before. Judge's picture script: same poses for both versions, names shuffled.
 - Round 2 (hair, eyes, face): kept, 5.3 against 4.6. Afterwards the far eye at 45 degrees was fixed (`aside` in the face paint moves it in), not judged yet.
-- **Next, round 3, black cloth and veil** (H = head height):
-  1. Four cool tones #101018 #1c1c24 #2c2c36 #44444e at about 25/40/25/10%, no dither, no brown.
-  2. Shadow band under the bust 0.08 H high, 3 to 4 diagonal folds at the waist, 3 folds per sleeve from the elbow, in place of straight seams.
-  3. Veil: 3 to 4 long folds and one edge light, band in front 0.06 to 0.08 H; in the dance it swings out behind the shoulder; visible behind the arms to the elbow.
-  4. Broken grey-blue edge light (#505860) on the outer edges of sleeves, legs and boots, about 40% of the outline.
-- Then, round 4, legs and boots: light tone only on the front of the thigh, ending in a point at the knee; below the knee base #482c28, shade #382828, one shin streak; knee shadow 0.05 H; ankle 0.24 H, calf 0.35 H. Boots: shaft 0.28 H, foot 0.46 H, lace strip of 5 to 6 light pixels (#50545c) in place of rings, sole 0.05 H, toe light #3c444c.
-- Then, round 5: tail ends as 4 to 6 wedges with loose strands, at most 4 unbroken dark lines per tail; open hand in clapping turned to the viewer; at 90 degrees the tail hides less of the head.
+- Round 3 (black cloth, veil): kept, 5.4 against 4.8. Afterwards the veil was widened, its tone step removed, skirt folds redrawn, thigh band thinner; not judged yet.
+- **Next, round 4, legs and boots** (H = head height):
+  1. Leg widths: thigh 0.39 H, knee 0.30, calf 0.34 (widest 35 to 40% of the way down, bulging outward), ankle 0.21.
+  2. Tights: main tone #482f2c, #674e48 only on the front of the thigh, shade #3b2a2b, edges #281a1c; light kneecap ending in a small dark V; shin one step darker with one 1 px light.
+  3. Boots: shaft 0.28 H, foot 0.43 H turned out 15 to 20 degrees, height 0.80 H; vertical lace strip of 5 to 6 marks (#444248) and one ankle crease in place of the rings; sole 0.06 H with a heel notch; small toe light.
+- Then, round 5, tails: last 35 to 40% split into 6 to 8 curved locks of unequal length with gaps, tips #8f8d8d, 2 loose strands per tail; at least 5 tips in the dance; open hand in clapping turned to the viewer; at 90 degrees the tail hides less of the head.
+- Then: pale inner band of the veil above the fringe (1 to 2 px, #d8d8d8); veil panels in front of the shoulders; sleeves and trunk still merge in the prayer.
 - Dropped ideas: none yet

@@ -44,7 +44,7 @@ function along(points, n){const f = curve(points.map((p,i) => [i,...p])), out = 
 
 /* ---- Colours, dark to light, from the first avatar ---- */
 const RAMPS = {
-  hair:  ['#2e2030','#58494d','#706669','#a99e9f','#cec6c7','#f2ebe6','#fbf6f6'], dress: ['#09070d','#13111a','#1e1a21','#2c2528','#3e3435','#56494a','#75686a'],
+  hair:  ['#2e2030','#58494d','#706669','#a99e9f','#cec6c7','#f2ebe6','#fbf6f6'], dress: ['#08080a','#111114','#1b1a1f','#28272d','#3e3d44','#565c64'],
   skin:  ['#7d5a50','#b08c80','#d6b6ab','#e6c9bd','#f8e2d6','#fdeae0'], gold:  ['#5a2f10','#9a5f18','#d99a2b','#f3c455','#ffeaa0'], iris:  ['#1d1110','#34201c','#4a2c22','#7a5242'],
   lash:  ['#291715'], shine: ['#ffffff'], white: ['#efe6e2'], lip: ['#a06a62','#74202e','#b5484a'], blush: ['#f3c6bb','#e9aca2'], pin: ['#74202e','#b5383f','#e8707a'], tights: ['#150d11','#271a1e','#3b282b','#533a3a','#70524d','#947268']};
 const MATS = Object.keys(RAMPS), M = Object.fromEntries(MATS.map((n,i) => [n,i]));
@@ -63,6 +63,10 @@ ${MATS.map((n,i) => `const float ${n.toUpperCase()} = ${i}.;`).join('')}
 float hash(float i){return fract(sin(mod(i,256.)*12.71+3.7)*437.585);}
 float strands(float s){float i = floor(s), f = s-i; return mix(hash(i),hash(i+1.),smoothstep(.6,1.,f));}
 float soft(float l,float a,float b){return mix(a,b,smoothstep(-.35,.8,l));}
+/* cloth in three flat planes; fold: a wedge from a (wide) to b (a point), -1 on its dark side, 1 on its light side */
+float cloth(float l){return l>.62 ? .6 : l>.0 ? .4 : .2;}
+float fold(vec2 p, vec2 a, vec2 b, float w){vec2 d = b-a; float n = length(d), k = dot(p-a,d)/(n*n), s = (d.x*(p.y-a.y)-d.y*(p.x-a.x))/n; if (k<0.||k>1.) return 0.; w *= 1.-k; return s>0.&&s<w ? -1. : s<0.&&s>-w*.55 ? 1. : 0.;}
+float pleat(float a, float w){return a>0.&&a<w ? -1. : a<=0.&&a>-w*.5 ? 1. : 0.;}
 vec2 fringe(float u){return texelFetch(table,ivec2(int(clamp((u+180.)*2.,0.,720.)),0),0).xy;}
 float hood(float y){return texelFetch(table,ivec2(int(clamp((y-10.)*5.,0.,720.)),1),0).x;}
 void main(){vec3 n = normalize(N); bool back = n.z<0.; float l = dot(back ? -n : n,normalize(vec3(-.42,-.6,.68))), x = R.x, y = R.y, z = R.z, u = U.x, v = U.y, mat = DRESS, t = .3;
@@ -76,10 +80,12 @@ if (n<float(ss*ss)*.5){o = vec4(0.); return;} int m = 0; for (int i=1;i<16;i++) 
 const INK = `#version 300 es
 precision highp float; uniform highp sampler2D src; uniform sampler2D pal; uniform float count[16]; uniform vec4 glow; uniform vec4 flash; out vec4 o;
 vec4 at(ivec2 p){ivec2 s = textureSize(src,0); return p.x<0||p.y<0||p.x>=s.x||p.y>=s.y ? vec4(0.) : texelFetch(src,p,0);}
-void main(){ivec2 p = ivec2(gl_FragCoord.xy); vec4 c = at(p); if (c.z==0.){o = vec4(0.); return;} if (flash.a>0.){o = vec4(flash.rgb,1.); return;} int m = int(c.x*16.); float top = count[m]-1., v = floor(c.y*top+.5+(m==${M.dress} ? ((p.x+p.y)%2==0 ? .07 : -.07) : 0.)); v = clamp(v,0.,top);
+void main(){ivec2 p = ivec2(gl_FragCoord.xy); vec4 c = at(p); if (c.z==0.){o = vec4(0.); return;} if (flash.a>0.){o = vec4(flash.rgb,1.); return;} int m = int(c.x*16.); float top = count[m]-1., v = floor(c.y*top+.5); v = clamp(v,0.,top);
 if (top>=4.){bool ink = false, shade = false, rim = false; ivec2 d[4] = ivec2[4](ivec2(-1,0),ivec2(1,0),ivec2(0,-1),ivec2(0,1)); for (int i=0;i<4;i++){vec4 q = at(p+d[i]); if (q.z==0.) ink = true; else if (q.z!=c.z && q.w>c.w+.0047) shade = true;}
   if (glow.a>0. && !ink) for (int i=1;i<3;i++) if (at(p+ivec2(int(sign(glow.x))*i,0)).z==0.) rim = true;
-  if (ink) v = 0.; else if (shade) v = m==${M.skin} ? min(v,2.) : max(0.,v-2.); else if (rim) v = min(top,v+1.+(m==${M.dress} ? 1. : 0.));}
+  /* a thin light on lit cloth, just inside the outline */
+  if (m==${M.dress} && !ink && c.y>.34 && at(p+ivec2(-2,0)).z==0.) rim = true;
+  if (ink) v = 0.; else if (shade) v = m==${M.skin} ? min(v,2.) : max(0.,v-2.); else if (rim) v = min(top,v+1.+(m==${M.dress} && v<3. ? 1. : 0.));}
 o = vec4(texelFetch(pal,ivec2(int(v),m),0).rgb,1.);}`;
 
 /* box: [left, top, width, height] of the scene. density: pixels per unit. ss x ss samples per pixel */
