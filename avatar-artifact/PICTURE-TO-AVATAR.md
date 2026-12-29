@@ -130,13 +130,13 @@ How the drawing code works and where to change each part is in [README.md](READM
 
 ## 7. Current state
 
-Saved on 29 December 2026, after round 17 of the first avatar (see the rounds table in [README.md](README.md)). It has five expressions and six moves: follow, clap, dance, pray, float, spin. The body turns in depth and can be seen from every side.
+Saved on 29 December 2026, after round 18 of the first avatar (see the rounds table in [README.md](README.md)). It has five expressions and six moves: follow, clap, dance, pray, float, spin. The body turns in depth and can be seen from every side.
 
 Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this link, do not make a new one. An earlier test page, https://claude.ai/artifact/W7hVhU6kcyp71mcJZfAtCF, lets you turn her by hand; it is no longer updated.
 
-- After round 14 the owner said the face, hair and accessories need rework and the eyes look bad when she turns. Round 15 answers that. After round 16 the owner asked for better hands and less front hair on one side when she turns; round 17 answers that and the owner has not seen it yet.
+- After round 14 the owner said the face, hair and accessories need rework and the eyes look bad when she turns. Round 15 answers that. After round 16 the owner asked for better hands and less front hair on one side when she turns; round 17 answers that. After round 17 the owner said the face is still weird during the spin; round 18 answers that and the owner has not seen it yet.
 - The page has been checked in desktop Chromium only, not on a real phone.
-- The head uses six views (front, turned, between turned and side, side, a last bit of face from behind, back). The front and turned heads still change in one step, at 13 degrees.
+- The head uses five views (front, turned, between turned and side, side, back). They change in one step, at 13, 48, 74 and 109 degrees.
 - Differences from the second video: hands are not folded at the start of the spin; the dress chain and white flash are left out.
 - The ring and floor shadow appear only in Float and Spin, because the owner asked for a plain background.
 - The boots are 1 to 2 pixels wider than in the reference, so the straps stay visible.
@@ -145,7 +145,7 @@ Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this l
 
 ### Next steps
 
-1. Get the owner's opinion on the new hands and front hair and on Follow, and correct them.
+1. Get the owner's opinion on the face during the spin, the hands and front hair, and on Follow, and correct them.
 2. Later: talking without a move, wave, nod.
 
 To continue, attach the reference picture again, and the video if the work is about moves. Neither is stored in the repository. Then write:
