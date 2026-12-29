@@ -147,10 +147,21 @@ Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this l
 
 The owner said the drawings per angle do not get as good as the reference and agreed to a new plan: a hidden 3D model that is shown as 2D pixel art. What is on screen must still look like flat pixel art. `head-test/` shows the head only, next to the current avatar. Order after the owner agrees with the look: body and clothes, then the moves, then hair and cloth physics, light and effects. Until then the avatar in `index.html` stays as it is.
 
+### The whole avatar in the new way (round 21)
+
+The owner said the head test looks promising and asked for the full scope. It is in `next/`, and `index.html` in the folder above is still the old avatar.
+
+- `engine.js`: WebGL 2 in three steps: surface (material, tone, part, depth), vote (one material per pixel), ink (palette, outline, contact shadow, edge light). It knows nothing about her.
+- `character.js`: shapes as rows of numbers, paint per part, skeleton, springs for sleeves, veil and skirt, chains of points for the hair.
+- `moves.js`: each move gives a pose for a time. Also expressions, breathing, blinks and the change between moves.
+- `node tools/check-next.js OUTDIR` checks bones, feet, jumps, edges, expressions, buttons and page width, and saves pictures.
+- Differences from the videos that remain: her eyes are larger and rounder, her hair is smoother with less contrast, and she wears full tights on purpose.
+- Not measured: speed on a real phone.
+
 ### Next steps
 
-1. Get the owner's opinion on the head test.
-2. If the new way is not used: get the opinion on the eyes when she is turned, the face during the spin, the hands and front hair, and on Follow, and correct them.
+1. Get the owner's opinion on `next/`, and ask whether it replaces the old avatar.
+2. Correct what the owner names. Ideas: finer hair ends, eyes closer to the videos.
 3. Later: talking without a move, wave, nod.
 
 To continue, attach the reference picture again, and the video if the work is about moves. Neither is stored in the repository. Then write:
