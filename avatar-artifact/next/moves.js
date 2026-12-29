@@ -4,8 +4,8 @@
    arm: left and right of the screen. at: wrist in the space of the chest, x is outwards; pole: where the elbow points; along, palm: directions of the hand
    foot: at: ankle; local: turns with the body; knee: turn of the knees ---- */
 const SPIN = 5.6, spinYaw = T => {const t = ((T%SPIN)+SPIN)%SPIN; return -720*step(t,1.1,3)};
-const HANG_ARM = {at:[32,106,7],pole:[.6,0,-1],palm:[-.75,0,-.65],spread:.45,curl:.3,grip:0}, HIPS = {at:[19,98,8],pole:[1,.05,-.1],along:[-.92,.03,.3],palm:[-.4,.1,-.9],spread:.35,curl:.35,grip:1,droop:4,follow:0};
-const PRAY = {at:[2,79,20.5],pole:[.9,.8,-.2],along:[-.03,-1,.1],palm:[-.97,0,-.26],spread:0,curl:0,grip:0,droop:6};
+const HANG_ARM = {at:[32,106,7],pole:[.6,0,-1],palm:[-.75,0,-.65],spread:.45,curl:.3,grip:0}, HIPS = {at:[19,98,8],pole:[1,.05,-.1],along:[-.92,.14,.3],palm:[-.4,.1,-.9],spread:.4,curl:.32,grip:.8,droop:4,follow:0};
+const PRAY = {at:[2.3,86,20.5],pole:[.9,.8,-.2],along:[-.03,-1,.1],palm:[-.97,0,-.26],spread:0,curl:0,grip:0,droop:6};
 const mixPose = (a,b,k) => {if (typeof a==='number'&&typeof b==='number') return lerp(a,b,k); if (Array.isArray(a)&&Array.isArray(b)) return a.map((v,i) => mixPose(v,b[i],k)); if (a&&b&&typeof a==='object'){const o = {...b}; for (const n in a) o[n] = n in b ? mixPose(a[n],b[n],k) : a[n]; return o} return k<.5 ? a : b};
 const pose = (o={}) => ({x:0,y:0,yaw:0,hip:0,hipYaw:0,waist:0,twist:0,bow:0,head:[0,0,0],arm:[HANG_ARM,HANG_ARM],foot:[{local:true,at:[-12,212,0],yaw:-16},{local:true,at:[12,212,0],yaw:16}],knee:0,skirt:0,wind:1,ring:0,ringYaw:0,breath:0,gaze:[0,0],...o});
 /* Repeating key poses [time, value], soft in and out */
@@ -20,7 +20,7 @@ function lookStep(dt){const a = look.at ? clamp(look.at[0]*.75,-72,72) : 0, n = 
 const MOVES = {
   stand: {at:T => pose({head:[-5+3*sin(T*.5),.8*sin(T*.7),5+1.2*sin(T*.41)],hip:4+.8*sin(T*.6),waist:-7-1.2*sin(T*.6),yaw:8,x:-2,foot:[{local:true,at:[-9,212,3],yaw:-12},{local:true,at:[13,212,-2],yaw:22}]})},
   follow: {at:T => {const s = look.body/40; return pose({yaw:look.body*.8,twist:look.body*.2,head:[look.head-look.body,look.nod,2*s],hip:-1.4*s,waist:1.5*s,x:2*s,gaze:look.gaze,arm:[HANG_ARM,HANG_ARM]})}},
-  clap: {face:'smile', at:T => {const o = keys(T/1.25*10,10,[[0,0],[1.4,0],[4.6,1],[6.6,1],[9.4,0]])[0], s = sin(PI*T/1.25), hand = {at:[2+8.4*o,79-5*o,20.5-1*o],pole:[1,.75,-.25],along:[.1+.32*o,-1,.2],palm:[-.97+.1*o,0,-.26-.24*o],spread:.1+.6*o,curl:.12,grip:0,droop:6.2};
+  clap: {face:'smile', at:T => {const o = keys(T/1.25*10,10,[[0,0],[1.4,0],[4.6,1],[6.6,1],[9.4,0]])[0], s = sin(PI*T/1.25), hand = {at:[2.3+9*o,86-7*o,20.5-1*o],pole:[1,.75,-.25],along:[.02+.2*o,-1,.12],palm:[-.97+.82*o,0,-.26+1.2*o],spread:.05+.2*o,curl:.1+.14*o,grip:0,droop:6.2};
     return pose({x:2*s,yaw:24*s,hip:-2*s,waist:3*s,bow:-2*(1-o),head:[4*s,3-6*o,3*s],arm:[hand,hand],foot:[{at:[-10+1.5*s,212,0],yaw:-12+12*s},{at:[10+1.5*s,212,0],yaw:12+12*s}],sing:o>.75 ? 2 : o>.25 ? 1 : 0})}},
   /* A turning step, timed from the first video: front, right for 3/8 s, front, left */
   dance: {face:'smile', at:T => {const t = T*8, s = keys(t,12,[[0,0],[1.6,1],[4.4,1],[6.2,0],[7,0],[8.6,-1],[10.6,-1]])[0], [fl,l] = keys(t,12,[[0,-9],[1.6,15],[4.6,15],[6,-9],[7.2,-9],[8.4,-3],[10.6,-3],[11.6,-9]]), [fr,g] = keys(t,12,[[.2,9],[1.4,3],[4.6,3],[5.8,9],[7,9],[8.6,-15],[10.6,-15],[12,9]]), a = abs(s);

@@ -30,11 +30,11 @@ Studio artifact: slug `352fd613-fc72-431e-82cb-ea1bfe88a6ac`, https://claude.ai/
 - Round 3 (black cloth, veil): kept, 5.4 against 4.8. Afterwards the veil was widened, its tone step removed, skirt folds redrawn, thigh band thinner; not judged yet.
 - Round 4 (legs, boots): kept, 5.7 against 5.2. The sign of the foot pitch was wrong in the spin and the dance (positive = toes down). Side and back of legs and boots were redone after the judging; not judged yet.
 - Round 5 (twin tails): kept, 5.7 against 5.6 (tails 6.5 against 4.5). Locks spread square to the way the tail runs. Longer, inward ends and thicker tips came after the judging; not judged yet.
-- **Next, round 6, veil in front and hands** (H = head height):
-  1. Veil: two front panels from the headband beside each cheek, over shoulder and upper arm, inside the tails; 0.25 H wide at the cheek, 0.4 H at the hem, ending 1.8 H below the head top; near panel 0.4 to 0.5 H when turned. Base #131015, 3 long folds #232023, 1 px edge #3c383b. Pale inner band above the fringe.
-  2. Hands on the hips: 0.42 H, 4 separate fingers 0.18 to 0.2 H long fanned about 35 degrees, gaps #5a4940, wrist visible 0.1 H.
-  3. Praying hands: mirrored on the centre line, 0.55 H tall, about 0.15 H lower so the palms sit on black, one centre line #5a4940.
-  4. Clapping: both hands 0.45 to 0.5 H tall, 0.3 to 0.5 H apart, palms facing; 0.25 H of forearm visible; remove the stray pink line at 1.9.
-- Then: dress darker (base #18181b, light #2d2c30 on at most 10%), dark gap between the sleeves in the prayer; tail tones (light #e7e6de, mid #bdb8bb, shadow #918c90, gaps #4f4243).
-- Then: thigh 0.5 H, calf 0.44 H; crossed laces; at 90 degrees the tail hides less of the head.
-- Dropped ideas: oval kneecap light (looks like a doll joint)
+- Round 6 (veil, hands): first try lost (5.5 against 5.8), second kept, 5.9 against 5.5. Sleeve inside and a single veil hem came after the judging; not judged yet.
+- **Next, round 7, tones and fringe** (H = head height):
+  1. Tails: about 45% #ece9e1, 25% #c2bec1, 20% #757273, 10% #434246; 5 to 6 dark gaps per tail, 1 to 2 px, unbroken over 60% of the length; no dotted single pixels (this also lowers the flicker, now 2.2%, was 1.1% before round 5).
+  2. Fringe: 6 to 7 pointed locks, tips varying 0.05 to 0.08 H, the longest at the upper lash, parted off the centre; thin light hair band under the veil edge.
+  3. Eyes: 20% lower, upper lash 2 px and 1 px further out, blush halved.
+- Then, round 8: creases in dress and sleeves (#3c3639 on about 12%), hem slits 0.06 H wide and 0.25 H high, veil edge line against the sleeve, softer veil corner in the dance; earrings with #8a5a14 shadow; cross hidden cleanly in the prayer.
+- Then: boots 20% longer with thicker soles and broken lace lights; dance pose less even (near hand on the hip edge, far hand mostly hidden, hips 0.12 H sideways); at 90 degrees the tail hides less of the head.
+- Dropped ideas: oval kneecap light (looks like a doll joint); wide veil panels in front of the arms (look like a poncho); widely spread fingers on the hips
