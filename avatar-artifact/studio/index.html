@@ -61,7 +61,7 @@ const $ = id => document.getElementById(id), BOX = [-110,-34,220,296], C = [0,10
 const engine = makeEngine({box:BOX,density:1.5,ss:3,paint:PAINT,table:TABLE}), cam = {yaw:0,pitch:0,z:2,x:0,y:110}; if (engine){view.width = engine.w; view.height = engine.h} else $('tip').textContent = 'This browser cannot draw her, because it has no WebGL 2.';
 /* A pose in the editor: feet turn with the body, all numbers are plain */
 function fromMove(n, T){const p = clone(she.settle(MOVES[n].at(T))), root = Mat.mul(Mat.move(p.x,p.y,p.z||0),Mat.yaw(p.yaw)); p.foot = p.foot.map(f => ({pitch:0,...f,local:true,at:Mat.unat(root,f.at),yaw:(f.yaw||0)-p.yaw})); p.yaw = wrapA(p.yaw); p.ringYaw = 0; p.z = 0; p.breath = 0; p.arm.forEach(a => {a.spread ??= .5; a.curl ??= .25; a.grip ??= 0}); return {pose:p,face:MOVES[n].shut ? 'shut' : MOVES[n].face||'calm',secs:.6}}
-const START = {stand:[2],clap:[.05,.625],dance:[.35,.7,1.1,1.45],pray:[0,1.4],float:[1.4,4.2],spin:[.8,1.6,3.5]};
+const START = {stand:[2],clap:[.05,.625],dance:[.35,.7,1.1,1.45],pray:[0,1.4],float:[1.4,4.2],spin:[.8,1.6,3.5],turn:[.1,.65,1.05,1.9]};
 let keys_ = [fromMove('stand',2)], at = 0, part = 'body', past = [], next = [], playing = false, clock = 0, awake = 3, last = 0, showDots = true, db = null, animId = null;
 const now = () => keys_[at], S = i => i ? 1 : -1;
 /* Parts: sliders as [name, path, from, to] */

@@ -31,10 +31,12 @@ Studio artifact: slug `352fd613-fc72-431e-82cb-ea1bfe88a6ac`, https://claude.ai/
 - Round 4 (legs, boots): kept, 5.7 against 5.2. The sign of the foot pitch was wrong in the spin and the dance (positive = toes down). Side and back of legs and boots were redone after the judging; not judged yet.
 - Round 5 (twin tails): kept, 5.7 against 5.6 (tails 6.5 against 4.5). Locks spread square to the way the tail runs. Longer, inward ends and thicker tips came after the judging; not judged yet.
 - Round 6 (veil, hands): first try lost (5.5 against 5.8), second kept, 5.9 against 5.5. Sleeve inside and a single veil hem came after the judging; not judged yet.
-- **Next, round 7, tones and fringe** (H = head height):
-  1. Tails: about 45% #ece9e1, 25% #c2bec1, 20% #757273, 10% #434246; 5 to 6 dark gaps per tail, 1 to 2 px, unbroken over 60% of the length; no dotted single pixels (this also lowers the flicker, now 2.2%, was 1.1% before round 5).
-  2. Fringe: 6 to 7 pointed locks, tips varying 0.05 to 0.08 H, the longest at the upper lash, parted off the centre; thin light hair band under the veil edge.
+- A third reference video (29 December): two quick turns on the spot on a round stand, warm light. It is the reference for her side and back. Never put its frames into the repository or a page.
+- Round 7 (move `turn`, heels, hair and cloth at speed): kept, 5.7 against 5.5. The higher heel, sole edge and wider veil came after the judging; the turn itself was not judged yet.
+- **Next, round 8, tones, fringe and side view** (H = head height):
+  1. Tails: 3 to 4 large locks per tail in flat tones #ece9e1, #b5b4b3, #787577 and a few dark gaps #434246, unbroken over 60% of the length; no dotted single pixels (this also lowers the flicker, now 2.2%, was 1.1% before round 5). From the side at most 0.55 H wide, bowed backwards, so that 0.4 H of the veil shows.
+  2. Fringe: 5 to 7 pointed locks, lower edge varying 0.08 H, parted off the centre, side locks to the cheekbone; thin light hair band under the veil edge.
   3. Eyes: 20% lower, upper lash 2 px and 1 px further out, blush halved.
-- Then, round 8: creases in dress and sleeves (#3c3639 on about 12%), hem slits 0.06 H wide and 0.25 H high, veil edge line against the sleeve, softer veil corner in the dance; earrings with #8a5a14 shadow; cross hidden cleanly in the prayer.
-- Then: boots 20% longer with thicker soles and broken lace lights; dance pose less even (near hand on the hip edge, far hand mostly hidden, hips 0.12 H sideways); at 90 degrees the tail hides less of the head.
-- Dropped ideas: oval kneecap light (looks like a doll joint); wide veil panels in front of the arms (look like a poncho); widely spread fingers on the hips
+- Then, round 9, cloth: base #17161b, shadow #0e0d11, folds #232126, short lights #423b3f on 5 to 8%; at full speed veil 2.2 H wide with the hem 0.4 H higher and two pointed corners; skirt hem 1.35 of the hip from the side with a small kick at the back, wavy in a turn; slits 0.2 to 0.25 H.
+- Then: earrings with #8a5a14 shadow; dance pose less even (near hand on the hip edge, far hand mostly hidden, hips 0.12 H sideways); cross hidden cleanly in the prayer.
+- Dropped ideas: oval kneecap light (looks like a doll joint); wide veil panels in front of the arms (look like a poncho); widely spread fingers on the hips; stiff hair in every move (springy, spoils standing and dance)
