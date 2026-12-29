@@ -143,10 +143,15 @@ Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this l
 - The boot tops, lower legs and hairpin shape are guesses, because the picture hides or blurs them.
 - The joint limits and body depths are estimates.
 
+### New way of drawing (round 20)
+
+The owner said the drawings per angle do not get as good as the reference and agreed to a new plan: a hidden 3D model that is shown as 2D pixel art. What is on screen must still look like flat pixel art. `head-test/` shows the head only, next to the current avatar. Order after the owner agrees with the look: body and clothes, then the moves, then hair and cloth physics, light and effects. Until then the avatar in `index.html` stays as it is.
+
 ### Next steps
 
-1. Get the owner's opinion on the eyes when she is turned, the face during the spin, the hands and front hair, and on Follow, and correct them.
-2. Later: talking without a move, wave, nod.
+1. Get the owner's opinion on the head test.
+2. If the new way is not used: get the opinion on the eyes when she is turned, the face during the spin, the hands and front hair, and on Follow, and correct them.
+3. Later: talking without a move, wave, nod.
 
 To continue, attach the reference picture again, and the video if the work is about moves. Neither is stored in the repository. Then write:
 
