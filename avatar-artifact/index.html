@@ -146,6 +146,15 @@ function eyeFor(view, name){
   if (name==='sad'){const low = i => out<0 ? i<w*.45 : i>=w*.55; return [art.map((r,y) => [...r].map((c,i) => y<3 && low(i) ? (y ? art[y-1][i] : '.') : c).join('')),0]}
   return [art,0];
 }
+/* Hands, one drawing for each pose, for the left of the screen; the right side is the mirror image. Numbers are skin shades.
+   Gaps between the fingers get the outline colour. edge: where the wrist is, [column, row] */
+const handArt = {
+  open: {edge:[12,4],art:['...55........','...555.......','....555......','.....55555555','5555555555555','.....55555555','.555555555554','5555...455543','.......4443..']},
+  relax: {edge:[11,3],art:['.......55555','....55555555','..5555555555','5555.5555555','55..55555554','..5555.55543','.555..554433','......55....']},
+  down: {edge:[7,1],art:['....5555','...55555','..555555','.5555555','55555554','555.5554','55.55543','5..55.43','..555...','..55....']},
+  hip: {edge:[0,4],art:['.....55555...','...5555......','..5555555....','.555555555544','5555555555544','45555555.....','4555555554...','.44445.......']},
+  pray: {edge:[4,15],art:['....5','...55','...55','...54','..554','..554','..554','..554','.4554','.5554','.5545','55545','55455','55455','45554','4555.']},
+  clap: {edge:[3,14],art:['...5...','.5.55..','.55.55.','.55.555','.555.55','5.55.55','55.5555','555.555','5555555','5555555','5555555','.555555','.455555','.445555','..4455.','..445..']}};
 /* Moves the iris inside the eye by whole pixels, [right, down]. Lashes and outline stay */
 function gazed(rows, [gx,gy]){
   const iris = c => c && 'KbcW'.includes(c); if (!gx && !gy) return rows;
@@ -291,8 +300,8 @@ function draw(t=0, lid='', b=0, mood='calm', move='stand', T=0){
       const mouth = P.sing!==undefined ? songs[P.sing] : M.mouth, rows = mouth[2].map(r => r.length>5 ? r.slice(0,-1) : r); stamp(rows,mouth[0]+6-(mouth[2][0].length>6 ? 1 : 0),mouth[1]+1+tilt,{L:LIP,D:ramps.misc[7],B:BLUSH,1:S[1],2:S[3]});
     }, {line:S[0], cast:{on:['neck','collar','tie'],x:1,y:3}});
     part('ear', () => {fill([[89,40.4],[85.4,39.6],[83.4,42],[83.8,46],[86,49.6],[88.6,49.8]], S[3]); for (const [x,y,c] of [[85,42,1],[86,42,1],[86,43,1],[87,44,1],[86,45,2],[87,46,2],[84,41,4]]) px(x,y,S[c])}, {line:S[0]});
-    fringe([[88.4,41],[86.4,37],[86.4,31],[89.4,24.6],[95.4,20.4],[102.4,18.8],[109.4,20],[115,24.6],[118.2,33],[118.6,47],[117,55,1],[114.6,48],[112.4,40],[103,37],[95,38]],
-      [[[112,21.6],[116,32],[116.8,54],2.4,4],[[103,20.6],[98.6,29],[96.6,41],2.2,4],[[111,21.4],[113.4,32],[113.6,48],2.2,5],[[104,20.6],[101.4,30],[100.4,42],2.4,5],[[109.6,21],[111,31],[110.6,43],2.2,5],[[106,20.6],[104.8,31],[103,45],2.6,6],[[108,20.8],[108.4,31],[107.6,42],2.4,6]],
+    fringe([[88.4,41],[86.4,37],[86.4,31],[89.4,24.6],[95.4,20.4],[102,18.8],[107.6,19.8],[112,23.8],[114,31],[114,41],[112.8,47.6,1],[111.4,43],[109.6,39],[103,37],[95,38]],
+      [[[108.6,21.6],[112.2,31],[112.6,47],1.6,4],[[103,20.6],[98.6,29],[96.6,41],2.2,4],[[104,20.6],[101.4,30],[100.4,42],2.4,5],[[107.8,21],[110.4,31],[110.2,42.4],2,5],[[106,20.6],[104.8,31],[103,45],2.6,6],[[108,20.8],[108.4,31],[107.6,42],2.4,6]],
       HF>0 ? [[2,[100,21.4],[91.4,27],[88,36]],[5,[100.6,22],[92.6,28.4],[89.6,38]],[2,[101,23],[94.4,29.6],[92,40]],[5,[101.4,24],[96,31],[94,40]]] : [[4,[100,21.4],[91.4,27],[88,36]],[3,[101,23],[94.4,29.6],[92,40]]],[[97,22],[102,21],[108,21.8]]);
     if (HF<0) part('lock', () => band([[95,25,1.4],[90.6,32,1.9],[90,41,1.4],[91,47,.35]],(c,u) => ramps.hair[c>.5 ? 3 : 5]), {line:0});    // on this side the hair covers the temple
     eyes([['turnedNear',91],['turnedFar',105]],4);
@@ -304,6 +313,8 @@ function draw(t=0, lid='', b=0, mood='calm', move='stand', T=0){
   const eyes = (list, dx=0) => {const E = ramps.eye, S = ramps.skin, m = {k:INK,K:E[0],b:E[1],c:E[2],w:S[5],W:WHITE,l:S[2],e:S[3]}, name = lid||mood; id = ids.face;
     if (!lid) for (const [x0,y0,x1,y1] of M.brows) for (let x=x0;x<=x1;x++) if (x+dx<112) px(x+dx,round(y0+(y1-y0)*(x-x0)/(x1-x0)),ramps.hair[1]);
     for (const [view,x] of list){const [rows,up] = eyeFor(view,name); stamp(P.gaze && !lid ? gazed(rows,[P.gaze[0]*(drawnHead ? HF : 1),P.gaze[1]]) : rows,x,41+up+tilt,m)} id = max(...Object.values(ids))};
+  /* A hand with its wrist at x, y. side is -1 for the left of the screen, 1 for the right */
+  const handAt = (view, x, y, side) => {const {art,edge} = handArt[view], S = ramps.skin, w = art[0].length; bend = null; stamp(side<0 ? art : art.map(r => [...r].reverse().join('')),side<0 ? round(x)-edge[0] : round(x)-(w-1-edge[0]),round(y)-edge[1],{5:S[5],4:S[4],3:S[3]})};
   const gold = {4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]};
   const clover = (name, x, y, size) => part(name, () => stamp(size==='far' ? ['.2.','443','432','.2.'] : size==='side' ? ['..2..','44.33','43432','.424.','33.22','32.21','..1..'] : ['...2...','.44.33.','.44332.','...4...','.33322.','.32.21.','...1...'],x,y,gold));
   const tuft = (x, y) => part('tuft', () => {px(x,y,ramps.hair[6]); px(x,y+1,ramps.hair[6]); px(x-1,y+2,ramps.hair[5]); px(x,y+2,ramps.hair[6]); px(x-1,y+3,ramps.hair[5])}, {line:ramps.hair[0]});
@@ -329,8 +340,8 @@ function draw(t=0, lid='', b=0, mood='calm', move='stand', T=0){
     const look = headYaw ? at(100,50) : allow('look',P.look); px(100+look,50+tilt,S_[2]);
     const mouth = P.sing!==undefined ? songs[P.sing] : M.mouth; bend = null; stamp(mouth[2],mouth[0]+look,mouth[1]+tilt,{L:LIP,D:ramps.misc[7],B:BLUSH,1:S_[1],2:S_[3]}); bend = headTurn;
   }, {line:S_[0], cast:{on:['neck','collar','tie'],x:1,y:3}});
-  fringe([[87.6,41],[85.4,36],[85.4,28],[88.6,23.4],[94,20.6],[100,19.6],[107,20.8],[113.4,25],[116.6,33],[117,46],[115,52,1],[113,44],[111.6,39],[100,37],[92,38]],
-    [[[97,22],[93.6,30],[92,41.4],2.4,4],[[110,22],[113.6,31],[114.6,51],2.2,4],[[108,21.6],[110.6,30],[111.4,43],2.6,5],[[98,21],[95.6,31],[95.6,42],2.4,5],[[105,21],[107,31],[106.8,42.4],2.8,6],[[100,20.6],[99.6,31],[98.8,45],2.7,6],[[102.6,20.6],[103.4,31],[103,41.6],2.2,5]],
+  fringe([[86.6,45,1],[85,38],[85.2,29],[88.6,23.4],[94,20.6],[100,19.6],[106.4,20.6],[111.8,24],[114.4,30],[114.8,40],[113.2,47,1],[111.8,42],[109.6,38],[100,37],[91,38],[88.4,40]],
+    [[[97,22],[93.6,30],[92,41.4],2.4,4],[[108.6,22],[112.4,30],[113,46.4],1.7,4],[[107.4,21.6],[110,30],[110.2,41.4],2.3,5],[[92,24],[87.6,31],[86.8,44.4],1.5,4],[[98,21],[95.6,31],[95.6,42],2.4,5],[[105,21],[107,31],[106.8,42.4],2.8,6],[[100,20.6],[99.6,31],[98.8,45],2.7,6],[[102.6,20.6],[103.4,31],[103,41.6],2.2,5]],
     [[2,[95,22.6],[89,29],[86.6,38]],[5,[96,23],[90.4,30],[88,39.6]],[2,[96.6,24],[92,31],[90,40.6]]],[[93,23.4],[98,22],[104,22.2]]);
   {const lookL = headYaw ? at(91,44) : Math.sign(P.look), lookR = headYaw ? at(107,44) : lookL; bend = null; eyes(headAside ? (HF>0 ? [['frontL',87+lookL],['turnedFar',103+lookR]] : [['turnedFar',90+lookL],['frontR',102+lookR]]) : [['frontL',87+lookL],['frontR',102+lookR]]); bend = headTurn}
   pinAt(88,31); bend = null; tuft(105+at(105,17),14); bend = headTurn;
@@ -382,8 +393,7 @@ function draw(t=0, lid='', b=0, mood='calm', move='stand', T=0){
     const armOf = (n,s) => {const A = P.wing*deg, B_ = (P.wing+4)*deg, up = -1.4*b, z0 = P.speed*-3, sh = at3(s*18.6,68.5+up,-1), el = at3(s*(18.6+20*sin(A)),68.5+up+20*cos(A),1+z0), wr = at3(s*(18.6+20*sin(A)+19*sin(B_)),68.5+up+20*cos(A)+19*cos(B_),5+z0*2);
       return {n,z:el[2]+wr[2],now:[sh,el,wr].map(q => q.slice(0,2)),draw(){
         const dx = wr[0]-sh[0], dy = wr[1]-sh[1], l = hypot(dx,dy)||1, ux = dx/l, uy = dy/l, o = dx<0 ? -1 : 1, nx = -uy*o, ny = ux*o, flat = abs(ux), V = (q,along,down,g=0,c) => [q[0]+ux*along+nx*down,q[1]+uy*along+ny*down+g,c];  // down: towards the underside of the arm
-        bend = null; part('hand'+n, () => {const g = (along,down,w) => [...V(wr,along,down).slice(0,2),w];
-          band([g(-2,-1,1.9),g(4,-1,2.3),g(8,-1.6,1.7)],(c) => c*o>.4 ? S[3] : S[4]); band([g(7,-3,.8),g(13,-5.4-2*flat,.4)],S[4]); band([g(7,-1.8,.8),g(14,-2.6,.4)],S[4]); band([g(7,-.4,.8),g(13,.6,.4)],S[3]); band([g(4,.6,.7),g(8,3.4,.4)],S[4])}, {line:S[0]});
+        part('hand'+n, () => handAt(flat<.6 ? 'down' : flat<.9 ? 'relax' : 'open',wr[0]+ux*4,wr[1]+uy*4,o), {line:S[1]});
         const gust = (sway*.8+1.2*sin(t*3.1+s))*(1+P.speed);
         part('sleeve'+n, () => {
           fill([V(sh,-1,-4.6),V(el,-3,-5.4),V(wr,-4,-5.6),V(wr,3.6,-5.4,0,1),V(wr,4.6,2,2,1),V(wr,2,6.4,5*flat+gust*.4,1),V(wr,1,8.2,9*flat+gust,1),V(wr,-2.6,8.6,9*flat+gust,1),V(wr,-5,9.2,12*flat+gust,1),V(wr,-9,8.4,7*flat+gust*.6),V(el,1,7),V(el,-6,6.4),V(sh,5,5.6),V(sh,-2,4)],
@@ -547,18 +557,18 @@ function draw(t=0, lid='', b=0, mood='calm', move='stand', T=0){
       /* The hand rests on the hip bone, the elbow follows. An arm turned away from the viewer looks shorter */
       const wrist = seen(pelvis,rest[2],deep[2]), elbow = elbowIn3D(shoulder,wrist,upperArm,foreArm,[side*cs-.35*sn,.25,-.35*cs-side*sn]), now = flat([shoulder,elbow,wrist]), thin = 1-.45*max(0,side*sn);
       skeleton.arms[n] = {rest,now,deep:[shoulder,elbow,wrist],upperArm,foreArm}; bend = go(p => pelvis(rot(p,3)));
-      part('hand'+n, () => {fill(m([[80,103.6],[86,104],[90.6,106.4],[92.6,109.6,1],[89.4,110],[90.8,113,1],[86.6,112.2],[84,110],[80,109.6]]),light('skin',4.4,[[side<0 ? 84 : 116,109.6,5,1.6,-1.4]],.4)); line(m([[86,107.4,.3],[89.6,109.4,.3]]),S[2]); line(m([[85.4,109.4,.3],[88.4,112,.3]]),S[2])}, {line:S[0],cast});
+      {const q = pelvis(rot([side<0 ? 80 : 119,107],3)); part('hand'+n, () => handAt('hip',...q,side), {line:S[0],cast})}
       bend = go(limb(rest,now,7,thin),arm(b*.7,side));
       part('sleeve'+n, () => {fill(m([[80,65.4],[85,68.5],[84,77.5],[78.4,86],[71.6,93],[77,98.6],[83.4,102.4,1],[82,109.6,1],[77,112],[73.4,116.4,1],[70,114.6,1],[65.6,119.4,1],[61.4,114.6],[56.4,106],[54,97],[57,88],[63.6,79.6],[70.4,72.6],[75.6,67.4]]),
         glow([[76,71.6,5,2.2,2.3,-.75],[64.4,83,6,2,2.3,-.85],[58.6,97,1.8,7,2,-.15],[69,88,6,1.4,-1.4,-.8],[66,99,1.3,9,-1.5,-.55],[71,103,7,1.4,1.7,.55],[69,110,5,1.4,-1.2,.6],[63.4,107,1.2,7,1.3,-.5],[79.6,106,1.6,4,-1.3]]))}, {cast});
     } else {
       /* The upper arm hangs from the shoulder, the forearm swings around the elbow */
       const swingOut = side*allow('forearm',P['forearm'+n]), step = (from,i,k,a) => {const [x,y] = turn(minus(rest[k],rest[i]),a), z = deep[k]-deep[i]; return [from[0]+x*cs+z*sn,from[1]+y,from[2]+z*cs-x*sn]}, elbow = step(shoulder,0,1,ca), wrist = step(elbow,1,2,ca+swingOut), now = flat([shoulder,elbow,wrist]);
-      skeleton.arms[n] = {rest,now,deep:[shoulder,elbow,wrist],upperArm,foreArm};      bend = go(limb(rest,now,7),arm(b*.7,side));
+      skeleton.arms[n] = {rest,now,deep:[shoulder,elbow,wrist],upperArm,foreArm};      const apart_ = abs(P.forearmR)>8, drawHand = () => part('hand'+n, () => handAt(apart_ ? 'clap' : 'pray',...plus(now[2],apart_ ? [side*1.5,-1] : [side<0 ? 2 : -2,-1]),side), {line:S[0],cast:{...cast,on:[...cast.on,'tie','pendant','sleeve'+n]}}); if (!apart_) drawHand();
+      bend = go(limb(rest,now,7),arm(b*.7,side));
       part('sleeve'+n, () => {fill(m([[80,65.4],[85,68.5],[86.6,76],[89.6,81],[94,80.4,1],[99.4,85.4,1],[98,92],[95,98.6,1],[91.6,98],[87.6,104.4,1],[82,102.6],[75.4,99.6],[71.4,92],[71.6,81],[75.4,70]]),
         glow([[77.4,74,1.8,8,2.4,.2],[74.6,89,1.7,7,2.1,-.1],[83,85,1.4,8,-1.7,-.35],[88,90,8,1.8,2,-.6],[90.4,96,6,1.3,-1.4,-.7],[83.6,97,5,2,1.4,-.5],[96.6,86,2,4,-1.2],[80,95,1,6,-1.2,-.5]]))}, {cast});
-      bend = go(pivot(rest[2],now[2],ca+swingOut*.85));
-      part('hand'+n, () => {fill([[100,84.4,1],[100,68],[100+side*1.2,65],[100+side*2.6,66.4],[100+side*3.4,72],[100+side*5,75.4],[100+side*5.4,80.6],[100+side*4.4,84.6,1]],light('skin',side<0 ? 4.9 : 4.1,[[100+side*4.6,82,2,5,-1.2]],.4)); line([[100+side*1.8,67.4,.3],[100+side*2,75,.3]],S[1]); line([[100+side*3.4,75.6,.3],[100+side*3,80,.3]],S[1])}, {line:ramps.hair[0],cast:{...cast,on:[...cast.on,'tie','pendant','sleeve'+n]}});
+      if (apart_) drawHand();    // folded hands start inside the sleeves, clapping hands are in front of them
     }
     bend = null; shift = null;
   };
@@ -584,11 +594,7 @@ function draw(t=0, lid='', b=0, mood='calm', move='stand', T=0){
   bend = null;
 
   /* Small flat hands, pale silver on top */
-  const hand = (name, s, x) => part(name, () => {const P = (a,b,w) => [x+s*a,b,w], S = ramps.skin, A = ramps.hair;
-    band([P(-4,108.4,1.4),P(0,108.6,1.4),P(3,109,1.3),P(5,109.3,1)], (c) => c>.3 ? A[3] : S[5]);
-    band([P(4,108.2,.4),P(8,107.9,.4),P(12,108.2,.3)], S[5]); band([P(4,109.4,.4),P(8,109.6,.4),P(13,110.6,.3)], A[2]); band([P(4,110.2,.4),P(8,110.8,.4),P(12,112.2,.3)], S[4]); band([P(3,111,.4),P(6,112,.3),P(8.4,113.4,.3)], A[3]);
-    band([P(1.6,107.2,.5),P(4,105.6,.4),P(6.4,105,.3)], S[4]);
-  }, {line:ramps.hair[1]});
+  const hand = (name, s, x) => {const [u,v] = bend(x,108); part(name, () => handAt('relax',x+u+s*1,107+v,s), {line:ramps.skin[1]})};
   if (!arms){
   const turned_ = p => chestBone(rot(p)), follow_ = f => P.follow ? go(turned_,f) : f;                                       // the arms hang from the shoulders and turn with them
   for (const [n,k] of [['L',p => p],['R',p => [200-p[0],p[1]]]]){const rest = [J['shoulder'+n],...armRest.stand.map(k)]; const deep = rest.map(p => {const q = turned_(p); return [...q,-(p[0]-100)*sn]}), apart = (a,b) => hypot(...a.map((v,k) => v-b[k])), flat_ = rest.map(p => [...p,0]); skeleton.arms[n] = {rest,now:deep.map(q => q.slice(0,2)),deep,upperArm:apart(flat_[0],flat_[1]),foreArm:apart(flat_[1],flat_[2])}}

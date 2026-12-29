@@ -30,6 +30,7 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: sta
 | 14 | Head from the side and back redrawn from the video. Hood and veil are one cape from behind, the hood shows as a band between fringe and tail from the side, the tails are fastened further back. Two new in-between views: far eye just visible, and the last of the face from behind. The hood edge moves with the turn |
 | 15 | Face, hair and accessories redrawn after the owner's comment on the eyes. One eye drawing per angle, brown iris with the highlight inside it, narrower far eye. Fringe of wide pointed locks, strands swept over the temple, lighter tails. New hairpin, clover earrings, thin chain with a small cross, small tuft on top |
 | 16 | Follow: she turns towards the finger or the mouse. Eyes first, then head, then body, hair last; she also looks up and down and turns back after the finger is lifted. The head can turn on its own, apart from the body. Arms turn with the shoulders |
+| 17 | Hands and front hair. Every hand redrawn with separate fingers: standing, open and hanging in Float and Spin, on the hips, folded, clapping. Fringe narrower on the far side, so it follows the cheek and the hood shows on both sides; a lock on each side of the face from the front |
 | Later | Talking mouth without a move, wave, nod |
 
 ## Measurements
@@ -55,6 +56,7 @@ Everything is in `index.html`; there is no build step and no library. Only the b
 | Eyes | `eyeArt`, one letter grid per angle; `gazed` moves the iris |
 | How far and how fast she turns to the finger | `lookStep` and `lookPose` |
 | Fringe | The locks passed to `fringe` |
+| Hands | `handArt`, one letter grid per pose |
 | Pendant, earrings, hairpin, tuft | `pendant`, `clover`, `pinAt`, `tuft` |
 
 Each round:
