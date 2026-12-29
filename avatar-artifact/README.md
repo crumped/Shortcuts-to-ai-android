@@ -32,6 +32,7 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: sta
 | 16 | Follow: she turns towards the finger or the mouse. Eyes first, then head, then body, hair last; she also looks up and down and turns back after the finger is lifted. The head can turn on its own, apart from the body. Arms turn with the shoulders |
 | 17 | Hands and front hair. Every hand redrawn with separate fingers: standing, open and hanging in Float and Spin, on the hips, folded, clapping. Fringe narrower on the far side, so it follows the cheek and the hood shows on both sides; a lock on each side of the face from the front |
 | 18 | Face during the spin. New face, fringe and hood edge for the half-turned and side views: small nose, softer chin, ear going under the hood, hairpin at the temple. The near hair tail stays behind the face, and from behind the hood hides the face completely |
+| 19 | Eyes when she is turned. Iris no wider than from the front, lash joined to the eye, shine inside the iris, in the turned, half-turned and side views |
 | Later | Talking mouth without a move, wave, nod |
 
 ## Measurements

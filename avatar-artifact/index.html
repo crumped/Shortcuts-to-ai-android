@@ -129,12 +129,12 @@ const ramp = (v,a,b) => {const k = max(0,min(1,(v-a)/(b-a))); return k*k*(3-2*k)
 /* Wind: still at the root, strongest at the tips, with the movement travelling down the hair */
 const swing = (t, x0, y0, len, size, phase, lag=2.6) => (x,y) => {const d = hypot(x-x0,y-y0)/len, k = size*ramp(d,.12,1.15)*(.75+.25*sin(t*.43+phase)), a = t*1.75+phase-d*lag; return [k*(sin(a)+.25*sin(a*1.9)), k*.45*cos(a-.6)]};
 /* Eyes, one drawing for each angle, facing right: k lashes, K b c iris dark to light, W shine, w white, l line below, e eyelid.
-   The far eye gets narrower with the turn and the iris moves to the side she faces. `out` is the outer end of the eye */
+   The iris never gets wider with the turn, and the far eye gets narrower. The shine always has dark iris all round it, or the eye looks cut. `out` is the outer end of the eye */
 const eyeArt = {
   frontL:{out:-1,art:['..kkkkk.','.kbKKKbk','k.wKWKKw','..wKWKKw','..wKKKbw','..wKbbcw','...cccc.','...lll..']}, frontR:{out:1,art:['.kkkkk..','kbKKKbk.','wKWKKw.k','wKWKKw..','wKKKbw..','wKbbcw..','.cccc...','..lll...']},
-  turnedNear:{out:-1,art:['..kkkkk.','.kwKKKKk','k.wKWKKK','..wKWKKK','..wKKKKb','..wwKbbc','....ccc.','...lll..']}, turnedFar:{out:1,art:['.kkk.','kKKKk','KWKKk','KWKK.','KKKb.','wKbc.','.cc..','.ll..']},
-  halfNear:{out:-1,art:['..kkkk.','.kwKKKk','k.wKWKK','..wKWKK','..wKKKb','..wwKbc','....cc.','...ll..']}, halfFar:{out:1,art:['kk.','KKk','WKk','WK.','KK.','bc.','c..','...']},
-  side:{out:-1,art:['..kkk','.kKKK','k.KWK','..KWK','..wKK','..wbc','...c.','..ll.']}};
+  turnedNear:{out:-1,art:['..kkkkk.','.kkKKKkk','k.wKWKKw','..wKWKKw','..wKKKbw','..wKbbcw','...cccc.','...lll..']}, turnedFar:{out:1,art:['.kkk.','kKKKk','wKWKw','wKKKw','wKKbw','wKbcw','.ccc.','.ll..']},
+  halfNear:{out:-1,art:['..kkkk.','.kkKKkk','k.KWKKw','..KWKKw','..KKKbw','..Kbbcw','..cccc.','..lll..']}, halfFar:{out:1,art:['kkk','KKK','KWK','KKK','KKb','Kbc','.cc','.l.']},
+  side:{out:-1,art:['..kkk','.kKKK','k.KWK','..KKK','..wKb','..wbc','...c.','..ll.']}};
 /* Eye for an expression or a blink: rows and how far they start above or below the usual place */
 function eyeFor(view, name){
   const {art,out} = eyeArt[view], w = art[0].length, blank = '.'.repeat(w), used = [...art[1]].map((c,i) => c==='.' ? -1 : i).filter(i => i>=0), a = used[0], b = used.at(-1);
