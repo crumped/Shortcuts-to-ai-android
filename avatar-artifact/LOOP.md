@@ -1,6 +1,23 @@
 # Background work
 
-A scheduled task wakes the session about every hour. One wake is one round. The owner stops it in the studio (Progress, Stop the work), by writing "stop" in the chat, or by turning off the scheduled task.
+A scheduled task opens a new chat about every hour. One chat is one round. The new chat knows nothing of the earlier ones: all that matters is in this file, PLAN.md and the repository. The owner stops it in the studio (Progress, Stop the work), or by turning off the scheduled task "Avatar background work".
+
+## Start in a new chat
+
+- Work branch: `git fetch origin claude/upbeat-lovelace-izgr6k && git checkout claude/upbeat-lovelace-izgr6k && git pull --ff-only`. The default branch does not have the avatar. Push only to the work branch; draft pull request 1 belongs to it.
+- Read this file and PLAN.md, and of the code only the parts the round needs. Keep the round small: one or two issues, few and small pictures, no reading of old rounds.
+- If the last commit on the work branch is less than 30 minutes old, another round may still run: end without a report.
+- Tools: `tools/pictures.js` (single moments as a picture), `tools/pair.sh OUTDIR` (before and after for the judge and the studio; run it before the commit), `tools/check-next.js`, `tools/check-studio.js`, `tools/check-look.js` (each with OUTDIR, in parallel). OUTDIR is a temporary folder outside the repository.
+- Pages to update after a kept round, both private to the owner, by their slug and live version: the studio (files from `OUTDIR/site` of check-studio.js) and "Pixel avatar, new way", slug `9904a409-3894-45a1-b21a-42ac97429ccf` (index.html, engine.js, character.js, moves.js from `next/`). Say "updated", not "published".
+
+## What she must look like
+
+The owner's three videos are not in the repository, which is public. If a new chat cannot reach them, builder and judge use this text and the measures in the state below, and the report says that the judge did not see the videos.
+
+- Flat 2D pixel art of an anime girl, 5.5 to 6 heads tall, plain background. White-silver twin tails from high on the head to the hip, blunt fringe, brown eyes, calm small smile, gold flower earrings.
+- Black nun-like dress with bell sleeves, black veil to the middle of the back, gold cross and hip chain, dark brown full tights (never bare thigh), thigh band, black laced boots with a platform and a high block heel.
+- Video 1: clap, dance with hands on the hips, prayer. Video 2: floating full turn with a gold ring, tails sweeping, arms spread at the end. Video 3: two quick turns on the spot out of the prayer in 1.5 s; tails as broad smooth bands curving round the body, veil lifting like a cape, skirt flaring, arms ending low and open at about 35 degrees.
+- Wishes of the owner: natural breathing; bones keep their length, nothing stretches; eyes and face normal at 45 degrees and in the spin; hair not heavier on one side when she turns; good hands; modest clothes.
 
 Studio artifact: slug `352fd613-fc72-431e-82cb-ea1bfe88a6ac`, https://claude.ai/artifact/7ZvswPLU6ZGrUMZG47CNcK
 
@@ -10,7 +27,7 @@ Studio artifact: slug `352fd613-fc72-431e-82cb-ea1bfe88a6ac`, https://claude.ai/
 2. **Choose** one part: an owner's note, else the first open row in the state below.
 3. **Build.** For a shape with several good solutions, two builder agents each make a version in their own worktree, starting from different ideas. Otherwise one builder is enough. Prefer Blender by script for shapes.
 4. **Check** with all tools in PLAN.md, section 2, in parallel.
-5. **Judge.** A fresh agent that did not build gets reference, A and B in random order, scores the 15 parts and picks one. It is told to be strict and to give measured fixes.
+5. **Judge.** A fresh agent that did not build gets the reference (see above), A and B in random order, scores the 15 parts and picks one. It is told to be strict and to give measured fixes.
 6. **Keep or drop.** Keep only what wins and passes all checks. Note dropped ideas below, so they are not tried again. A version that does not win is one used try (see Limits).
 7. **Write down every concern.** Before the commit, add to the state below each open issue that came up in the round: from the judge, from the checks, from looking at the pictures, from the owner, and every weak spot named in the message to the owner. Each gets one line: what is wrong, where to see it (move and second), the fix to try, and `tries n/5`. Nothing may be only in the chat. Take a line off only when the pictures show that it is solved.
 8. **Save.** Commit and push to the work branch, update the studio with before and after pictures and a line in `studio/rounds.json`, answer the owner's notes and mark them done, update the state below.
