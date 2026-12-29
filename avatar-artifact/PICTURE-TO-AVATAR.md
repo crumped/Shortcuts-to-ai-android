@@ -139,7 +139,7 @@ Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this l
 ### Next steps
 
 1. Get the owner's opinion on the dance in motion, and correct it.
-2. Suggested: draw a second, slightly turned view of the head and chest, and use it in the dance.
+2. Turn the body. The owner finds the avatar flat compared with the video. Three methods are built for comparison in [turn-study](turn-study/README.md); wait for the owner's choice, then follow the plan there.
 3. Later: talking without a move, wave, nod.
 
 To continue, attach the reference picture again, and the video if the work is about moves. Neither is stored in the repository. Then write:
