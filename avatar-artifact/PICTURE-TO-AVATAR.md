@@ -60,6 +60,7 @@ Measure proportions in rounds 1 and 2. In the first avatar the face and body wid
 - **Proportions first.** Detail does not rescue a wrong outline.
 - **Compare widths including the outline.** It adds about 1 pixel on each side.
 - **Eyes** carry the expression. Too flat looks stern and leaves the lower face empty. Straight lash lines look angry, so curve them down at the outer end.
+- **Eyes in a turn** need their own drawing for each angle. Moving or squeezing the front eye looks wrong. Keep the highlight inside the iris, or it looks like a bite out of it.
 - **Nose and mouth** sit under the midpoint between the eyes.
 - **Dark clothes** need soft patches of light and a few irregular folds. Regular stripes look like pleats.
 - **Hair** is made of a few wide locks with pointed ends, plus single loose hairs with background visible between them.
@@ -126,11 +127,11 @@ How the drawing code works and where to change each part is in [README.md](READM
 
 ## 7. Current state
 
-Saved on 29 December 2026, after round 14 of the first avatar (see the rounds table in [README.md](README.md)). It has five expressions and five moves: clap, dance, pray, float, spin. The body turns in depth and can be seen from every side.
+Saved on 29 December 2026, after round 15 of the first avatar (see the rounds table in [README.md](README.md)). It has five expressions and five moves: clap, dance, pray, float, spin. The body turns in depth and can be seen from every side.
 
 Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this link, do not make a new one. An earlier test page, https://claude.ai/artifact/W7hVhU6kcyp71mcJZfAtCF, lets you turn her by hand; it is no longer updated.
 
-- The owner has not commented on rounds 12 to 14 yet.
+- After round 14 the owner said the face, hair and accessories need rework and the eyes look bad when she turns. Round 15 answers that; the owner has not seen it yet.
 - The page has been checked in desktop Chromium only, not on a real phone.
 - The head uses six views (front, turned, between turned and side, side, a last bit of face from behind, back). The front and turned heads still change in one step, at 13 degrees.
 - Differences from the second video: hands are not folded at the start of the spin; the dress chain and white flash are left out.
@@ -141,8 +142,8 @@ Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this l
 
 ### Next steps
 
-1. Get the owner's opinion on Float, Spin and the turning dance, and correct them.
-2. Round 15: eyes, head and body turn towards the finger. Dragging moves the view today, so this needs its own switch.
+1. Get the owner's opinion on the new face, hair and accessories, and correct them.
+2. Round 16: eyes, head and body turn towards the finger. Dragging moves the view today, so this needs its own switch.
 3. Later: talking without a move, wave, nod.
 
 To continue, attach the reference picture again, and the video if the work is about moves. Neither is stored in the repository. Then write:

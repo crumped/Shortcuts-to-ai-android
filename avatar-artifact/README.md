@@ -28,7 +28,8 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: sta
 | 12 | Full turn. The body has depth and can be seen from every side, with separate head drawings for turned, side and back. New moves Float and Spin, timed from a second video, with a gold ring and a floor shadow. The standing pose is unchanged |
 | 13 | Dance, clap and pray turn the body too. The dance is a turning step: far arm behind the waist, near leg crossing in front. Elbows are placed in depth, so arms keep their length |
 | 14 | Head from the side and back redrawn from the video. Hood and veil are one cape from behind, the hood shows as a band between fringe and tail from the side, the tails are fastened further back. Two new in-between views: far eye just visible, and the last of the face from behind. The hood edge moves with the turn |
-| 15, next | She turns towards the finger |
+| 15 | Face, hair and accessories redrawn after the owner's comment on the eyes. One eye drawing per angle, brown iris with the highlight inside it, narrower far eye. Fringe of wide pointed locks, strands swept over the temple, lighter tails. New hairpin, clover earrings, thin chain with a small cross, small tuft on top |
+| 16, next | She turns towards the finger |
 | Later | Talking mouth without a move, wave, nod |
 
 ## Measurements
@@ -51,7 +52,9 @@ Everything is in `index.html`; there is no build step and no library. Only the b
 | Hair tails | The two spines passed to `bunch`, and the list of locks under each |
 | Any other part | Its `part(...)` block in `draw`, listed from back to front |
 | Light on cloth and skin | The patches passed to `light` |
-| Eyes, pendant, earrings | The letter grids passed to `stamp` |
+| Eyes | `eyeArt`, one letter grid per angle |
+| Fringe | The locks passed to `fringe` |
+| Pendant, earrings, hairpin, tuft | `pendant`, `clover`, `pinAt`, `tuft` |
 
 Each round:
 
@@ -70,7 +73,7 @@ The page redraws about 12 times a second. `draw(time, lid, breath)` makes one dr
 | Breathing rhythm | `breathAt` |
 | Breathing size | `chest` and `arm` |
 | Time between blinks | `gap` in `moods` |
-| Shape of half-closed and closed eyes | `lids` |
+| Shape of half-closed and closed eyes | `eyeFor` |
 | Moves: joint angles and foot positions over time | `moves` |
 | Joint positions | `joints`, `armRest`, `tailRest` |
 | How far a joint may turn | `limits` |
