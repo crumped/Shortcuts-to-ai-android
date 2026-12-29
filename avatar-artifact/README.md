@@ -29,7 +29,7 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: sta
 | 13 | Dance, clap and pray turn the body too. The dance is a turning step: far arm behind the waist, near leg crossing in front. Elbows are placed in depth, so arms keep their length |
 | 14 | Head from the side and back redrawn from the video. Hood and veil are one cape from behind, the hood shows as a band between fringe and tail from the side, the tails are fastened further back. Two new in-between views: far eye just visible, and the last of the face from behind. The hood edge moves with the turn |
 | 15 | Face, hair and accessories redrawn after the owner's comment on the eyes. One eye drawing per angle, brown iris with the highlight inside it, narrower far eye. Fringe of wide pointed locks, strands swept over the temple, lighter tails. New hairpin, clover earrings, thin chain with a small cross, small tuft on top |
-| 16, next | She turns towards the finger |
+| 16 | Follow: she turns towards the finger or the mouse. Eyes first, then head, then body, hair last; she also looks up and down and turns back after the finger is lifted. The head can turn on its own, apart from the body. Arms turn with the shoulders |
 | Later | Talking mouth without a move, wave, nod |
 
 ## Measurements
@@ -52,7 +52,8 @@ Everything is in `index.html`; there is no build step and no library. Only the b
 | Hair tails | The two spines passed to `bunch`, and the list of locks under each |
 | Any other part | Its `part(...)` block in `draw`, listed from back to front |
 | Light on cloth and skin | The patches passed to `light` |
-| Eyes | `eyeArt`, one letter grid per angle |
+| Eyes | `eyeArt`, one letter grid per angle; `gazed` moves the iris |
+| How far and how fast she turns to the finger | `lookStep` and `lookPose` |
 | Fringe | The locks passed to `fringe` |
 | Pendant, earrings, hairpin, tuft | `pendant`, `clover`, `pinAt`, `tuft` |
 
@@ -87,4 +88,4 @@ The page redraws about 12 times a second. `draw(time, lid, breath)` makes one dr
 | Ring | `ring` |
 | Expressions | `moods`: eyes, mouth, brows, blush, breathing speed, blinking |
 
-From outside the page, for example in the planned app: `avatar.mood('smile')`. `avatar.move('dance')` starts a move. `avatar.moods` and `avatar.moves` list the names.
+From outside the page, for example in the planned app: `avatar.mood('smile')`. `avatar.move('dance')` starts a move. `avatar.moods` and `avatar.moves` list the names. After `avatar.move('follow')`, `avatar.look(x, y)` makes her look at a point of the drawing (200 wide, 260 high) and `avatar.look()` ahead.
