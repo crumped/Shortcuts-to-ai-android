@@ -10,7 +10,7 @@ function curve(rows){return y => {let i = 0; while (i<rows.length-2 && y>rows[i+
   for (let k=1;k<a.length;k++){const m0 = i ? (b[k]-p[k])/(b[0]-p[0])*h : b[k]-a[k], m1 = i<rows.length-2 ? (q[k]-a[k])/(q[0]-a[0])*h : b[k]-a[k]; out.push((2*t3-3*t2+1)*a[k]+(t3-2*t2+t)*m0+(3*t2-2*t3)*b[k]+(t3-t2)*m1)} return out}}
 /* Vectors and 3 x 4 matrices, stored as three rows */
 const V = {add:(a,b) => [a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub:(a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]], mul:(a,k) => [a[0]*k,a[1]*k,a[2]*k], dot:(a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cross:(a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], len:a => hypot(a[0],a[1],a[2]), unit:a => V.mul(a,1/(V.len(a)||1)), mix:(a,b,k) => [lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)]};
-const Mat = {id:[1,0,0,0, 0,1,0,0, 0,0,1,0], move:(x,y,z) => [1,0,0,x, 0,1,0,y, 0,0,1,z],
+const Mat = {id:[1,0,0,0, 0,1,0,0, 0,0,1,0], move:(x,y,z) => [1,0,0,x, 0,1,0,y, 0,0,1,z], scale:k => [k,0,0,0, 0,k,0,0, 0,0,k,0],
   mul(a,b){const o = []; for (let r=0;r<3;r++) for (let c=0;c<4;c++) o.push(a[r*4]*b[c]+a[r*4+1]*b[4+c]+a[r*4+2]*b[8+c]+(c===3 ? a[r*4+3] : 0)); return o},
   yaw:a => {const s = sin(a*rad), c = cos(a*rad); return [c,0,s,0, 0,1,0,0, -s,0,c,0]}, pitch:a => {const s = sin(a*rad), c = cos(a*rad); return [1,0,0,0, 0,c,s,0, 0,-s,c,0]}, roll:a => {const s = sin(a*rad), c = cos(a*rad); return [c,-s,0,0, s,c,0,0, 0,0,1,0]},
   about:([x,y,z],...list) => [Mat.move(x,y,z),...list,Mat.move(-x,-y,-z)].reduce(Mat.mul), axes:(o,x,y,z) => [x[0],y[0],z[0],o[0], x[1],y[1],z[1],o[1], x[2],y[2],z[2],o[2]],

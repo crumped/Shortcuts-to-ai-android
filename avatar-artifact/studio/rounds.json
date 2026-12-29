@@ -1,1 +1,18 @@
-[]
+[
+ {
+  "title": "Round 1: silhouette",
+  "when": "29 December 2026",
+  "score": 4.9,
+  "text": "New proportions (5.5 heads tall instead of 4.4), fuller twin tails behind the arms, a real hip pose, and hands with separate fingers. The old version got 4.1 from the same judge.",
+  "pictures": [
+   {
+    "file": "r1-before.png",
+    "alt": "Before"
+   },
+   {
+    "file": "r1-after.png",
+    "alt": "After"
+   }
+  ]
+ }
+]
