@@ -58,10 +58,16 @@ vec2 b = vec2(x+.016*(y-108.)*(y-108.)*.5,y), c = vec2(x-.016*(y-108.)*(y-108.)*
 } else if (kind==${KIND.tail}){ mat = HAIR; /* seed is the tone of the lock, the same in both tails */
   t = seed+.08*smoothstep(-.2,.6,l)-.13*smoothstep(0.,-.6,l)-(v<.045 ? .3 : 0.)-.1*smoothstep(.8,1.,v);
   float w = mod(u+seed*400.+sin(v*6.+seed*20.)*16.,72.)-36.; if (abs(w)<11.&&v>.06+.2*hash(floor(u/72.)+seed*50.)&&v<.82) t -= .34; else if (w>9.&&w<22.) t += .1;
-} else if (kind==${KIND.tights}){ mat = TIGHTS; t = soft(l,.04,.86)-.1; if (v>.2&&v<.23) {mat = DRESS; t = cloth(l)-.1;} else if (v<=.2) t += .1;
-} else if (kind==${KIND.shaft}){ t = soft(l,.02,.52); float s = fract(v*4.6); if (s<.2) t += .16; else if (s<.32) t -= .2; if (sin(radians(u))>.6&&s<.2) t += .16;
-} else if (kind==${KIND.foot}){ t = soft(l,.03,.6);
-} else if (kind==${KIND.sole}){ t = soft(l,.0,.36)+.08; }
+} else if (kind==${KIND.tights}){ mat = TIGHTS; float a = cos(radians(u)), f = -sin(radians(u)), k = v-.5;                                      // a: across the leg, f: 1 on its front; the knee is at v = .5
+  t = l>.0 ? .6 : l>-.4 ? .4 : .2; if (f<.1&&l>.8&&(k<-.1||k>.06&&k<.2)) t = .8; if (v<.44&&f>0.&&abs(a+.3-.5*(v-.2))<.52-.44*smoothstep(.22,.46,v)+.05*sin(v*60.)) t = .8;                                        // light on the front of the thigh, ending in a point
+  if (f>.1){ if (abs(a+.2+4.*(k+.03))<.3*smoothstep(.045,.0,k)&&k>-.07&&k<.045) t = .8; else if (k>.0&&k<.07&&abs(k-.05+.05*abs(a+.1))<.008&&a>-.5&&a<.4) t = .4; }  // kneecap and the V below it
+  if (k>.07&&f>0.&&abs(a+.34)<.17-.9*abs(k-.17)) t = .8; if (f<-.3&&abs(a+.1-7.*k)<.36-6.*abs(k)) t = .4;                                                         // light along the shin, crease behind the knee
+  if (v<.195) t -= .16; else if (v<.225) {mat = DRESS; t = cloth(l)-.1;}
+} else if (kind==${KIND.shaft}){ float a = cos(radians(u)), f = -sin(radians(u)); t = l>.45 ? .4 : l>-.1 ? .3 : .1;
+  if (f>.25&&abs(a)<.34){ t = .1; float s = fract(v*6.); if (s<.42&&v>.08) t = .8; }                                                           // tongue and laces
+  if (v<.07) t = l>-.2 ? .6 : .4; if (f<.4&&(abs(v-.8+.06*a)<.025||abs(v-.62-.08*a)<.02&&a>-.5)) t = .0; else if (f<.4&&l>.0&&(abs(v-.73+.06*a)<.025||abs(v-.55-.08*a)<.02)) t = .6; if (f<-.985&&v>.1) t = .05;                                                                    // rim, one crease at the ankle
+} else if (kind==${KIND.foot}){ float a = cos(radians(u)), f = -sin(radians(u)); t = l>.3 ? .4 : l>-.2 ? .25 : .1; if (f>.3&&v>.66&&v<.86&&abs(a+.25)<.3) t = .8; if (abs(v-.6)<.025&&f>-.2) t = .0;
+} else if (kind==${KIND.sole}){ t = v>.34&&v<.46 ? 0. : -sin(radians(u))>.05 ? .6 : .0; }
 `;
 
 /* The shapes were measured on the first avatar, whose body is too long. squash moves everything below the neck up; the paint keeps the old heights */
@@ -112,11 +118,11 @@ function makeCharacter(){
     for (const s of onHead) s.matrix = skull;
     earrings.forEach((e,i) => {const at = Mat.at(skull,[(i ? 1 : -1)*15,50,4.4]), m = Mat.mul(Mat.mul(Mat.move(...at),Mat.scale(.86)),Mat.mul(Mat.yaw(hYaw),Mat.roll(clamp(veilTurn*.6,-20,20)+2*sin(t*2+i)))); for (const s of e) s.matrix = m});
     legs.forEach((l,i) => {const s = l.s, f = P.foot[i], hip = Mat.at(pelvis,[s*10.4,117,0]), space = f.local ? ground : Mat.id, turn = f.local ? P.yaw : 0, goal = Mat.at(space,f.at), pole = Mat.dir(Mat.yaw(P.yaw+(P.knee||0)+s*9),[0,0,1]), [knee,ankle] = joint(hip,goal,THIGH,SHIN,pole);
-      const pts = along([hip,V.mix(hip,knee,.3),V.mix(hip,knee,.72),knee,V.add(V.mix(knee,ankle,.32),V.mul(pole,-1.3)),V.mix(knee,ankle,.7),ankle],30), r = along([[10.4],[9.8],[7.7],[6],[7],[5.2],[4.2]],30).map(q => q[0]), side = Mat.dir(Mat.yaw(P.yaw),[1,0,0]); tube(l.tights,pts,r,side); 
-      const F = Mat.mul(Mat.move(...ankle),Mat.mul(Mat.yaw((f.yaw||0)+turn),Mat.pitch(f.pitch||0))), d = V.unit(V.sub(ankle,knee)), top = V.mix(knee,ankle,.55);
-      tube(l.shaft,along([top,V.mix(top,ankle,.6),V.add(ankle,V.mul(d,3))],10),along([[7.4],[6.3],[6],[6]],10).map(q => q[0]),side);
-      tube(l.foot,along([[0,4.4,-6.2],[0,4,-2],[0,4.2,3],[0,5.6,8],[0,6.6,12.4]],12).map(p => Mat.at(F,p)),along([[3],[5.8],[6],[5.8],[5.2],[.1]],12).map(q => q[0]),Mat.dir(F,[1,0,0]),.86);
-      tube(l.sole,along([[0,9.3,-7],[0,9.3,-2],[0,9.3,4],[0,9.6,9],[0,9.3,13.2]],12).map(p => Mat.at(F,p)),along([[3.4],[5.5],[5.7],[5.7],[5.1],[.1]],12).map(q => q[0]),Mat.dir(F,[1,0,0]),.36);
+      const pts = along([hip,V.mix(hip,knee,.3),V.mix(hip,knee,.72),knee,V.add(V.add(V.mix(knee,ankle,.34),V.mul(pole,-1.8)),V.mul(Mat.dir(Mat.yaw(P.yaw),[1,0,0]),s*1.1)),V.mix(knee,ankle,.7),ankle],30), r = along([[10],[9.3],[7.3],[5.9],[7.1],[5],[3.8]],30).map(q => q[0]), side = Mat.dir(Mat.yaw(P.yaw),[1,0,0]); tube(l.tights,pts,r,side); 
+      const F = Mat.mul(Mat.move(...ankle),Mat.mul(Mat.yaw((f.yaw||0)+turn+s*6),Mat.pitch(f.pitch||0))), d = V.unit(V.sub(ankle,knee)), top = V.mix(knee,ankle,.55);
+      tube(l.shaft,along([top,V.mix(top,ankle,.6),V.add(ankle,V.mul(d,3))],10),along([[6.7],[6],[5.2],[5.4]],10).map(q => q[0]),side);
+      tube(l.foot,along([[0,4.4,-6.2],[0,4,-2],[0,3.8,3],[0,5.4,8],[0,6.6,13]],12).map(p => Mat.at(F,p)),along([[3.4],[5.6],[5.9],[6.6],[6.3],[.1]],12).map(q => q[0]),Mat.dir(F,[1,0,0]),[3.2,4.2,4.9,5.1,5.2,5.4,5.5,5.3,5,4.6,3.6,.1]);
+      tube(l.sole,along([[0,9,-7.6],[0,9,-2],[0,9,4],[0,9.2,9],[0,8.8,14]],12).map(p => Mat.at(F,p)),along([[4.4],[6.2],[6],[7],[6.7],[.1]],12).map(q => q[0]),Mat.dir(F,[1,0,0]),.4);
       l.now = [hip,knee,ankle]});
 
     /* Body: pelvis below, chest above, a soft bend between. The skirt swings after the hips and opens when she spins */

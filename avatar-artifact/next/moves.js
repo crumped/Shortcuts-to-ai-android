@@ -12,7 +12,7 @@ const pose = (o={}) => ({x:0,y:0,yaw:0,hip:0,hipYaw:0,waist:0,twist:0,bow:0,head
 const keys = (t, period, list) => {t = ((t%period)+period)%period; let a = list.at(-1), b = list[0], t0 = a[0]-period, t1 = b[0]; for (let i=0;i<list.length;i++) if (t>=list[i][0]){a = list[i]; b = list[(i+1)%list.length]; t0 = a[0]; t1 = i+1<list.length ? b[0] : b[0]+period} const u = step(t,t0,t1); return [lerp(a[1],b[1],u),a[1]===b[1] ? 0 : 4*u*(1-u)]};
 /* Arms spread like wings: angle from hanging down, 90 is straight out */
 const wing = (a,T,s) => {const r = a*rad, k = 50; return {at:[15.4+k*sin(r),69+k*cos(r),3+3*sin(T*1.7+s)],pole:[-.1,1,-.5],along:[sin(r*.8+.32),cos(r*.8+.32)*.8,.15],palm:[0,.75,-.65],spread:.9,curl:.22,grip:0,droop:9.5}};
-const floating = (yaw, T, w, kL, kR, o) => pose({yaw,y:-9-4*sin(2*PI*T/SPIN*3),ring:1,ringYaw:yaw*.3+8*sin(T*.9),arm:[wing(w,T,0),wing(w+2*sin(T*2),T,1)],foot:[[-7,kL],[7,kR]].map(([x,k]) => ({local:true,at:[x,211-k*.75,-k*.9+2],yaw:x*.8,pitch:-46-k*.5})),skirt:.8,wind:.5,...o});
+const floating = (yaw, T, w, kL, kR, o) => pose({yaw,y:-9-4*sin(2*PI*T/SPIN*3),ring:1,ringYaw:yaw*.3+8*sin(T*.9),arm:[wing(w,T,0),wing(w+2*sin(T*2),T,1)],foot:[[-7,kL],[7,kR]].map(([x,k]) => ({local:true,at:[x,211-k*.75,-k*.9+2],yaw:x*.8,pitch:22+k*.5})),skirt:.8,wind:.5,...o});
 /* Follow: she turns towards a point: eyes first, then the head, the body last. look.at is that point in the scene, or null */
 const look = {at:null,head:0,nod:0,body:0,gaze:[0,0]}, resetLook = () => Object.assign(look,{at:null,head:0,nod:0,body:0,gaze:[0,0]});
 function lookStep(dt){const a = look.at ? clamp(look.at[0]*.75,-72,72) : 0, n = look.at ? clamp((look.at[1]-44)*.16,-14,16) : 0, near = 1-exp(-dt*7), slow = 1-exp(-dt*3.2);
@@ -24,7 +24,7 @@ const MOVES = {
     return pose({x:2*s,yaw:24*s,hip:-2*s,waist:3*s,bow:-2*(1-o),head:[4*s,3-6*o,3*s],arm:[hand,hand],foot:[{at:[-10+1.5*s,212,0],yaw:-12+12*s},{at:[10+1.5*s,212,0],yaw:12+12*s}],sing:o>.75 ? 2 : o>.25 ? 1 : 0})}},
   /* A turning step, timed from the first video: front, right for 3/8 s, front, left */
   dance: {face:'smile', at:T => {const t = T*8, s = keys(t,12,[[0,0],[1.6,1],[4.4,1],[6.2,0],[7,0],[8.6,-1],[10.6,-1]])[0], [fl,l] = keys(t,12,[[0,-9],[1.6,15],[4.6,15],[6,-9],[7.2,-9],[8.4,-3],[10.6,-3],[11.6,-9]]), [fr,g] = keys(t,12,[[.2,9],[1.4,3],[4.6,3],[5.8,9],[7,9],[8.6,-15],[10.6,-15],[12,9]]), a = abs(s);
-    return pose({x:7*s,y:2.2*a,yaw:34*s,hip:-10*s,waist:16*s,bow:-3*a,head:[8*s,2*a,-11*s],arm:[HIPS,HIPS],foot:[{at:[fl,212-4*l,s>0 ? 7*a : -4*a],yaw:-14+44*s,pitch:-14*l},{at:[fr,212-4*g,s<0 ? 7*a : -4*a],yaw:14+44*s,pitch:-14*g}],knee:4*s,wind:-5.5*s})}},
+    return pose({x:7*s,y:2.2*a,yaw:34*s,hip:-10*s,waist:16*s,bow:-3*a,head:[8*s,2*a,-11*s],arm:[HIPS,HIPS],foot:[{at:[fl,212-4*l,s>0 ? 7*a : -4*a],yaw:-14+44*s,pitch:14*l},{at:[fr,212-4*g,s<0 ? 7*a : -4*a],yaw:14+44*s,pitch:14*g}],knee:4*s,wind:-5.5*s})}},
   pray: {face:'calm', shut:true, at:T => {const s = sin(PI*T/1.4); return pose({x:4*s,y:1.2*s*s,yaw:12*s,hip:-3.5*s,waist:5*s,bow:3,head:[-3*s,9,-3*s],arm:[PRAY,PRAY],foot:[{at:[-9,212,0],yaw:-10},{at:[9,212,0],yaw:10}],knee:3*s,wind:.7})}},
   float: {face:'smile', at:T => {const k = list => keys(T,SPIN,list)[0]; return floating(34*sin(PI*T/SPIN),T,k([[0,80],[.7,38],[1.4,90],[2.1,86],[2.8,36],[3.5,84],[4.2,40],[4.9,90],[5.3,88]]),k([[0,0],[2.2,0],[3,16],[4,0]]),k([[0,16],[.8,2],[1.4,16],[2.2,0],[4.4,0],[5.1,16]]),{head:[-8*sin(PI*T/SPIN),2,2*sin(T)]})}},
   /* Timed from the second video: wings, two turns, wings */

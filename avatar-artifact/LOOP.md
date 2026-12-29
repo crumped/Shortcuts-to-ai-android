@@ -28,10 +28,12 @@ Studio artifact: slug `352fd613-fc72-431e-82cb-ea1bfe88a6ac`, https://claude.ai/
 - Round 1 (silhouette, hands): kept, 4.9 against 4.1 for the version before. Judge's picture script: same poses for both versions, names shuffled.
 - Round 2 (hair, eyes, face): kept, 5.3 against 4.6. Afterwards the far eye at 45 degrees was fixed (`aside` in the face paint moves it in), not judged yet.
 - Round 3 (black cloth, veil): kept, 5.4 against 4.8. Afterwards the veil was widened, its tone step removed, skirt folds redrawn, thigh band thinner; not judged yet.
-- **Next, round 4, legs and boots** (H = head height):
-  1. Leg widths: thigh 0.39 H, knee 0.30, calf 0.34 (widest 35 to 40% of the way down, bulging outward), ankle 0.21.
-  2. Tights: main tone #482f2c, #674e48 only on the front of the thigh, shade #3b2a2b, edges #281a1c; light kneecap ending in a small dark V; shin one step darker with one 1 px light.
-  3. Boots: shaft 0.28 H, foot 0.43 H turned out 15 to 20 degrees, height 0.80 H; vertical lace strip of 5 to 6 marks (#444248) and one ankle crease in place of the rings; sole 0.06 H with a heel notch; small toe light.
-- Then, round 5, tails: last 35 to 40% split into 6 to 8 curved locks of unequal length with gaps, tips #8f8d8d, 2 loose strands per tail; at least 5 tips in the dance; open hand in clapping turned to the viewer; at 90 degrees the tail hides less of the head.
-- Then: pale inner band of the veil above the fringe (1 to 2 px, #d8d8d8); veil panels in front of the shoulders; sleeves and trunk still merge in the prayer.
-- Dropped ideas: none yet
+- Round 4 (legs, boots): kept, 5.7 against 5.2. The sign of the foot pitch was wrong in the spin and the dance (positive = toes down). Side and back of legs and boots were redone after the judging; not judged yet.
+- **Next, round 5, twin tails** (H = head height):
+  1. Each tail splits into 5 to 6 locks from 55% of its length, with see-through gaps of 0.03 to 0.05 H; ends staggered over 0.5 H, the longest at the hem or 0.1 H below.
+  2. Each lock tapers over its last 0.35 H to 1 px and curves outward; in the dance at least 4 tips fanned over 0.4 H instead of one horn. Tips #8f8d8d.
+  3. 2 to 3 stray strands per tail, 1 px wide, 0.2 to 0.3 H long, outside the outline.
+  4. Stripes broken into pieces of 0.2 to 0.5 H and 1 to 3 px; inner 30% darker; a shadow 0.15 H long under the tie.
+- Then, round 6, hands and veil in front: praying hands lower (tips 0.2 H under the chin), a clear line between them and a palm shadow; four separate fingers and a thumb on the hips; open hand in clapping turned to the viewer. Veil panels beside the face and in front of the shoulders, 0.15 H wide at the ear, 0.3 H at the shoulder, down to the elbow; pale inner band above the fringe.
+- Then: thigh 0.5 H, calf 0.44 H; boots a little larger with crossed laces; at 90 degrees the tail hides less of the head; sleeves and trunk merge in the prayer.
+- Dropped ideas: oval kneecap light (looks like a doll joint)

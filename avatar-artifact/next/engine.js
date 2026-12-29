@@ -46,7 +46,7 @@ function along(points, n){const f = curve(points.map((p,i) => [i,...p])), out = 
 const RAMPS = {
   hair:  ['#2e2030','#58494d','#706669','#a99e9f','#cec6c7','#f2ebe6','#fbf6f6'], dress: ['#08080a','#111114','#1b1a1f','#28272d','#3e3d44','#565c64'],
   skin:  ['#7d5a50','#b08c80','#d6b6ab','#e6c9bd','#f8e2d6','#fdeae0'], gold:  ['#5a2f10','#9a5f18','#d99a2b','#f3c455','#ffeaa0'], iris:  ['#1d1110','#34201c','#4a2c22','#7a5242'],
-  lash:  ['#291715'], shine: ['#ffffff'], white: ['#efe6e2'], lip: ['#a06a62','#74202e','#b5484a'], blush: ['#f3c6bb','#e9aca2'], pin: ['#74202e','#b5383f','#e8707a'], tights: ['#150d11','#271a1e','#3b282b','#533a3a','#70524d','#947268']};
+  lash:  ['#291715'], shine: ['#ffffff'], white: ['#efe6e2'], lip: ['#a06a62','#74202e','#b5484a'], blush: ['#f3c6bb','#e9aca2'], pin: ['#74202e','#b5383f','#e8707a'], tights: ['#150d11','#281a1c','#3a2828','#4c3431','#694f48','#8a6c62']};
 const MATS = Object.keys(RAMPS), M = Object.fromEntries(MATS.map((n,i) => [n,i]));
 /* Small things that must survive the reduction count more than their area */
 const VOTE = MATS.map(n => ({lash:1.7,iris:1.25,shine:2.6,lip:2.2,pin:1.6,gold:1.25}[n]||1));
