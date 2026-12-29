@@ -1,48 +1,50 @@
 # Turn study
 
+Makes the avatar turn all the way round, as in the owner's second reference video. The avatar itself (`../index.html`) is not changed yet.
+
 Artifact: https://claude.ai/artifact/W7hVhU6kcyp71mcJZfAtCF
 
-Compares three ways to make the avatar turn her body as in the reference video, instead of always facing the front. The avatar itself (`../index.html`) is not changed.
-
-**Status: waiting for the owner's choice.** Recommended: method 3.
+**Status: full turn built, waiting for the owner's opinion.** The earlier comparison of three methods is in the history of this file. Its limit of 35° to each side no longer applies, because the second video shows the side and back.
 
 ## Usage
 
-Open `index.html`, or the artifact. **Dance** plays the turning step. The slider, or dragging across the figures, turns her by hand.
+Open `index.html`, or the artifact. She floats and spins. **Slow motion** shows the single drawings. Drag across her, or use the slider, to turn her by hand. **Gold ring** switches the ring on and off.
 
-| Method | Result |
-|---|---|
-| 1. Sliding layers (`slide`) | Face, hair and pendant shift. The body stays flat |
-| 2. Body with depth (`round`) | Body, arms, legs and hair turn and overlap. The head still looks like a front view |
-| 3. Depth + drawn head (`drawn`) | Method 2 with a head drawn from the side, mirrored for the other direction |
+## Measured in the second video (5.6 s)
 
-Not built: every view drawn separately, a 3D model shown as pixels (3D was rejected before), pictures cut from the video.
+- She floats, feet hanging, one knee up at times. The arms open from about 25° to 90° and close again.
+- Two full turns between about 1.0 and 2.5 s. Here they take 1.9 s, so that 15 drawings a second are enough.
+- The hair tails follow late and fly outwards. When she stops, they swing across her body.
+- From behind: black hood and veil, no face. From the side: one eye, the near tail covers the ear.
+- A gold ring stands behind her and turns with her. One half passes in front.
 
-## Measured in the video
+## How it works
 
-- Turn of about 30 to 35° to each side (estimate). One cycle takes 1.5 s: front, right, front, left.
-- The far arm goes behind the waist, the near leg crosses in front, the far hair tail is a narrow strip behind the head.
-- One ear is visible, the far eye is narrower.
+Joints have a depth, and each height of the body is an oval, so outline and details move correctly at any angle. What is further away is drawn first. The head has four drawings: front, turned, side and back. All five expressions work on the three that show the face.
 
-## Plan after the choice
+## Still different
 
-1. Turned body in the avatar, with the turning step as the dance.
-2. Refine the head drawn from the side against enlarged video frames.
-3. A half-turned head, only if the change from front to side looks like a jump.
-4. Small turns in clap, pray and standing.
-5. Eyes, head and body turn towards the finger.
+- The side and back of the head are first drawings. The change between the head drawings is visible in slow motion.
+- In the video the hands are folded at the start of the spin.
+- The dress chain, white flash and window scenery are left out.
 
-Limit: about 35° to each side. Side and back views do not exist in the references.
+## Next rounds
+
+1. Move the turning body into the avatar, with Float and Spin as moves.
+2. Rebuild dance, clap and pray on it. The turning step (`moves.turn`) is ready to compare.
+3. Refine the side and back of the head; in-between drawings if needed.
+4. Turn towards the finger.
 
 ## Development
 
-`avatar-turn.js` is a copy of the drawing code of round 11 with a `method` switch.
+`avatar-turn.js` is a copy of the drawing code of round 11 plus the turn.
 
 | To change | Edit |
 |---|---|
-| Size of the turn | `YAW` |
-| Turning step | `moves.turn` and `turned` |
-| How the body turns | `rot`, `bodyTurn`, `hipAt`, `hairTurn`, `veilMap` |
-| Head from the side | `sideHead` |
+| Timing of spin, arms and knees | `spinYaw`, `moves.spin` |
+| Shape of the body from the side | `girth`, `depths` |
+| Hair, veil, legs, arms | `tail`, `veilShape`, `legOf`, `armOf` in `spinFigure` |
+| Heads | `frontHead`, `sideHead`, `profile`, `behind` |
+| Ring | `ring` |
 
-Check from `avatar-artifact/` with `node tools/check-turn.js /tmp/turn`. In the avatar, bones will look shorter when turned, so the bone length check in `tools/check.js` must then measure in depth.
+Check from `avatar-artifact/` with `node tools/check-turn.js /tmp/turn`. When this moves into the avatar, the bone length check in `tools/check.js` must measure in depth.

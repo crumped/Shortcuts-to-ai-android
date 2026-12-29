@@ -153,7 +153,16 @@ const YAW = 34, turned = s => ({...REST,yaw:YAW*s,x:7*s,sink:2.5*s*s,pelvis:-3*s
 /* Half width of the body at each height, for the turn */
 const girth = [[60,20],[65,21],[74,19],[83,14],[90,11],[97,10.6],[104,13],[110,16.7],[119,21],[127,24],[140,22]];
 const widthAt = y => {let i = 0; while (i<girth.length-2 && y>girth[i+1][0]) i++; const [a,p] = girth[i], [b,q] = girth[i+1]; return p+(q-p)*max(0,min(1,(y-a)/(b-a)))};
+/* Half depth of the body at each height, and how far forward it sits */
+const depths = [[60,6,0],[66,8,-1],[78,12.5,2.5],[90,9,0],[97,8.5,0],[108,11,-1.5],[119,14,-3.5],[127,15,-3],[140,14,-2]];
+const depthAt = y => {let i = 0; while (i<depths.length-2 && y>depths[i+1][0]) i++; const [a,...p] = depths[i], [c,...q] = depths[i+1], u = max(0,min(1,(y-a)/(c-a))); return p.map((v,k) => v+(q[k]-v)*u)};
+/* Float and spin, timed from the second video: wings, two turns, wings. It repeats after SPIN seconds */
+const SPIN = 5.6, spinYaw = T => -720*ramp(((T%SPIN)+SPIN)%SPIN,1.1,3), wrap = a => ((a+180)%360+360)%360-180;
+const floating = (yaw, extra) => ({...REST,yaw:wrap(yaw),speed:0,wing:32,kneeL:0,kneeR:0,...extra});
 const moves = {
+  spin: {arms:'wings', face:'smile', at:T => {const speed = min(1,abs(spinYaw(min(SPIN-.001,T%SPIN+.03))-spinYaw(max(0,T%SPIN-.03)))/.06/560), k = list => keys(T,SPIN,list)[0];
+    return floating(spinYaw(T),{speed,turnAt:spinYaw,wing:k([[0,70],[.35,26],[.75,88],[1.15,28],[2.9,24],[3.4,88],[4,26],[4.6,88],[5.1,80]]),kneeL:k([[0,0],[3.2,0],[3.7,15],[4.3,0]]),kneeR:k([[0,14],[.4,2],[.8,16],[1.2,0],[4.3,0],[4.8,16]])})}},
+  round: {arms:'wings', face:'smile', at:a => floating(a,{turnAt:() => a,kneeR:4})},
   stand: {at:() => REST},
   clap: {arms:'up', face:'smile', at:T => {const o = keys(T/1.25*10,10,[[0,0],[1.4,0],[4.6,1],[6.6,1],[9.4,0]])[0], s = sin(PI*T/1.25);
     return {...REST,x:2*s,sink:1.5*(1-o),pelvis:-1.6*s,waist:2.4*s,neck:2.5*s-2*o,look:s>.5 ? 1 : s<-.5 ? -1 : 0,footL:84,footR:112,knee:1.5*s,forearmL:12*o,forearmR:36*o,tailL:-19+4*s,tailR:6+4*s,veil:-2*s,sing:o>.75 ? 2 : o>.25 ? 1 : 0}}},
@@ -204,9 +213,181 @@ function draw(t=0, lid='', b=0, mood='calm', move='stand', T=0){
   const veilTurn = pose(T-.15).veil, veil = p => {const q = mix(headBone(p),chestBone(p),ramp(p[1],44,64)), c = chestBone([p[0]<100 ? 82 : 118,62]); return plus(c,turn(minus(q,c),veilTurn*ramp(p[1],62,84)))};
   const axis = headBone([100,20])[0], hairTurn = map => solid ? p => {const q = map(p), d = q[0]-axis, k = min(1,abs(sn)/.56); return [axis+(d*F>0 ? F*(abs(d)*(1-k)+(9+.5*abs(d))*k) : d*cs-(4+.3*abs(d))*sn),q[1]]} : p => {const q = map(p); return method==='slide' ? [q[0]-6*sn,q[1]] : q};
   const veilMap = solid ? p => {const q = veil(p), d = q[0]-axis; return [axis+d*cs-(5+(d*F>0 ? .35*abs(d) : 0))*sn,q[1]]} : veil;
+  const D = ramps.dress, line = (p,tone,w=.5) => band(p.map(([x,y,v]) => [x,y,v||w]),tone,true);
+  /* Head seen from the side she turns to. Drawn once, facing right, and mirrored for the left; without the hairpin there, which sits on one temple only.
+     Positions of ear, eyes, chin and hair edge are measured from the video. Every expression works on it */
+  const sideHead = () => {
+    const S = ramps.skin, E = ramps.eye; bend = null;
+    shift = (x,y) => {const X_ = F<0 ? 199-x : x, [u,v] = head(X_,y); return [X_-x+u,v]};
+    part('hood', () => fill([[84,62],[79.6,55],[78.6,43],[80,30],[85.4,20.6],[93,16.2],[101,15.2],[108,16.8],[113.4,20.5],[117,29],[117.4,44],[115.6,58],[108,62],[96,61]], light('dress',1,[[89,19,7,2.4,2.4,-.5],[80.6,38,1.6,10,1.7]])), {cast:{on:['tailL','tailR','collar'],x:0,y:1}});
+    part('earringFar', () => stamp(['.3.','434','321','.2.'],109,53,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
+    part('face', () => {
+      fill([[88,30],[87,43],[88.4,47.6],[91.6,51.6],[96,55],[100.6,57.8],[103.6,58.6],[106.4,57],[109,53.8],[110.8,50.4],[111.2,46.6],[110.4,42.6],[111,30],[100,24]], light('skin',4.3,[[89.4,49,3.4,5,-1.3],[101,57,6,1.3,-1],[96,50.6,6,3.2,.7],[101,42.4,13,1.6,-.9]],.45));
+      for (const [x,y] of [[93,50],[94,50],[95,50],[94,51],[95,51],[109,50],[110,49]]) px(x,y,S[2],true); px(94,50,BLUSH,true); px(96,51,BLUSH,true);
+      if (M.blush) for (const [x,y] of [[92,49],[94,49],[93,50],[95,50],[92,51],[94,51],[109,49],[108,50],[110,50]]) px(x,y,BLUSH,true);
+      px(106,48,S[2]); px(106,49,S[2]); px(105,50,S[1]);
+      const mouth = P.sing!==undefined ? songs[P.sing] : M.mouth, rows = mouth[2].map(r => r.length>6 ? r.slice(0,-1) : r); stamp(rows,mouth[0]+5,mouth[1]+1,{L:LIP,D:ramps.misc[7],B:BLUSH,1:S[1],2:S[2]});
+    }, {line:S[0], cast:{on:['neck','collar','tie'],x:1,y:3}});
+    part('ear', () => {fill([[89,40.4],[85.4,39.6],[83.4,42],[83.8,46],[86,49.6],[88.6,49.8]], S[3]); for (const [x,y,c] of [[85,42,1],[86,42,1],[86,43,1],[87,44,1],[86,45,2],[87,46,2],[84,41,4]]) px(x,y,S[c])}, {line:S[0]});
+    part('hair', () => {
+      fill([[88.4,41],[86.4,37],[86.4,31],[89.4,24.6],[95.4,20.4],[102.4,18.8],[109.4,20],[115,24.6],[118.2,33],[118.6,47],[117,54,1],[114.6,48],[112.6,42],[107,42.4],[101,41.6],[97.6,39],[95.6,34.6],[92.6,38.4]],
+        light('hair',4.9,[[105,28,8,5,1.5],[102,19.8,12,1.7,-2.4],[117,34,2.2,13,-1.6],[90,31,3.4,8,-1.5,.4],[96,23,5,2,.8,-.5]],.5));
+      const V = (x,apex,w,lean,t) => band([[x-lean,apex,.25],[x-lean*.4,(apex+42)/2,w*.45],[x,42,w]], (c,u) => ramps.hair[u<.3 ? 3 : c<-.2 ? t+1 : t]);
+      V(100.6,32,.8,-2,1); V(103.8,34.5,.8,-.8,2); V(107,31,.8,-.3,1); V(110,34,.9,.3,1);
+      /* strands drawn back from the parting to the ear, and the fringe falling forward */
+      for (const [t,...p] of [[3,[101,20.6],[93.6,25],[89.6,32],[88.8,39]],[2,[102,21],[96,26],[92,32],[91,38]],[6,[101.6,20.8],[95,25.4],[90.8,32],[90,38]],[3,[103,21],[98,27],[96,33],[97,38]],[6,[104,22],[100,28],[99,36]],[6,[105.6,22],[104,30],[105,39]],[6,[107.6,23],[108.6,31],[108.6,39]],[4,[109.4,24],[111,31],[111.6,40]]]) line(p.map(([x,y],i,a) => [x,y,i===0||i===a.length-1 ? .25 : .5]),ramps.hair[t]);
+      band([[111,24,.8],[114,33,1.7],[114.4,44,1.4],[113.4,51,.4]], (c,u) => pick('hair',5.2+(c>.4 ? -2 : 0)-(u>.85 ? 1 : 0))); band([[114.4,26,.6],[117,35,1.1],[117.2,46,.9],[116.6,53,.4]], (c,u) => pick('hair',3.2-(u>.85 ? 1 : 0)));
+      if (F<0) for (const [t,w,...p] of [[4,1.6,[97,25],[91,31],[89.6,38],[90.4,46]],[6,1.2,[99,26],[94,32],[92.4,38],[93,43]]]) band(p.map(([x,y],i) => [x,y,i===3 ? .35 : w]),ramps.hair[t]);  // on this side the hair covers the temple
+    }, {line:ramps.hair[0], cast:{on:['face','ear'],x:0,y:1}});
+    id = ids.face;
+    {const m = {k:INK,K:E[1],w:S[5],W:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],l:S[2],e:S[3]}, [l,q] = lid ? lids[lid] : M.eyes, y = lid || !M.up ? 40 : 39;
+      for (const d of [-1,1,0]) for (const [x0,y0,x1,y1] of M.brows) for (let x=x0;x<=x1;x++) if (x+4<112) px(x+4,round(y0+(y1-y0)*(x-x0)/(x1-x0))+d,ramps.hair[d ? 5 : 0]);
+      stamp(l,91,y,m); stamp(q.map(r => r.slice(1,-2)),104,y,m)}
+    id = max(...Object.values(ids));
+    if (F>0) part('pin', () => stamp(['..h..','..r..','hrgrr','..r..','..r..','..d..'],91,30,{r:RED,h:ramps.misc[6],d:ramps.misc[7],g:ramps.gold[4]}), {line:ramps.hair[0]});
+    part('bowNear', () => fill([[80.8,18.6],[83.6,17.8],[84.4,21.4],[83.6,25.6],[81,26],[80,22]], light('dress',1.6,[[82,20.6,1.4,2.4,2.4]])));
+    part('earringNear', () => stamp(['...3...','..434..','.3.3.2.','4433321','.3.2.1.','..322..','...2...','...1...'],83,51,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
+  };
+  const frontHead = () => {
+  shift = head;
+  /* Front head: with depth the features slide around it, as flat layers only the face moves */
+  const slide = method==='slide' ? 4*sn : 0, headTurn = solid ? (x,y) => {const u = max(-1,min(1,(x-100)/19)); return [sn*11*(1-u*u),0]} : null, at = (x,y) => headTurn ? round(headTurn(x,y)[0]) : round(slide);
+  bend = headTurn;
+  part('hood', () => fill([[82.6,58],[80.6,44],[81.4,30],[86.6,20.5],[94,16.4],[100,15.6],[106,16.4],[114,20.5],[118.8,30],[119.4,44],[117.6,58],[111,62],[104,60],[96,60],[89,62]], light('dress',1,[[92,18,7,2.4,2.4,-.3],[82,38,1.4,9,1.6],[117.8,38,1.2,9,1.2]])), {cast:{on:['tailL','tailR','collar'],x:0,y:1}});
+  part('ear', () => {fill([[87,41],[83.4,40.6],[82,43.6],[83,47.6],[85.4,50.4],[88,50]], ramps.skin[3]); for (const [x,y,c] of [[84,43,1],[84,44,1],[85,45,1],[84,46,2],[85,47,2],[83,42,4],[84,49,-1],[84,50,-2]]) px(x,y,c<0 ? ramps.gold[c===-1 ? 3 : 2] : ramps.skin[c])}, {line:ramps.skin[0]});
+  part('face', () => { // turned a little towards the right of the screen
+    fill([[85.6,29],[85.4,43],[86.2,48.6],[88.8,52],[92.6,54.8],[96.6,57],[99.4,58.2],[102,57],[105.4,54.8],[108.8,51.8],[110.8,48],[111.4,42],[111,30],[99,24]],
+      light('skin',4.2,[[110.4,50,2.6,6,-1.3],[102,56.4,6,1.3,-1],[92,50.6,6,3.4,.6],[98.6,42.4,13,1.6,-.9]],.45));
+    for (const [x,y] of [[87,50],[88,50],[89,50],[90,50],[88,51],[89,51],[106,50],[107,50],[108,50],[107,51]]) px(x+at(x,y),y,ramps.skin[2],true); px(88,50,BLUSH,true); px(90,51,BLUSH,true); px(107,50,BLUSH,true);
+    const look = method==='now' ? allow('look',P.look) : at(100,50); px(100+look,49,ramps.skin[2]); px(100+look,50,ramps.skin[1]);
+    if (M.blush) for (const [x,y] of [[87,49],[89,49],[88,50],[90,50],[87,51],[89,51],[106,49],[108,49],[107,50],[109,50],[106,51],[108,51]]) px(x,y,BLUSH,true);
+    const mouth = P.sing!==undefined ? songs[P.sing] : M.mouth; bend = null; stamp(mouth[2],mouth[0]+look,mouth[1],{L:LIP,D:ramps.misc[7],B:BLUSH,1:ramps.skin[1],2:ramps.skin[2]}); bend = headTurn;
+  }, {line:ramps.skin[0], cast:{on:['neck','collar','tie'],x:1,y:3}});
+  part('hair', () => {
+    fill([[90.4,40],[89,34],[86,31.5],[85.4,28],[88.6,23.4],[94,20.6],[100,19.6],[107,20.8],[113.4,25],[116.6,33],[116.8,46],[114.6,49],[112.8,42],[109,41.4],[100,41.4],[94,41.4]],
+      light('hair',4.9,[[98,27.5,9,5,1.5],[100,20.4,13,1.7,-2.6],[115.6,33,2.2,13,-1.4],[86.6,29,2,4,-1.2]],.5));
+    const V = (x,apex,w,lean,t) => {const h = 41.5-apex; band([[x-lean,apex,.25],[x-lean*.4,apex+h*.5,w*.45],[x,41.5,w]], (c,u) => ramps.hair[u<.3 ? 3 : c<-.2 ? t+1 : t])}; // gaps that open downwards
+    V(92.8,31.5,.8,-.5,1); V(96.4,34.5,.9,-.2,2); V(99.8,30.5,.8,0,1); V(103.4,34,1,.2,1); V(106.8,30,.8,.4,1); V(110.6,32.5,.9,.6,1);
+    for (const [x,a,b,l,t] of [[94.6,28,34,-.4,4],[101.6,27,35,.1,4],[108.6,28,36,.6,3],[90.8,29,38,-.8,6],[92.4,25,33,-.7,6],[107.4,25,33,.5,6],[95.4,24,32,-.4,6],[97.2,29,40,-.2,6],[101,28,39,0,6],[105,33,40,.2,6],[102.8,23.6,31,.2,6]]) line([[x-l,a,.25],[x-l*.3,(a+b)/2,.45],[x,b,.25]],ramps.hair[t]);
+    const L = (p,w,t) => band(smooth(p.map(([x,y]) => [x,y,0]),false).map((q,i,a) => {const u = i/(a.length-1); return [q[0],q[1],max(.35,w*(u<.6 ? 1 : 1-(u-.6)/.4))]}), (c,u) => pick('hair', t+(c>.4 ? -2 : c<-.6 ? -1 : 0)-(u>.85 ? 1 : 0)));
+    L([[109.8,24],[112.8,32],[113,49.5]],1.7,5.4); L([[112.8,26],[115.8,34],[115.8,47]],1.1,3.4);                                 // lock beside the right eye
+    L([[88,25],[84.8,31],[84,41]],.9,3.6); L([[89.6,25],[88.4,32],[89.4,39.4]],1,5);                                             // strands round the bare temple
+  }, {line:ramps.hair[0], cast:{on:['face','ear'],x:0,y:1}});
+  id = ids.face;                                                                                                               // eyes sit over the fringe, joined by one dark line
+  {const E = ramps.eye, m = {k:INK,K:E[1],w:ramps.skin[5],W:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],l:ramps.skin[2],e:ramps.skin[3]};
+    for (let x=96;x<102;x++) px(x,41,ramps.hair[2]);
+    const [l,q] = lid ? lids[lid] : M.eyes, y = lid || !M.up ? 40 : 39;
+    const brow = (d, c) => {for (const [x0,y0,x1,y1] of M.brows) for (let x=x0;x<=x1;x++) px(x,round(y0+(y1-y0)*(x-x0)/(x1-x0))+d,ramps.hair[c])};
+    for (const d of [-2,-1,1,2]) brow(d,5); brow(0,0);
+    const cut = solid && abs(yaw)>11, near = (rows,n) => cut && n===farSide ? rows.map(r => n==='R' ? r.slice(0,-2) : '..'+r.slice(2)) : rows, lookL = method==='now' ? Math.sign(P.look) : at(91,44), lookR = method==='now' ? lookL : at(107,44); bend = null; stamp(near(l,'L'),86+lookL,y,m); stamp(near(q,'R'),102+lookR,y,m); bend = headTurn}                                                                                           // light hair around a brow keeps it apart from the gaps in the fringe
+  bend = headTurn; id = max(...Object.values(ids));
+  part('pin', () => stamp(['..h..','..r..','hrgrr','..r..','..r..','..d..'],86,30,{r:RED,h:ramps.misc[6],d:ramps.misc[7],g:ramps.gold[4]}), {line:ramps.hair[0]});           // red cross with a gold centre
+  for (const [n,x] of [['bowL',82.4],['bowR',117.6]]) part(n, () => aside && n==='bow'+farSide ? 0 : fill([[x-1.2,17.8],[x+1.2,17.4],[x+1.6,21],[x+1.2,25],[x-1,25.4],[x-1.6,21.6]], light('dress',1.6,[[x-.6,20,1.2,2.4,2.4]])));
+  for (const [n,x] of [['earringL',85],['earringR',114]]) part(n, () => solid && n==='earring'+farSide && aside ? 0 : stamp(['...3...','..434..','.3.3.2.','4433321','.3.2.1.','..322..','...2...','...1...'],x-3,51,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
+  bend = null; };
+  /* ---- Full turn. Seen from any side: yaw 0 front, 90 her face points to the right of the screen, 180 back.
+     Every height of the body is an oval: half width from `girth`, half depth and how far forward it sits from `depthAt` ---- */
+  const spinFigure = () => {
+    const deg = PI/180, D = ramps.dress, S = ramps.skin, turnAt = P.turnAt, side = abs(yaw)>58 && abs(yaw)<118, back = abs(yaw)>=118, oval = y => {const w = widthAt(y), [d,c] = depthAt(y); return [w,d,c,hypot(w*cs,d*sn)]};
+    const outline = (x,y) => {const [w,,c,h] = oval(y); return [100+c*sn+(x-100)/w*h-x,0]};                                    // the edge of the body
+    const surface = (x,y) => {const [w,d,c] = oval(y), a = Math.asin(max(-1,min(1,(x-100)/w)))/deg, v = max(-90,min(90,a+yaw)), f = (v-yaw)*deg; return [100+c*sn+w*sin(f)*cs+d*cos(f)*sn-x,0]}; // a thing on the front of the body
+    const at3 = (x,y,z) => [100+x*cs+z*sn,y,z*cs-x*sn], chestB = chest(b), sway = sin(t*2.1);
+    const line = (p,tone,w=.5) => band(p.map(([x,y,v]) => [x,y,v||w]),tone,true);
+    buf.fill(0); owner.fill(0); dim.fill(0); id = 0; for (const n in ids) delete ids[n]; seed = 5;
+
+    /* Hair tails hang from both sides of the head. The tips repeat the turn later and fly outwards while she spins */
+    const tail = (n, s) => {const u = [0,.06,.16,.3,.45,.6,.75,.88,1], r = [16,21,26.5,30,33.5,36,37,35.5,32], y = [20,22,33,48,64,80,96,109,121], w = [1.4,3.8,5.2,6,7,7.8,7.4,5.8,2.2], fast = P.speed; let z = 0;
+      const spine = u.map((k,i) => {const a = (s*96+turnAt(T-.13*k*k**.3)-(s*3*sway*k))*deg, R_ = r[i]+16*fast*k*k; if (i>2&&i<7) z += R_*cos(a)/4; return [100+R_*sin(a),y[i]-24*fast*k*k+2*sin(t*1.75-k*2.4)*k,w[i]*(1-.12*fast)]});
+      const lit = spine[4][0]<100 ? 1 : -1;
+      return {z,draw:() => part('tail'+n, () => {const H_ = bunch(spine,lit); H_.base(.84); [[-.95,1.5,.08,.84,-3,-1.2],[-.72,3,0,.93,-1.5,-.3],[-.34,3.4,0,1,0,.5],[.08,3.3,0,.98,.5,.1],[.45,2.8,0,.92,2.5,-.8],[.72,2.2,.06,.86,5,-1.4],[.95,1.5,.3,.74,6,-1.9],[.6,1.5,.5,.97,3.5,-.9]].sort((a,b) => a[0]-b[0]).forEach(H_.lock);
+        for (const [o,a,c,k] of [[-.55,.12,.7,3],[.27,.06,.84,1],[.6,.14,.8,1]]) H_.hair(o,a,c,0,ramps.hair[k],.65)}, {line:ramps.hair[0],cast:{on:['veil','dress','hood'],x:1,y:2}})}};
+    const tails = [tail('L',-1),tail('R',1)].sort((a,b) => a.z-b.z);
+
+    /* The veil hangs over her back, from 100 to 260 degrees around her */
+    const veilShape = () => {const rows = [[22,14],[32,18.4],[44,19],[56,20.5],[66,25],[78,28.5],[90,31]], reach = (y,r,k) => {const v = turnAt(T-.05*k)-yaw, all = [100,120,140,160,180,200,220,240,260].map(a => (r+7*P.speed*k*k)*sin((a+yaw+v)*deg)*(1-.25*abs(sn))); return [min(...all),max(...all),y-5*P.speed*k*k]};
+      const e = rows.map(([y,r],i) => reach(y,r,i/6)), n = e.at(-1), hem = [.8,.55,.3].map((k,i) => [100+n[0]+(n[1]-n[0])*k,n[2]+[1,4,2][i]]);
+      fill([...e.map(([a,,y]) => [100+a-.5,y]),...hem.reverse(),...e.map(([,c,y]) => [100+c+.5,y]).reverse()].map((q,i) => i===6||i===10 ? [...q,1] : q), light('dress',1.25,[[88,50,5,16,1],[110,64,4,18,.9,-.1],[94,78,4,12,1.4,.2],[104,34,9,8,.8]]));
+      for (const [k,c] of [[.22,4],[.34,0],[.6,3],[.7,0],[.84,0]]) line(e.slice(2).map(([a,q,y]) => [100+a+(q-a)*k,y+1,.5]),D[c])}, veil = () => part('veil',veilShape);
+
+    /* Legs float: both feet hang down, one knee comes up */
+    const legOf = (n,s) => {const lift = s>0 ? P.kneeR : P.kneeL, hip = at3(s*9.5,130,-1), knee = at3(s*8.6,170-lift*.8,1.5+lift*1.1), foot_ = at3(s*(7.6-.12*lift),211-lift*1.35,-1-lift*.35);
+      return {n,z:hip[2]*2+foot_[2],foot:foot_,rest:[J['hip'+n],J['knee'+n],J['ankle'+n]],now:[hip,knee,foot_].map(q => q.slice(0,2)),draw(){
+        const {rest,now} = this, m = s<0 ? 1 : -1, X_ = x => s<0 ? x : 200-x;
+        bend = null; const [h,k,f] = now, q = (a,c,v,w,off=0) => [a[0]+(c[0]-a[0])*v+off,a[1]+(c[1]-a[1])*v,w], calf = -2.2*sn;
+        part('leg'+n, () => {band([q(h,k,0,8.8),q(h,k,.35,8.2),q(h,k,.55,6.6),q(h,k,.78,5.5),q(h,k,1,4.8,sn),q(k,f,.24,4.9,calf),q(k,f,.55,4,calf*.6),q(k,f,1,2.7)], (c,u,x,y) => light('tights',2.3-abs(c+.2)*1.7,[[h[0]-3,h[1]+17,4,9,2.4],[k[0]-1.5,k[1],2.4,4,1.8],[k[0]-2.4,k[1]+14,2,8,1.4]])(c,x,y));
+          line([q(h,k,.5,2.3,-8.4),q(h,k,.52,2.3),q(h,k,.5,2.3,8.4)],D[1]); line([q(h,k,.47,.4,-6),q(h,k,.49,.5,-1),q(h,k,.47,.4,3)],D[3])}, {cast:{on:['leg'+(n==='L' ? 'R' : 'L')],x:1,y:0}});
+        /* Boots: from the side with toe and heel, from the front with the toe hanging down, from the back with the heel */
+        const [x,y] = f, d = sn<0 ? -1 : 1, sideways = abs(sn)>.5, G = pts => pts.map(([a,c,e]) => [x+a*(sideways ? d : 1),y+c,e]);
+        part('boot'+n, () => {
+          if (sideways){fill(G([[-4.6,20,1],[-1.6,20,1],[-1.4,29,1],[-4.4,29,1]]),D[0]); fill(G([[-3.2,18],[3,17],[7.6,22.4],[11.4,25.6],[11.8,29.4,1],[3.6,29.4,1],[-.6,24],[-4.4,22.6]]),light('dress',1.8,[[x+d*6,y+23,4,2,2.6]],.4)); line(G([[3.4,29.2],[11.6,29.2]]),D[0],.9)}
+          else {fill(G([[-3.4,17],[3.4,17],[4.4,24],[4,30],[1.6,32],[-1.6,32],[-4,30],[-4.4,24]]),light('dress',1.5,[[x-1.4,y+25,2.2,3,back ? 0 : 2.4]],.4)); if (back) fill(G([[-2.2,23,1],[2.2,23,1],[1.9,32,1],[-1.9,32,1]]),D[0])}
+          band([[x,y-7,3.7],[x,y+2,3.3],[x,y+11,3.3],[x,y+19,3.6]], (c,u,a,e) => light('dress',2.5-abs(c+.2)*1.7,[[x-1.2,y,1,6,1.6],[x-1.2,y+11,1,4,1.2]],.4)(c,a,e));
+          for (const [dy,k] of [[-3,.7],[3,.7],[9,.8],[15,.9]]){line([[x-3.2,y+dy+1.2],[x,y+dy+1.2+k],[x+3.2,y+dy+1.2]],D[0]); line([[x-3.2,y+dy],[x,y+dy+k],[x+3.2,y+dy]],D[3])}
+        }, {cast:{on:['legL','legR'],x:0,y:1}})}}};
+    const legs = [legOf('L',-1),legOf('R',1)].sort((a,c) => a.z-c.z);
+
+    /* Arms open like wings: `wing` is the angle away from the body. The bell sleeve hangs from the arm */
+    const armOf = (n,s) => {const A = P.wing*deg, B_ = (P.wing+4)*deg, up = -1.4*b, z0 = P.speed*-3, sh = at3(s*18.6,68.5+up,-1), el = at3(s*(18.6+20*sin(A)),68.5+up+20*cos(A),1+z0), wr = at3(s*(18.6+20*sin(A)+19*sin(B_)),68.5+up+20*cos(A)+19*cos(B_),5+z0*2);
+      return {n,z:el[2]+wr[2],now:[sh,el,wr].map(q => q.slice(0,2)),draw(){
+        const dx = wr[0]-sh[0], dy = wr[1]-sh[1], l = hypot(dx,dy)||1, ux = dx/l, uy = dy/l, o = dx<0 ? -1 : 1, nx = -uy*o, ny = ux*o, flat = abs(ux), V = (q,along,down,g=0,c) => [q[0]+ux*along+nx*down,q[1]+uy*along+ny*down+g,c];  // down: towards the underside of the arm
+        bend = null; part('hand'+n, () => {const g = (along,down,w) => [...V(wr,along,down).slice(0,2),w];
+          band([g(-2,-1,1.9),g(4,-1,2.3),g(8,-1.6,1.7)],(c) => c*o>.4 ? S[3] : S[4]); band([g(7,-3,.8),g(13,-5.4-2*flat,.4)],S[4]); band([g(7,-1.8,.8),g(14,-2.6,.4)],S[4]); band([g(7,-.4,.8),g(13,.6,.4)],S[3]); band([g(4,.6,.7),g(8,3.4,.4)],S[4])}, {line:S[0]});
+        const gust = (sway*.8+1.2*sin(t*3.1+s))*(1+P.speed);
+        part('sleeve'+n, () => {
+          fill([V(sh,-1,-4.6),V(el,-3,-5.4),V(wr,-4,-5.6),V(wr,3.6,-5.4,0,1),V(wr,4.6,2,2,1),V(wr,2,6.4,5*flat+gust*.4,1),V(wr,1,8.2,9*flat+gust,1),V(wr,-2.6,8.6,9*flat+gust,1),V(wr,-5,9.2,12*flat+gust,1),V(wr,-9,8.4,7*flat+gust*.6),V(el,1,7),V(el,-6,6.4),V(sh,5,5.6),V(sh,-2,4)],
+            light('dress',1.6,[[...V(sh,6,-2).slice(0,2),7,2.4,2.2,Math.atan2(uy,ux)],[...V(el,8,-2.4).slice(0,2),9,1.8,2,Math.atan2(uy,ux)],[...V(el,3,4).slice(0,2),6,1.6,-1.4,Math.atan2(uy,ux)],[...V(wr,-3,5).slice(0,2),3,6,1.3]],.42));
+          line([V(el,2,1),V(wr,-7,4),V(wr,-4.5,8.6,8*flat)].map(q => q.slice(0,2)),D[0]); line([V(el,6,-.5),V(wr,-4,2),V(wr,-1.6,7.4,7*flat)].map(q => q.slice(0,2)),D[4]); line([V(sh,8,2),V(el,-2,1)].map(q => q.slice(0,2)),D[0]); line([V(wr,3.4,-4.6),V(wr,4.2,1.8,2)].map(q => q.slice(0,2)),D[5]);
+        }, {cast:{on:['dress','veil','tailL','tailR'],x:1,y:1}})}}};
+    const arms = [armOf('L',-1),armOf('R',1)].sort((a,c) => a.z-c.z);
+
+    const body = () => {
+      bend = null; if (!back) part('neck', () => {const nx = 100+2.5*sn; fill([[nx-4.4,50],[nx+4.4,50],[nx+4.4,62],[nx+6,68],[nx-6,68],[nx-4.4,62]],light('skin',3.4,[[nx+3,56,3,8,-1.6]]))});
+      bend = (x,y) => {const [u,v] = chestB(x,y), [a] = outline(x,y); return [a+u*abs(cs),v]};
+      const shape = [[79.5,65,1],[86,63.6],[93,62.4],[100,62.2],[107,62.4],[114,63.6],[121,65.5,1],[119,74],[113.8,83],[111,90],[110.6,97.5],[113,104.5],[116.8,110.5],[121.4,119],[124.4,127],[122.8,135.6,1],[118.6,137],[116.4,136.6,1],[113.4,124,1],[110.8,138.8,1],[99,140.2],[85,139.4,1],[82.8,126.6,1],[80.4,136.8,1],[78,135.8,1],[76.4,127.5],[79.4,118.5],[83.4,110.5],[87.2,104.5],[89.4,97.5],[89,90],[86.2,83],[81,74]];
+      if (back||side) shape.splice(18,0) , shape.splice(shape.findIndex(q => q[0]===113.4),1), shape.splice(shape.findIndex(q => q[0]===82.8),1);
+      part('dress', () => {fill(shape, light('dress',1.7,back ? [[92,80,6,8,1],[90,120,6,10,2],[109,122,5,9,1.4],[100,112,3,20,-1.2]] : [[95,78,9,5,2.3],[107.5,78,5.5,4.4,1.3],[100,88,14,2.2,-1.4],[92.6,98,3,9,1.5],[90.6,117,4.4,13,2.3,.22],[97.4,113,5,11,1.4],[109.6,99,3.4,12,-.8],[105,130,11,8,-1.7,-.55],[118.6,117,2.2,8,1.4,-.42]],.42));
+        bend = (x,y) => {const [u,v] = chestB(x,y), [a] = surface(x,y); return [a+u*abs(cs),v]};
+        if (!back){
+          fill([[86.4,64.4,1],[91,60],[100,59],[109,60],[113.6,64.4,1],[111.5,68.4],[106.5,72],[100,73.4],[93,72],[88,68.4]],light('skin',4.5,[[108,69,6,3,-1.2],[100,65,4,3,-1.6],[91,65,5,2,.8]]),true);
+          line([[87.4,87.6,.3],[93,90.2,.6],[100,90.8,.5],[107,90,.6],[113,87,.3]],D[0]); line([[113,112,.3],[107,115.6,.4],[101.4,121,.4],[98.4,127,.3]],D[4]); line([[114.6,112.6,.4],[108,116.8,.7],[102.4,122.4,.7],[99,130,.4]],D[1]);
+          if (!side) for (const [x,k] of [[97.4,3],[98.6,1],[99.8,4],[101,1],[102.2,3],[103.4,1]]) line([[x,92.4,.3],[x+.2,106-abs(x-100)*1.6,.3]],D[k]);
+          const m = {w:ramps.hair[6],s:ramps.hair[4],d:ramps.hair[2]}; if (yaw>-50) stamp(['..s..','.dws.','swwws','.sws.','d.s.s'],87,106,m); if (yaw<50) stamp(['s..','.w.','..s'],109,105,m);
+        } else {line([[100,92,.3],[100,124,.3]],D[0]); line([[88,108,.3],[94,112,.5],[100,113,.4],[106,112,.5],[112,108,.3]],D[3])}
+      }, {cast:{on:['legL','legR'],x:1,y:3}});
+      if (!back){part('tie', () => {const nx = 100+2.5*sn; bend = null; band([[nx-5,59.4,1.2],[nx,60.4,1.2],[nx+5,59.4,1.2]],D[2]); bend = surface; line([[99.8,61,1.2],[99.7,66,1],[99.6,70,.8]],D[1])}, {line:0});
+        bend = null; const gx = round(100+surface(100,71)[0]); part('pendant', () => stamp(side ? ['43','43','32','32','21'] : ['4433','4332','3322','3221','2211'],gx-(side ? (F>0 ? 0 : 2) : 3),69,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}))}
+      bend = null};
+
+    /* Heads: front, turned, side and back */
+    const profile = () => {
+      const E = ramps.eye; bend = null; shift = (x,y) => {const X_ = F<0 ? 199-x : x, [u,v] = head(X_,y); return [X_-x+u-(F*2),v]};
+      part('hood', () => fill([[106,17],[99,15.2],[91,16.8],[84.6,22],[81.4,31],[81,44],[82.4,56],[87,62],[98,62],[101,50],[104,30]],light('dress',1,[[90,19,7,2.4,2.4,-.5],[84,38,2,10,1.5],[90,46,2,9,1.1]])));
+      part('face', () => {fill([[97,34],[111,34],[111.4,43],[111.8,46],[114,49,1],[112,50.4,1],[112.6,52.2],[111.6,53.4],[111.8,55],[110,58],[106,58],[100,55],[96.6,49]],light('skin',4.3,[[100,50,3,6,-1.4],[106,57,5,1.2,-1]],.45));
+        for (const [x,y] of [[104,50],[105,50],[106,50],[105,51]]) px(x,y,M.blush ? BLUSH : S[2],true);
+        const open = P.sing||mood==='surprised'; px(110,53,LIP,true); px(111,53,LIP,true); px(109,mood==='smile' ? 52 : 53,LIP,true); if (open) px(110,54,ramps.misc[7],true)}, {line:S[0],cast:{on:['neck','dress','tie'],x:-1,y:2}});
+      part('ear', () => {fill([[99.6,40.6],[96.2,40.4],[95,43],[96,48],[98.4,50],[100,48]],S[3]); px(97,43,S[1]); px(97,44,S[1]); px(98,46,S[2])}, {line:S[0]});
+      part('hair', () => {
+        fill([[95.6,42],[93.4,34],[95.4,25],[100.6,20],[106.6,19],[111.6,22],[114.4,28],[115.2,36],[113.8,42.4,1],[111.4,39],[110,42.6,1],[107.6,39.4],[105.6,42.8,1],[103.4,41],[103,52,1],[100.6,49],[99.6,42]],light('hair',4.8,[[106,27,6,5,1.5],[103,20,9,1.7,-2.2],[97,33,2.4,9,-1.6]],.5));
+        for (const [k,...p] of [[3,[104,21],[99,28],[97.6,38]],[2,[105,21.6],[101.4,29],[101.4,40]],[6,[106,21.6],[104,30],[103.8,39]],[3,[107.6,22],[108,31],[107.4,38]],[6,[109,23],[111,31],[110.6,38]],[3,[110.6,24],[113,32],[113,39]],[4,[101.6,40],[102,45],[102.4,50]]]) line(p.map(([x,y],i) => [x,y,i===1 ? .55 : .3]),ramps.hair[k])}, {line:ramps.hair[0],cast:{on:['face','ear'],x:0,y:1}});
+      id = ids.face; {const m = {k:INK,K:E[1],w:S[5],W:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],l:S[2],e:S[3]}, rows = lid ? lids[lid][0] : M.eyes[0]; stamp(rows.map(r => r.slice(2,8)),105,lid||!M.up ? 40 : 39,m)}
+      id = max(...Object.values(ids));
+      part('earringNear', () => stamp(['..3..','.434.','43332','.322.','..2..','..1..'],95,51,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
+      shift = null};
+    const behind = () => {bend = null; part('hood', () => {veilShape(); shift = head; fill([[83,60],[81,44],[81.6,30],[86.6,20.5],[94,16.2],[100,15.4],[106,16.2],[113.4,20.5],[118.4,30],[119,44],[117,60],[108,66],[92,66]],light('dress',1.1,[[93,24,8,5,1.7,-.3],[88,44,2.4,14,1.2],[110,40,3,14,.9]]));
+      line([[92,30,.3],[90,44,.5],[89,62,.4]],D[0]); line([[104,26,.3],[106,42,.5],[107,62,.4]],D[0]); line([[98,28,.3],[98,46,.4],[97,62,.3]],D[3])}); shift = null};
+    const headNow = () => {bend = null; if (back) behind(); else if (side) profile(); else {ids.collar = ids.dress; if (drawnHead) sideHead(); else frontHead(); bend = null; shift = null}};
+
+    skeleton = {pelvis:[100,112],waist:[100,98],neck:[100+2*sn,60],head:[100+2*sn,18],legs:{},arms:{},chains:{L:{now:[]},R:{now:[]}}};
+    for (const l of legs) skeleton.legs[l.n] = l; for (const a of arms) skeleton.arms[a.n] = a;
+    /* What is further away is drawn first */
+    const near = 9, tailsBehind = tails.filter(q => q.z<=near && !back), tailsFront = tails.filter(q => q.z>near || back);
+    if (back){tails.filter(q => q.z<-near).forEach(q => q.draw()); legs.forEach(q => q.draw()); arms.forEach(q => q.draw()); body(); behind(); tailsFront.filter(q => q.z>=-near).forEach(q => q.draw())}
+    else {tailsBehind.forEach(q => q.draw()); if (!side) veil(); if (side) arms[0].draw(); legs.forEach(q => q.draw()); body(); if (side){veil(); arms[1].draw()} else arms.forEach(q => q.draw()); if (side){headNow(); tailsFront.forEach(q => q.draw())} else {tailsFront.forEach(q => q.draw()); headNow()}}
+    bend = null; shift = null;
+  };
+  if (P.turnAt){spinFigure(); return}
   skeleton = {pelvis:pelvis(J.pelvis),waist,neck,head:headBone(J.head),legs,chains,arms:{}};
   buf.fill(0); owner.fill(0); dim.fill(0); id = 0; for (const n in ids) delete ids[n]; seed = 5;
-  const D = ramps.dress, line = (p,tone,w=.5) => band(p.map(([x,y,v]) => [x,y,v||w]),tone,true);
 
   /* Twin tails, fastened high on the head */
   const windL = swing(t,82,20,92,4.2,0), windR = swing(t,118,20,88,3.6,1.3), looseL = swing(t,82,20,92,5.4,-.5,3), looseR = swing(t,118,20,88,4.6,.8,3);
@@ -359,78 +540,17 @@ function draw(t=0, lid='', b=0, mood='calm', move='stand', T=0){
   if (arms) for (const [side,n] of [[1,'R'],[-1,'L']]) if (!aside || n===nearSide) moveArm(side,n);
 
   /* Head: hood behind, face, ear, then the hair and the front edge of the hood */
-  /* Head seen from the side she turns to. Drawn once, facing right, and mirrored for the left; without the hairpin there, which sits on one temple only.
-     Positions of ear, eyes, chin and hair edge are measured from the video. Every expression works on it */
-  const sideHead = () => {
-    const S = ramps.skin, E = ramps.eye; bend = null;
-    shift = (x,y) => {const X_ = F<0 ? 199-x : x, [u,v] = head(X_,y); return [X_-x+u,v]};
-    part('hood', () => fill([[84,62],[79.6,55],[78.6,43],[80,30],[85.4,20.6],[93,16.2],[101,15.2],[108,16.8],[113.4,20.5],[117,29],[117.4,44],[115.6,58],[108,62],[96,61]], light('dress',1,[[89,19,7,2.4,2.4,-.5],[80.6,38,1.6,10,1.7]])), {cast:{on:['tailL','tailR','collar'],x:0,y:1}});
-    part('earringFar', () => stamp(['.3.','434','321','.2.'],109,53,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
-    part('face', () => {
-      fill([[88,30],[87,43],[88.4,47.6],[91.6,51.6],[96,55],[100.6,57.8],[103.6,58.6],[106.4,57],[109,53.8],[110.8,50.4],[111.2,46.6],[110.4,42.6],[111,30],[100,24]], light('skin',4.3,[[89.4,49,3.4,5,-1.3],[101,57,6,1.3,-1],[96,50.6,6,3.2,.7],[101,42.4,13,1.6,-.9]],.45));
-      for (const [x,y] of [[93,50],[94,50],[95,50],[94,51],[95,51],[109,50],[110,49]]) px(x,y,S[2],true); px(94,50,BLUSH,true); px(96,51,BLUSH,true);
-      if (M.blush) for (const [x,y] of [[92,49],[94,49],[93,50],[95,50],[92,51],[94,51],[109,49],[108,50],[110,50]]) px(x,y,BLUSH,true);
-      px(106,48,S[2]); px(106,49,S[2]); px(105,50,S[1]);
-      const mouth = P.sing!==undefined ? songs[P.sing] : M.mouth, rows = mouth[2].map(r => r.length>6 ? r.slice(0,-1) : r); stamp(rows,mouth[0]+5,mouth[1]+1,{L:LIP,D:ramps.misc[7],B:BLUSH,1:S[1],2:S[2]});
-    }, {line:S[0], cast:{on:['neck','collar','tie'],x:1,y:3}});
-    part('ear', () => {fill([[89,40.4],[85.4,39.6],[83.4,42],[83.8,46],[86,49.6],[88.6,49.8]], S[3]); for (const [x,y,c] of [[85,42,1],[86,42,1],[86,43,1],[87,44,1],[86,45,2],[87,46,2],[84,41,4]]) px(x,y,S[c])}, {line:S[0]});
-    part('hair', () => {
-      fill([[88.4,41],[86.4,37],[86.4,31],[89.4,24.6],[95.4,20.4],[102.4,18.8],[109.4,20],[115,24.6],[118.2,33],[118.6,47],[117,54,1],[114.6,48],[112.6,42],[107,42.4],[101,41.6],[97.6,39],[95.6,34.6],[92.6,38.4]],
-        light('hair',4.9,[[105,28,8,5,1.5],[102,19.8,12,1.7,-2.4],[117,34,2.2,13,-1.6],[90,31,3.4,8,-1.5,.4],[96,23,5,2,.8,-.5]],.5));
-      const V = (x,apex,w,lean,t) => band([[x-lean,apex,.25],[x-lean*.4,(apex+42)/2,w*.45],[x,42,w]], (c,u) => ramps.hair[u<.3 ? 3 : c<-.2 ? t+1 : t]);
-      V(100.6,32,.8,-2,1); V(103.8,34.5,.8,-.8,2); V(107,31,.8,-.3,1); V(110,34,.9,.3,1);
-      /* strands drawn back from the parting to the ear, and the fringe falling forward */
-      for (const [t,...p] of [[3,[101,20.6],[93.6,25],[89.6,32],[88.8,39]],[2,[102,21],[96,26],[92,32],[91,38]],[6,[101.6,20.8],[95,25.4],[90.8,32],[90,38]],[3,[103,21],[98,27],[96,33],[97,38]],[6,[104,22],[100,28],[99,36]],[6,[105.6,22],[104,30],[105,39]],[6,[107.6,23],[108.6,31],[108.6,39]],[4,[109.4,24],[111,31],[111.6,40]]]) line(p.map(([x,y],i,a) => [x,y,i===0||i===a.length-1 ? .25 : .5]),ramps.hair[t]);
-      band([[111,24,.8],[114,33,1.7],[114.4,44,1.4],[113.4,51,.4]], (c,u) => pick('hair',5.2+(c>.4 ? -2 : 0)-(u>.85 ? 1 : 0))); band([[114.4,26,.6],[117,35,1.1],[117.2,46,.9],[116.6,53,.4]], (c,u) => pick('hair',3.2-(u>.85 ? 1 : 0)));
-      if (F<0) for (const [t,w,...p] of [[4,1.6,[97,25],[91,31],[89.6,38],[90.4,46]],[6,1.2,[99,26],[94,32],[92.4,38],[93,43]]]) band(p.map(([x,y],i) => [x,y,i===3 ? .35 : w]),ramps.hair[t]);  // on this side the hair covers the temple
-    }, {line:ramps.hair[0], cast:{on:['face','ear'],x:0,y:1}});
-    id = ids.face;
-    {const m = {k:INK,K:E[1],w:S[5],W:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],l:S[2],e:S[3]}, [l,q] = lid ? lids[lid] : M.eyes, y = lid || !M.up ? 40 : 39;
-      for (const d of [-1,1,0]) for (const [x0,y0,x1,y1] of M.brows) for (let x=x0;x<=x1;x++) if (x+4<112) px(x+4,round(y0+(y1-y0)*(x-x0)/(x1-x0))+d,ramps.hair[d ? 5 : 0]);
-      stamp(l,91,y,m); stamp(q.map(r => r.slice(1,-2)),104,y,m)}
-    id = max(...Object.values(ids));
-    if (F>0) part('pin', () => stamp(['..h..','..r..','hrgrr','..r..','..r..','..d..'],91,30,{r:RED,h:ramps.misc[6],d:ramps.misc[7],g:ramps.gold[4]}), {line:ramps.hair[0]});
-    part('bowNear', () => fill([[80.8,18.6],[83.6,17.8],[84.4,21.4],[83.6,25.6],[81,26],[80,22]], light('dress',1.6,[[82,20.6,1.4,2.4,2.4]])));
-    part('earringNear', () => stamp(['...3...','..434..','.3.3.2.','4433321','.3.2.1.','..322..','...2...','...1...'],83,51,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
-  };
-  if (drawnHead) sideHead(); else {
-  shift = head;
-  /* Front head: with depth the features slide around it, as flat layers only the face moves */
-  const slide = method==='slide' ? 4*sn : 0, headTurn = solid ? (x,y) => {const u = max(-1,min(1,(x-100)/19)); return [sn*11*(1-u*u),0]} : null, at = (x,y) => headTurn ? round(headTurn(x,y)[0]) : round(slide);
-  bend = headTurn;
-  part('hood', () => fill([[82.6,58],[80.6,44],[81.4,30],[86.6,20.5],[94,16.4],[100,15.6],[106,16.4],[114,20.5],[118.8,30],[119.4,44],[117.6,58],[111,62],[104,60],[96,60],[89,62]], light('dress',1,[[92,18,7,2.4,2.4,-.3],[82,38,1.4,9,1.6],[117.8,38,1.2,9,1.2]])), {cast:{on:['tailL','tailR','collar'],x:0,y:1}});
-  part('ear', () => {fill([[87,41],[83.4,40.6],[82,43.6],[83,47.6],[85.4,50.4],[88,50]], ramps.skin[3]); for (const [x,y,c] of [[84,43,1],[84,44,1],[85,45,1],[84,46,2],[85,47,2],[83,42,4],[84,49,-1],[84,50,-2]]) px(x,y,c<0 ? ramps.gold[c===-1 ? 3 : 2] : ramps.skin[c])}, {line:ramps.skin[0]});
-  part('face', () => { // turned a little towards the right of the screen
-    fill([[85.6,29],[85.4,43],[86.2,48.6],[88.8,52],[92.6,54.8],[96.6,57],[99.4,58.2],[102,57],[105.4,54.8],[108.8,51.8],[110.8,48],[111.4,42],[111,30],[99,24]],
-      light('skin',4.2,[[110.4,50,2.6,6,-1.3],[102,56.4,6,1.3,-1],[92,50.6,6,3.4,.6],[98.6,42.4,13,1.6,-.9]],.45));
-    for (const [x,y] of [[87,50],[88,50],[89,50],[90,50],[88,51],[89,51],[106,50],[107,50],[108,50],[107,51]]) px(x+at(x,y),y,ramps.skin[2],true); px(88,50,BLUSH,true); px(90,51,BLUSH,true); px(107,50,BLUSH,true);
-    const look = method==='now' ? allow('look',P.look) : at(100,50); px(100+look,49,ramps.skin[2]); px(100+look,50,ramps.skin[1]);
-    if (M.blush) for (const [x,y] of [[87,49],[89,49],[88,50],[90,50],[87,51],[89,51],[106,49],[108,49],[107,50],[109,50],[106,51],[108,51]]) px(x,y,BLUSH,true);
-    const mouth = P.sing!==undefined ? songs[P.sing] : M.mouth; bend = null; stamp(mouth[2],mouth[0]+look,mouth[1],{L:LIP,D:ramps.misc[7],B:BLUSH,1:ramps.skin[1],2:ramps.skin[2]}); bend = headTurn;
-  }, {line:ramps.skin[0], cast:{on:['neck','collar','tie'],x:1,y:3}});
-  part('hair', () => {
-    fill([[90.4,40],[89,34],[86,31.5],[85.4,28],[88.6,23.4],[94,20.6],[100,19.6],[107,20.8],[113.4,25],[116.6,33],[116.8,46],[114.6,49],[112.8,42],[109,41.4],[100,41.4],[94,41.4]],
-      light('hair',4.9,[[98,27.5,9,5,1.5],[100,20.4,13,1.7,-2.6],[115.6,33,2.2,13,-1.4],[86.6,29,2,4,-1.2]],.5));
-    const V = (x,apex,w,lean,t) => {const h = 41.5-apex; band([[x-lean,apex,.25],[x-lean*.4,apex+h*.5,w*.45],[x,41.5,w]], (c,u) => ramps.hair[u<.3 ? 3 : c<-.2 ? t+1 : t])}; // gaps that open downwards
-    V(92.8,31.5,.8,-.5,1); V(96.4,34.5,.9,-.2,2); V(99.8,30.5,.8,0,1); V(103.4,34,1,.2,1); V(106.8,30,.8,.4,1); V(110.6,32.5,.9,.6,1);
-    for (const [x,a,b,l,t] of [[94.6,28,34,-.4,4],[101.6,27,35,.1,4],[108.6,28,36,.6,3],[90.8,29,38,-.8,6],[92.4,25,33,-.7,6],[107.4,25,33,.5,6],[95.4,24,32,-.4,6],[97.2,29,40,-.2,6],[101,28,39,0,6],[105,33,40,.2,6],[102.8,23.6,31,.2,6]]) line([[x-l,a,.25],[x-l*.3,(a+b)/2,.45],[x,b,.25]],ramps.hair[t]);
-    const L = (p,w,t) => band(smooth(p.map(([x,y]) => [x,y,0]),false).map((q,i,a) => {const u = i/(a.length-1); return [q[0],q[1],max(.35,w*(u<.6 ? 1 : 1-(u-.6)/.4))]}), (c,u) => pick('hair', t+(c>.4 ? -2 : c<-.6 ? -1 : 0)-(u>.85 ? 1 : 0)));
-    L([[109.8,24],[112.8,32],[113,49.5]],1.7,5.4); L([[112.8,26],[115.8,34],[115.8,47]],1.1,3.4);                                 // lock beside the right eye
-    L([[88,25],[84.8,31],[84,41]],.9,3.6); L([[89.6,25],[88.4,32],[89.4,39.4]],1,5);                                             // strands round the bare temple
-  }, {line:ramps.hair[0], cast:{on:['face','ear'],x:0,y:1}});
-  id = ids.face;                                                                                                               // eyes sit over the fringe, joined by one dark line
-  {const E = ramps.eye, m = {k:INK,K:E[1],w:ramps.skin[5],W:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],l:ramps.skin[2],e:ramps.skin[3]};
-    for (let x=96;x<102;x++) px(x,41,ramps.hair[2]);
-    const [l,q] = lid ? lids[lid] : M.eyes, y = lid || !M.up ? 40 : 39;
-    const brow = (d, c) => {for (const [x0,y0,x1,y1] of M.brows) for (let x=x0;x<=x1;x++) px(x,round(y0+(y1-y0)*(x-x0)/(x1-x0))+d,ramps.hair[c])};
-    for (const d of [-2,-1,1,2]) brow(d,5); brow(0,0);
-    const cut = solid && abs(yaw)>11, near = (rows,n) => cut && n===farSide ? rows.map(r => n==='R' ? r.slice(0,-2) : '..'+r.slice(2)) : rows, lookL = method==='now' ? Math.sign(P.look) : at(91,44), lookR = method==='now' ? lookL : at(107,44); bend = null; stamp(near(l,'L'),86+lookL,y,m); stamp(near(q,'R'),102+lookR,y,m); bend = headTurn}                                                                                           // light hair around a brow keeps it apart from the gaps in the fringe
-  bend = headTurn; id = max(...Object.values(ids));
-  part('pin', () => stamp(['..h..','..r..','hrgrr','..r..','..r..','..d..'],86,30,{r:RED,h:ramps.misc[6],d:ramps.misc[7],g:ramps.gold[4]}), {line:ramps.hair[0]});           // red cross with a gold centre
-  for (const [n,x] of [['bowL',82.4],['bowR',117.6]]) part(n, () => aside && n==='bow'+farSide ? 0 : fill([[x-1.2,17.8],[x+1.2,17.4],[x+1.6,21],[x+1.2,25],[x-1,25.4],[x-1.6,21.6]], light('dress',1.6,[[x-.6,20,1.2,2.4,2.4]])));
-  for (const [n,x] of [['earringL',85],['earringR',114]]) part(n, () => solid && n==='earring'+farSide && aside ? 0 : stamp(['...3...','..434..','.3.3.2.','4433321','.3.2.1.','..322..','...2...','...1...'],x-3,51,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
-  bend = null; }
-  shift = null;
+  if (drawnHead) sideHead(); else frontHead();
+  bend = null; shift = null;
   /* Depth shading: everything on the far side one step darker */
   if (shading && aside) for (const n of ['leg','boot','sleeve','hand','tail','loose']){const k = ids[n+farSide]; if (k) for (let i=0;i<buf.length;i++) if (owner[i]===k) buf[i] = down[buf[i]]}
+}
+
+/* A gold ring upright behind her. It turns with her, so its far half is behind her and its near half passes in front.
+   put(x, y, colour) receives the pixels of one half */
+function ring(yaw, front, put){
+  const sn = sin(yaw*PI/180), cs = cos(yaw*PI/180), G = ramps.gold, R_ = 78;
+  for (let i=0;i<900;i++){const a = i/900*2*PI, side = R_*cos(a), z = -side*sn-16*cs; if ((z>0)!==front) continue;
+    const x = 100+side*cs-16*sn, y = 74+R_*sin(a), glow = max(0,cos(a*2+yaw*PI/90))**3;
+    for (let v=-4;v<=4;v++) for (let u=-4;u<=4;u++){const d = hypot(u,v); if (d>4.3) continue; const e = u*cos(a)*cs+v*sin(a), tone = d>3.4 ? INK : G[max(1,min(4,round(2.4-(u+v)*.32+glow*1.2-(front ? 0 : .3))))]; put(round(x+u),round(y+v),tone,d>3.4 ? 1 : 2,e)}}
 }

@@ -4,122 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Avatar turn study</title>
-<meta name="claude:search" content="A comparison page for a pixel-art avatar: the same character four times side by side, each turning her body with a different method, from flat to a body with depth and a head drawn from the side. Play the dance or drag a slider or finger to turn her. Below: a recommendation, methods not built, and a plan in rounds. Purple background, retro-game lettering.">
+<meta name="claude:search" content="A preview page for a pixel-art avatar that now turns all the way round: she floats, opens her arms like wings and spins twice while her hair swings and a gold ring turns with her. Play, slow down, or drag to turn her to any side; a strip shows eight views. Below: what still differs from the reference and the next steps. Purple background, retro-game lettering.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600&family=Hanken+Grotesk:wght@400;600&display=swap">
 <style>
-:root{color-scheme:dark;--ground:#7a63c6;--deep:#1c1220;--ink:#fff6f1;--gold:#f3c455;--soft:#d3c5d6}
+:root{--ground:#7a63c6;--deep:#1c1220;--ink:#fff6f1;--gold:#f3c455}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
-h1,h2,h3,button,.name{font-family:"Pixelify Sans","Courier New",monospace}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 8px;font-weight:600}
-h2{font-size:clamp(25px,3.6vw,34px);line-height:1.1;margin:0 0 14px;font-weight:600}
-h3{font-size:21px;margin:0 0 4px;font-weight:600}
-p{margin:0 0 12px;max-width:68ch}
-section>div,.top{max-width:1240px;margin:auto;padding:28px 16px}
-.stage{background:var(--ground)}.top{padding-block:22px 18px}
-.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;touch-action:pan-y;cursor:ew-resize}
-figure{margin:0;text-align:center}
-canvas{width:100%;display:block;image-rendering:pixelated}
-.name{display:block;font-size:19px;font-weight:600;line-height:1.2}
-figcaption{font-size:15px;line-height:1.35}
-.pick .name{width:fit-content;margin-inline:auto;background:var(--gold);color:var(--deep);padding:1px 10px}
-.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:16px}
-button{font-size:18px;font-weight:600;min-height:46px;padding:6px 18px;background:var(--deep);color:var(--ink);border:0;cursor:pointer}
-button[aria-pressed=true]{background:var(--gold);color:var(--deep)}
+h1,h2,button{font-family:"Pixelify Sans","Courier New",monospace;font-weight:600}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 8px}
+h2{font-size:clamp(25px,3.6vw,34px);line-height:1.1;margin:0 0 14px}
+p{margin:0 0 12px;max-width:62ch}
+section>div{max-width:1240px;margin:auto;padding:28px 16px}
+.stage{background:var(--ground)}
+.stage>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px 40px;align-items:center;padding-block:16px}
+canvas{display:block;image-rendering:pixelated}
+#big{height:min(82vh,760px);margin:auto;max-width:100%;object-fit:contain;touch-action:pan-y;cursor:ew-resize}
+.controls{display:grid;gap:8px;justify-items:start;margin-top:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+button{font-size:19px;min-height:48px;min-width:110px;padding:6px 20px;background:var(--gold);color:var(--deep);border:0;cursor:pointer}
 label{display:flex;gap:9px;align-items:center;min-height:44px}
-input[type=range]{width:min(320px,52vw);height:44px;accent-color:var(--gold)}input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+input[type=range]{width:min(320px,58vw);height:44px;accent-color:var(--gold)}input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.answer{background:var(--gold);color:var(--deep)}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
-.light{background:#fff6f1;color:var(--deep)}
-.scale{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:2px 12px;padding:14px 0;border-top:2px solid #d3c5d6}
-.scale p{margin:0;grid-column:1/-1}.scale b{font:600 16px/1.6 "Hanken Grotesk",sans-serif;text-align:right}
-ol{margin:0;padding-left:26px;max-width:72ch}li{margin-bottom:12px}li::marker{color:var(--gold);font-weight:600}
-@media(max-width:760px){.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 6px}.cols{grid-template-columns:minmax(0,1fr)}}
+.views{background:var(--gold);color:var(--deep)}
+.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.strip canvas{width:100%}
+figure{margin:0;text-align:center;font-size:15px}
+.light{background:var(--ink);color:var(--deep)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px}
+ul,ol{margin:0;padding-left:22px}li{margin-bottom:9px}
+@media(max-width:760px){.stage>div{grid-template-columns:minmax(0,1fr)}#big{height:auto;width:min(100%,56vh)}.strip{grid-template-columns:repeat(4,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<section class="stage"><div class="top">
-<h1>Three ways to turn her body</h1>
-<p>The first figure is the avatar as it is today. I recommend the last one.</p>
-<div class="four" id="four"></div>
+<section class="stage"><div>
+<canvas id="big" width="200" height="300" role="img" aria-label="Pixel-art avatar floating and spinning inside a gold ring"></canvas>
+<div>
+<h1>She turns all the way round</h1>
+<p>Built from your second video: she floats, opens her arms, spins twice, and her hair follows a moment later. Drag across her to turn her yourself.</p>
 <div class="controls">
-<button id="play" aria-pressed="true">Dance</button>
-<label for="angle">Turn her <input type="range" id="angle" min="-34" max="34" step="2" value="0"></label>
-<label><input type="checkbox" id="dark" checked> Darker far side</label>
-<label><input type="checkbox" id="floor" checked> Shadow on the floor</label>
-</div>
-<p style="margin:8px 0 0;font-size:15px">You can also drag across the figures: she turns towards your finger.</p>
+<button id="play">Pause</button>
+<label for="angle">Turn <input type="range" id="angle" min="-180" max="180" step="5" value="0"></label>
+<div class="row"><label><input type="checkbox" id="slow"> Slow motion</label><label><input type="checkbox" id="halo" checked> Gold ring</label></div>
+</div></div>
 </div></section>
-
-<section class="answer"><div>
-<h2>Recommendation: turn the body in code, draw the head from the side</h2>
-<p>The body turns well by calculation. The head does not: a front view that is pushed sideways still looks like a front view. One extra drawing of the head fixes that, is mirrored for the other side, and works with all five expressions.</p>
+<section class="views"><div>
+<h2>Eight sides of the same character</h2>
+<div class="strip" id="strip"></div>
 </div></section>
-
-<section><div>
-<h2>What makes the video look three-dimensional</h2>
-<div class="cols">
-<div><h3>She turns, she does not slide</h3><p>About 30 to 35° to each side (estimate), held for roughly 3/8 of a second, with a short front view between.</p></div>
-<div><h3>Near things cover far things</h3><p>The far arm goes behind the waist, the near leg crosses in front, and the far hair tail becomes a narrow strip behind the head.</p></div>
-<div><h3>The head is a different drawing</h3><p>One ear shows, the far eye is narrower, and the fringe hangs over the far side of the face.</p></div>
-<div><h3>Only a few drawings are needed</h3><p>The dance mostly holds three views: front, right and left. The change between them is quick.</p></div>
-</div></div></section>
-
-<section class="light"><div>
-<h2>All the methods compared</h2>
-<div class="cols" id="list"></div>
-</div></section>
-
-<section><div>
-<h2>Plan, one round at a time</h2>
+<section class="light"><div class="cols">
+<div><h2>Still different from the video</h2>
+<ul>
+<li>The side and back of the head are first drawings and need refining.</li>
+<li>The head changes between four drawings: front, turned, side and back. In slow motion you can see the steps.</li>
+<li>In the video she folds her hands at the start of the spin. Here her arms stay down.</li>
+<li>The chain on her dress, the white flash and the window scenery are left out.</li>
+</ul></div>
+<div><h2>Next rounds</h2>
 <ol>
-<li><b>Turned body in the avatar.</b> Depth for shoulders, hips, arms, legs and hair. The dance is replaced by the turning step above. Done when 12 drawings of one cycle match the video in order and overlap.</li>
-<li><b>Head from the side.</b> The drawing here is a first version. Refine fringe, ear and hairline against enlarged video frames, with every expression and blink.</li>
-<li><b>In-between view.</b> A half-turned head, so that the change from front to side is not a jump. Only if you notice the jump.</li>
-<li><b>Turned clap and pray, and standing.</b> Small turns of 10 to 15°, so she is never completely flat.</li>
-<li><b>She reacts to you.</b> Eyes first, then head, then body turn towards your finger. In the planned Android app, tilting the phone could do the same; a page inside Claude cannot read the tilt.</li>
-</ol>
-<p style="margin-top:18px">Limit: this reaches about 35° to each side. A full spin needs side and back views, which neither the picture nor the video shows, so they would be invented.</p>
+<li>Move the turning body into the avatar, with Float and Spin as new moves.</li>
+<li>Rebuild the dance, clap and pray on the turning body.</li>
+<li>Refine the head from the side and back, and add in-between drawings if the steps bother you.</li>
+<li>Let her turn towards your finger.</li>
+</ol></div>
 </div></section>
-
 <script src="avatar-turn.js"></script>
 <script>
 {
-const kinds = [['now','Today','Always seen from the front'],['slide','1. Sliding layers','Face, hair and pendant shift a little'],['round','2. Body with depth','Body turns, front head pushed along'],['drawn','3. Depth + drawn head','Body turns, head has its own drawing']];
-const four = $('four'), X0 = 4, CW = 184, CH = 256;
-four.innerHTML = kinds.map(([k,n,d]) => `<figure class="${k==='drawn' ? 'pick' : ''}"><canvas id="c-${k}" width="${CW}" height="${CH}" role="img" aria-label="Avatar: ${n}"></canvas><figcaption><span class="name">${n}</span>${d}</figcaption></figure>`).join('');
-$('list').innerHTML = [
- ['1. Sliding layers','Small job','Good for looking around by a few degrees. The body stays flat, so it does not match the video.'],
- ['2. Body with depth','Medium job','Real overlap and a turned outline, at any angle. The head stays the weak point.'],
- ['3. Depth + drawn head','Medium job','Closest to the video. Keeps the joints, expressions, wind and one-file page. Each new hairstyle or hat needs a second head drawing.'],
- ['4. Every view drawn separately','Large job','Could look best in a still. Every move, sleeve and hand must be redrawn per view, and moves become fixed. Not built here.'],
- ['5. 3D model shown as pixels','Large job','Turns all the way round. You rejected a 3D version because it looked bad, and the face would have to be matched again. Not built here.'],
- ['6. Pictures cut from the video','Small job','Exact copy of those moves only: no new moves, separate expressions or talking. The artwork is not ours to reuse. Not built here.']
-].map(([n,s,t]) => `<div class="scale"><h3>${n}</h3><b>${s}</b><p>${t}</p></div>`).join('');
+const BW = 200, BH = 300, TOP = 26, rgb = pal.map(c => new Uint32Array(new Uint8Array(c).buffer)[0]), SHADE = new Uint32Array(new Uint8Array([88,69,152,255]).buffer)[0];
+method = 'drawn';
+/* One picture: floor shadow, far half of the ring, the avatar, near half of the ring */
+const compose = (name, T, t, lid, rise, halo) => {
+  draw(t,lid,breathAt(t),'smile',name,T);
+  const yaw = name==='spin' ? spinYaw(T) : T, im = new ImageData(BW,BH), dots = new Uint32Array(im.data.buffer);
+  const half = 27-rise*.9; for (let y=284;y<296;y++) for (let x=0;x<BW;x++) if (((x-100)/half)**2+((y-290)/5)**2<1) dots[y*BW+x] = SHADE;
+  const circle = front => {if (!halo) return; const level = new Uint8Array(BW*BH), near = new Float32Array(BW*BH).fill(-99);
+    ring(yaw,front,(x,y,c,l) => {y += TOP-round(rise*.4); if (x<0||y<0||x>=BW||y>=BH) return; const i = y*BW+x; if (l>=level[i]){level[i] = l; dots[i] = rgb[c]}})};
+  circle(false);
+  for (let y=0;y<H;y++){const q = y+TOP+6-round(rise); if (q>=0&&q<BH) for (let x=0;x<W;x++){const c = buf[y*W+x]; if (c) dots[q*BW+x] = rgb[c]}}
+  circle(true); return im};
+const strip = [[0,'Front'],[45,'45°'],[90,'Side'],[135,'135°'],[180,'Back'],[-135,'225°'],[-90,'Side'],[-45,'315°']];
+$('strip').innerHTML = strip.map(([,n],i) => `<figure><canvas id="s${i}" width="130" height="256"></canvas>${n}</figure>`).join('');
+strip.forEach(([a],i) => {const im = compose('round',a,1,'',6,false); $('s'+i).getContext('2d').putImageData(im,-35,-24)});
 
-/* Every drawing is kept after its first use, so four figures stay smooth on a phone */
-const kept = new Map(), colours = pal.map(c => new Uint32Array(new Uint8Array(c).buffer)[0]), DARK = new Uint32Array(new Uint8Array([72,56,128,255]).buffer)[0], STEPS = 18;
-const picture = (kind, step, angle) => {
-  const key = [kind,step,angle,$('dark').checked,$('floor').checked].join(); if (kept.has(key)) return kept.get(key);
-  method = kind; shading = $('dark').checked;
-  if (step===null) draw(1,'',.3,'smile','angle',angle/YAW); else {const T = step/12; draw(1+.4*sin(2*PI*step/STEPS),step===8||step===17 ? 'shut' : '',.3,'smile',kind==='now' ? 'dance' : 'turn',T)}
-  const im = new ImageData(CW,CH), dots = new Uint32Array(im.data.buffer);
-  if ($('floor').checked){const [a,b] = ['L','R'].map(n => skeleton.legs[n].now[2][0]), mid = (a+b)/2, half = abs(a-b)/2+17; for (let y=236;y<248;y++) for (let x=X0;x<X0+CW;x++) if (((x-mid)/half)**2+((y-241)/5)**2<1) dots[y*CW+x-X0] = DARK}
-  for (let y=0;y<CH;y++) for (let x=0;x<CW;x++){const c = buf[y*W+x+X0]; if (c) dots[y*CW+x] = colours[c]}
-  if (kept.size>400) kept.clear(); kept.set(key,im); return im};
-let playing = !matchMedia('(prefers-reduced-motion:reduce)').matches, step = 0, last = 0, angle = 0;
-const show = () => {for (const [k] of kinds) $('c-'+k).getContext('2d').putImageData(picture(k,playing ? step : null,angle),0,0)};
-const mark = () => {$('play').setAttribute('aria-pressed',playing); $('play').textContent = playing ? 'Pause' : 'Dance'};
-const tick = ms => {if (!playing) return; requestAnimationFrame(tick); if (ms-last<80) return; last = ms; step = (step+1)%STEPS; show()};
-const turnTo = a => {playing = false; angle = max(-YAW,min(YAW,2*round(a/2))); $('angle').value = angle; mark(); show()};
-$('play').onclick = () => {playing = !playing; if (!playing){angle = +$('angle').value} mark(); show(); if (playing) requestAnimationFrame(tick)};
+let playing = !matchMedia('(prefers-reduced-motion:reduce)').matches, clock = 0, last = 0, angle = 0;
+const big = $('big').getContext('2d');
+const show = () => {const s = clock%SPIN, lid = [2.2,3.35,4.75].some(q => abs(s-q)<.07) ? 'shut' : ''; big.putImageData(playing ? compose('spin',clock,clock,lid,7+4*sin(2*PI*clock/SPIN*3),$('halo').checked) : compose('round',angle,1,'',7,$('halo').checked),0,0)};
+const tick = ms => {if (!playing) return; requestAnimationFrame(tick); if (ms-last<62) return; clock += min(.12,(ms-last)/1000)*($('slow').checked ? .25 : 1); last = ms; show()};
+const mark = () => {$('play').textContent = playing ? 'Pause' : 'Play'};
+const play = on => {playing = on; mark(); if (on){last = performance.now(); requestAnimationFrame(tick)}};
+const turnTo = a => {angle = wrap(5*round(a/5)); $('angle').value = angle; if (playing) play(false); show()};
+$('play').onclick = () => {if (playing) turnTo(spinYaw(clock)); else play(true)};
 $('angle').oninput = e => turnTo(+e.target.value);
-$('dark').onchange = $('floor').onchange = show;
-let held = false; const follow = e => {const f = e.target.closest('figure'); if (!f) return; const r = f.getBoundingClientRect(); turnTo(((e.clientX-r.left)/r.width-.5)*2.4*YAW)};
-four.onpointerdown = e => {held = true; follow(e)}; four.onpointermove = e => {if (held) follow(e)}; addEventListener('pointerup',() => held = false); addEventListener('pointercancel',() => held = false);
-if (!playing) angle = YAW, $('angle').value = YAW;
-mark(); show(); if (playing) requestAnimationFrame(tick);
+$('halo').onchange = show; 
+let from = null; $('big').onpointerdown = e => {from = [e.clientX,playing ? spinYaw(clock) : angle]; $('big').setPointerCapture(e.pointerId)};
+$('big').onpointermove = e => {if (from && (abs(e.clientX-from[0])>4 || !playing)) turnTo(from[1]+(e.clientX-from[0])/$('big').clientWidth*300)};
+$('big').onpointerup = $('big').onpointercancel = () => from = null;
+if (!playing) turnTo(45); mark(); show(); if (playing) play(true);
 }
 </script>
 </body>
