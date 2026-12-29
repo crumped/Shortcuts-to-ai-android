@@ -26,13 +26,12 @@ Studio artifact: slug `352fd613-fc72-431e-82cb-ea1bfe88a6ac`, https://claude.ai/
 ## State
 
 - Round 1 (silhouette, hands): kept, 4.9 against 4.1 for the version before. Judge's picture script: same poses for both versions, names shuffled.
-- **Next, round 2, the head and hair tones.** From the judge, H = head height:
-  1. Hair colours warm silver, dark to light: #2e2030 (outline only) #58494d #706669 #a99e9f #cec6c7 #f2ebe6 #fbf6f6.
-  2. Fringe: one unbroken light patch 0.25 to 0.30 H wide, only 5 to 7 dark strand lines at the outer thirds and the lower edge, edge nearly straight at 0.60 to 0.62 H with teeth of at most 0.03 H, no centre spike, shadow of 1 to 2 px under it, no red cross.
-  3. Tails: both the same recipe, about 50% light, 30% mid, 20% dark; 5 to 6 long locks with 1 px lines between; 4 to 5 broad points at the end; root against the veil in every pose, no gap to the chin.
-  4. Eyes: 0.09 to 0.10 H tall, 0.19 to 0.21 H wide, flat lash bar of 2 px, one highlight pixel, no blush bars. The owner has complained about eyes at 45 degrees and in the spin: check those first.
-  5. Skin #f8e2d6, light #fdeae0, shadow #cab5aa, deep #a8948a; shade under fringe, along the jaw, on the neck. Mouth a soft line, no stray pixel in the spin.
-- Then, round 3, black cloth: ramp #131016 #1e1c23 #27242b #3e3a3d, no dither, 6 to 8 diagonal folds in place of straight seams, veil sides wider with a light edge, visible behind the arms to the elbow; pale collar with 2 to 3 folds.
-- Then, round 4: boots with lace panel, heel, thick sole; tights darker (#4e3a35) with a knee highlight.
-- Known flaws: the open hand in clapping is seen edge-on; at 90 degrees the tail covers most of the head.
+- Round 2 (hair, eyes, face): kept, 5.3 against 4.6. Afterwards the far eye at 45 degrees was fixed (`aside` in the face paint moves it in), not judged yet.
+- **Next, round 3, black cloth and veil** (H = head height):
+  1. Four cool tones #101018 #1c1c24 #2c2c36 #44444e at about 25/40/25/10%, no dither, no brown.
+  2. Shadow band under the bust 0.08 H high, 3 to 4 diagonal folds at the waist, 3 folds per sleeve from the elbow, in place of straight seams.
+  3. Veil: 3 to 4 long folds and one edge light, band in front 0.06 to 0.08 H; in the dance it swings out behind the shoulder; visible behind the arms to the elbow.
+  4. Broken grey-blue edge light (#505860) on the outer edges of sleeves, legs and boots, about 40% of the outline.
+- Then, round 4, legs and boots: light tone only on the front of the thigh, ending in a point at the knee; below the knee base #482c28, shade #382828, one shin streak; knee shadow 0.05 H; ankle 0.24 H, calf 0.35 H. Boots: shaft 0.28 H, foot 0.46 H, lace strip of 5 to 6 light pixels (#50545c) in place of rings, sole 0.05 H, toe light #3c444c.
+- Then, round 5: tail ends as 4 to 6 wedges with loose strands, at most 4 unbroken dark lines per tail; open hand in clapping turned to the viewer; at 90 degrees the tail hides less of the head.
 - Dropped ideas: none yet

@@ -7,8 +7,8 @@ const HAIR = [[15,0,1,1],[16.4,7,7,8],[20,12.4,12.2,13.6],[27,15.4,14.8,17],[35,
 const HOOD = [[12.4,0,0,3],[13.6,8.4,7,11],[17,14.2,12,17],[23,17.8,15,20],[31,18.9,15.8,21.4],[42,19,15.8,21.4],[52,19.6,15,20.6],[62,21.4,13,19],[70,21.4,11,17.4],[80,17.6,8,17],[92,15.6,6,18],[106,16.4,6,20]];
 const BODY = [[59.4,4.6,3.2,5.4],[63,5,3.4,5.8],[65.4,9,4.2,6.6],[67.4,13.4,5.4,7.6],[70,16.4,7.2,8.4],[74,16.8,11,9.2],[79,15.8,14,9.2],[84,13.4,12.4,9],[90,10.8,9.2,8.4],[97,10.2,8.2,8.2],[104,13.8,9.2,10.8],[110,17.4,10.4,13.4],[119,21.4,12,16.8],[127,22.8,13.2,17.2],[136,23.4,13.8,17],[145,23.6,14,17]];
 /* Fringe: [from, to, angle of the tip, height of the tip] */
-const LOCKS = [[-10,9,-1,46],[-36,-9,-20,42],[8,36,21,42],[-60,-34,-46,43],[34,60,46,43],[-86,-58,-71,53],[58,86,71,53]];
-const fringeAt = u => {let y = 37.6, w = 0; for (const [a,b,t,h] of LOCKS) if (u>a&&u<b){const k = 1-(u<t ? (t-u)/(t-a) : (u-t)/(b-t)), q = 37.6+(h-37.6)*k**.75; if (q>y){y = q; w = (u-(a+b)/2)/(b-a)*2}} return [abs(u)>=84 ? 60 : y,w]};
+const LOCKS = [[-6,20,5,42.9],[-30,-6,-14,42.1],[20,43,32,41.2],[-55,-30,-46,41.9],[43,60,51,42.6],[-86,-55,-71,53],[57,86,71,53]];
+const fringeAt = u => {let y = 40, w = 0; for (const [a,b,t,h] of LOCKS) if (u>a&&u<b){const k = 1-(u<t ? (t-u)/(t-a) : (u-t)/(b-t)), q = 40+(h-40)*k**.75; if (q>y){y = q; w = (u-(a+b)/2)/(b-a)*2}} return [abs(u)>=84 ? 60 : y,w]};
 const hoodAt = curve([[10,11],[17,10.4],[24,6.4],[34,4],[46,2.6],[56,2.6],[64,-1],[70,-3.6],[110,-4]]);
 const TABLE = new Float32Array(721*4); for (let i=0;i<721;i++){TABLE.set(fringeAt(i/2-180),i*2); TABLE[(721+i)*2] = hoodAt(10+i/5)[0]}
 
@@ -16,27 +16,30 @@ const TABLE = new Float32Array(721*4); for (let i=0;i<721;i++){TABLE.set(fringeA
 const PAINT = `
 if (kind==${KIND.face}){ mat = SKIN; t = l<-.25 ? .56 : l<.02 ? .8 : 1.;
   if (z<0.) t -= .2; else {float s = x<0. ? -1. : 1.; if (y<fringe(degrees(asin(pow(clamp(abs(x)/14.,0.,1.),1.163)))*s).x+1.5) t = .62;
-  float d = abs(x)-6.3, e = y-44.4, open = 1.-blink, wide = mood==2. ? .7 : 0., top = (-2.9-wide+.13*(d+.2)*(d+.2)+(mood==3. ? .3*d+.5 : 0.)+lid*2.1)*open+1.5*blink-.06*d*d*blink, low = 2.7+wide*.5-.1*d*d, ix = x-s*6.3+s*.15-gaze.x, iy = e-.05-gaze.y;
-  if (d>-3.1&&d<3.5&&e>top-1.05&&e<top+.3 || d>2.5&&d<4.3&&e>top-.5&&e<top+.5) {mat = LASH;}
-  else if (open>.4&&e>top&&e<low&&abs(d)<2.75){ if (lid<.6&&pow((ix+.33+s*.15)/.56,2.)+pow(iy+.9,2.)<1.) mat = SHINE; else if (pow(ix/2.2,2.)+pow(iy/(2.85+wide*.5),2.)<1.){mat = IRIS; t = .12+(iy+.4)*.36+(abs(ix)<.9&&iy<1. ? -.3 : 0.);} else mat = WHITE;}
-  else if (open>.4&&e>low&&e<low+.75&&abs(d)<1.9) t = .45;
-  else if (sing>1.5 || mood==2.){ float q = length(vec2(x/(mood==2. ? 1.5 : 2.3),(y-53.6)/(mood==2. ? 1.7 : 1.5))); if (q<1.){mat = LIP; t = q>.62 ? 0. : .5;} }
-  else if (sing>.5 || mood==4.){ if (length(vec2(x/1.5,(y-53.5)/.9))<1.){mat = LIP; t = .5;} }
-  else if (abs(x)<(mood==0. ? 2.1 : 3.)&&abs(y-(mood==1. ? 53.5-.075*x*x : mood==3. ? 53.+.1*x*x : 53.4))<.44){mat = LIP; t = 0.;}
-  if (mat==SKIN){ if (pow((abs(x)-9.)/2.1,2.)+pow(y-50.,2.)<(mood==1. ? 1. : .55)){mat = BLUSH; t = mood==1. ? .4 : 0.;} else if (length(vec2(x-.5,y-49.7))<.75) t = .5;
-    if (mood==3.&&s>0.&&length(vec2(d-1.6,e-4.6))<.7){mat = SHINE;} } }
+  /* narrow, calm eyes under a nearly straight lash bar */
+  /* drawn as an artist would: on the far side of a turned face the eye moves in and gets narrower. aside: turn to the viewer, -1 to 1 */
+  float far = smoothstep(.2,.75,s*aside), ex = 6.4-2.7*far, fit = 1.-.2*far, d = (abs(x)-ex)/fit, e = y-44.5, open = 1.-blink, wide = mood==2. ? .9 : 0., top = (-2.45-wide+.06*(d-.1)*(d-.1)+(mood==3. ? .22*d+.35 : 0.)+lid*1.7)*open+1.2*blink-.05*d*d*blink, low = 2.6+wide*.5-.1*d*d, ix = (x-s*ex)/fit+s*.2-gaze.x, iy = e-.1-gaze.y;
+  if (d>-3.&&d<4.3&&e>top-1.1&&e<top+(d<-2. ? -.45 : .1) || d>3.2&&d<4.4&&e>top-.6&&e<top+1.1*open) {mat = LASH;}
+  else if (open>.4&&e>top&&e<low&&abs(d)<3.4){ if (lid<.6&&abs(ix+.42+s*.05)<.5&&abs(iy+.8)<.5) mat = SHINE; else if (pow(ix/2.15,2.)+pow((iy-.15)/(2.8+wide*.5),2.)<1.){mat = IRIS; t = .2+(iy+.6)*.3+(abs(ix)<.8&&iy<.9 ? -.3 : 0.);} else mat = WHITE;}
+  else if (open>.4&&e>low&&e<low+.7&&abs(d-.4)<1.7) t = .42;
+  else if (sing>1.5 || mood==2.){ vec2 m = vec2(x/(mood==2. ? 1.7 : 3.1),(y-53.4)/(mood==2. ? 1.8 : 1.9)); if (dot(m,m)<1. && (mood==2. || m.y>-.55)){mat = LIP; t = m.y>.25 ? 1. : .5;} }
+  else if (sing>.5 || mood==4.){ if (length(vec2(x/1.7,(y-53.3)/.95))<1.){mat = LIP; t = .5;} }
+  else { float a = abs(x), my = mood==1. ? (a<2.1 ? 53.7 : 52.9) : mood==3. ? (a<1.7 ? 53. : 53.8) : 53.3; if (a<(mood==0. ? 2.1 : 3.2)&&abs(y-my)<.42){mat = LIP; t = 0.;} }
+  if (mat==SKIN){ if (mood==1.&&pow((abs(x)-9.2)/1.9,2.)+pow((y-49.6)/.8,2.)<1.){mat = BLUSH; t = 0.;} else if (length(vec2(x-.5,y-49.6))<.7) t = .55; else if (y>55.6+.02*x*x) t = min(t,.6);
+    if (mood==3.&&s>0.&&length(vec2(d-1.6,e-4.2))<.7){mat = SHINE;} } }
 } else if (kind==${KIND.ear}){ mat = SKIN; t = l<0. ? .42 : .62;
 } else if (kind==${KIND.gold}){ mat = GOLD; t = soft(l,.25,1.);
 } else if (kind==${KIND.chain}){ if (fract(v*9.)>.72) discard; mat = GOLD; t = soft(l,.35,1.);
 } else if (kind==${KIND.ring}){ mat = GOLD; t = soft(l,.05,.8)-.22+.62*pow(abs(cos(radians(v*360.-222.))),5.)+.2*step(.86,fract(v*24.))*step(0.,-n.y*sign(cos(radians(v*360.))));
 } else if (kind==${KIND.bow}){ t = soft(l,.1,.62);
-} else if (kind==${KIND.hair}){ vec2 f = fringe(u); if (y>=f.x) discard; mat = HAIR; if (back) t = .1; else {
-    t = soft(l,.18,.88)+(strands(u/6.5+40.)-.5)*.66-.4*pow(abs(f.y),4.)*smoothstep(22.,38.,y)-.1*exp(-pow((y-27.+4.*cos(radians(u)))/2.2,2.));
-    if (z>0.&&(abs(x+9.)<.75&&y>28.4&&y<34.6||abs(x+9.)<1.9&&y>30.2&&y<31.7)){mat = PIN; t = y<31.7 ? 1. : .5;} }
+} else if (kind==${KIND.hair}){ vec2 f = fringe(u); if (u*aside>0.&&abs(u)>46.) f.x = min(f.x,mix(60.,40.6,smoothstep(.25,.6,abs(aside)))); if (y>=f.x) discard; mat = HAIR; if (back) t = .1; else {
+    /* one large light patch, calm sides, few dark lines that grow from the edge upwards */
+    float a = abs(u), k = f.x-y; t = a<34. ? .8 : a<62. ? .66 : .52; if (abs(u+6.)<29.&&y>20.+6.*strands(u/7.+3.)&&y<39.-13.*strands(u/5.5+20.)) t = .97; if (l<-.15) t -= .16; if (z<-2.) t -= .1;
+    float g = 9.; g = min(g,k<20. ? abs(u+31.+k*.25) : 9.); g = min(g,k<9. ? abs(u+7.+k*.2) : 9.); g = min(g,k<13. ? abs(u-21.-k*.2) : 9.); g = min(g,k<22. ? abs(u-44.-k*.25) : 9.); g = min(g,k<24. ? abs(u+56.+k*.2) : 9.); g = min(g,k<26. ? abs(u-59.) : 9.); g = min(g,abs(a-79.)); if (z>-3.&&g<1.9) t = k<5. ? .3 : .42; }
 } else if (kind==${KIND.tuft}){ mat = HAIR; t = .95;
 } else if (kind==${KIND.hood}){ float c = hood(y); if (z>=c || y>103.+3.*strands(u/9.)) discard; if (back) t = .04; else { float k = z<3. ? (strands(u/13.+9.)-.5)*.5*smoothstep(34.,58.,y)+.16*exp(-pow((y-21.)/5.,2.)-pow((abs(u)-60.)/34.,2.)) : 0.; t = z>c-1.3&&y<62. ? .42 : soft(l,.1,.52)+k; }
 } else if (kind==${KIND.body}){ bool front = z>0.; if (y>143.-1.3*strands(u/14.) || front && abs(abs(x)-13.)<(y-131.)*.13) discard; if (back) {t = .02;} else {
-    bool skin = front&&y>61.6&&y<73.2-.035*x*x&&abs(x)<12.4; if (skin){mat = SKIN; t = y<63.6 ? .55 : l<.1 ? .6 : l<.45 ? .8 : 1.;}
+    bool skin = front&&y>61.6&&y<73.2-.035*x*x&&abs(x)<12.4; if (skin){mat = SKIN; t = y<64.4 ? .42 : y<65.6 ? .62 : l<.1 ? .6 : l<.45 ? .8 : 1.; if (y>66.&&abs(abs(x)-2.2-(y-66.)*.9)<.42&&y<69.4) t = .6;}
     else {t = y<61.8 ? .15 : soft(l,.02,.5)+(y>99. ? (strands(u/11.+3.)-.5)*.26*smoothstep(99.,120.,y) : 0.);
       float seam = 5.4+.09*abs(y-96.); if (front&&y>76.&&abs(abs(x)-seam)<.55) t -= .2; if (front&&y>84.&&y<108.&&abs(x)<1.7&&fract(y/3.2+abs(x)*.22)<.32) t += .3;                       // seams and laces
       if (front&&abs(y-(118.+.55*x))<.55&&x>-9.&&x<14.) t += .14; if (y>140.&&y<141.2) t += .14;
@@ -44,7 +47,9 @@ if (kind==${KIND.face}){ mat = SKIN; t = l<-.25 ? .56 : l<.02 ? .8 : 1.;
 } else if (kind==${KIND.sleeve}){ if (back) t = .03; else t = soft(l,.02,.5)+(strands(u/24.+v*2.+seed*7.)-.5)*.3*smoothstep(.25,.7,v)+(v>.95 ? .16 : 0.);
 } else if (kind==${KIND.arm} || kind==${KIND.hand}){ mat = SKIN; t = l<-.2 ? .42 : l<.15 ? .62 : l<.4 ? .8 : 1.;
   if (kind==${KIND.hand}&&abs(seed)>.5&&abs(seed)<4.5&&v>.2&&abs(n.z)<.88){float c = cos(radians(u))*sign(seed); if (c<-.45&&abs(seed)<3.5||c>.45&&abs(seed)>1.5) t = .1;}                                  // the line between two fingers
-} else if (kind==${KIND.tail}){ mat = HAIR; t = soft(l,.2,.84)+(strands(u/22.+seed*5.+60.+v)-.5)*.72-(v<.05 ? .3 : 0.)-hash(seed*3.+1.)*.3-.16*smoothstep(.7,1.,v);
+} else if (kind==${KIND.tail}){ mat = HAIR; /* seed is the tone of the lock, the same in both tails */
+  t = seed+.08*smoothstep(-.2,.6,l)-.13*smoothstep(0.,-.6,l)-(v<.045 ? .3 : 0.)-.1*smoothstep(.8,1.,v);
+  float w = mod(u+seed*400.+sin(v*6.+seed*20.)*16.,72.)-36.; if (abs(w)<11.&&v>.06+.2*hash(floor(u/72.)+seed*50.)&&v<.82) t -= .34; else if (w>9.&&w<22.) t += .1;
 } else if (kind==${KIND.tights}){ mat = TIGHTS; t = soft(l,.04,.86)-.1; if (v>.2&&v<.245) {mat = DRESS; t = soft(l,.02,.5);} else if (v<=.2) t += .1;
 } else if (kind==${KIND.shaft}){ t = soft(l,.02,.52); float s = fract(v*4.6); if (s<.2) t += .16; else if (s<.32) t -= .2; if (sin(radians(u))>.6&&s<.2) t += .16;
 } else if (kind==${KIND.foot}){ t = soft(l,.03,.6);
@@ -66,7 +71,7 @@ function makeCharacter(){
   const chains = [0,1].map(() => put(new Shape(16,5,KIND.chain)));
   /* Hair tails: a bundle of locks each: [sideways, outwards, thickness, length] */
   const BUNDLE = [[0,-.1,.6,.97],[-.62,.4,.5,.9],[.62,.42,.47,.98],[0,.78,.42,.84],[.86,-.3,.42,.88],[-.86,-.3,.42,1.02],[.1,-.8,.4,.8],[.42,.8,.3,1.04],[-.45,.86,.27,.93]];
-  const tails = [-1,1].map(s => ({s,nodes:null,locks:BUNDLE.map((b,i) => put(new Shape(22,11,KIND.tail,i+(s>0 ? 9 : 1))))}));
+  const TONE = [.58,.88,.92,.76,.68,.62,.42,.96,.74], tails = [-1,1].map(s => ({s,nodes:null,locks:BUNDLE.map((b,i) => put(new Shape(22,11,KIND.tail,TONE[i])))}));
   /* Hand: x across the palm, y to the fingertips, z out of the palm. Fingers: index, middle, ring, little, then the thumb */
   const palmShape = () => {const s = tube(new Shape(12,13,KIND.hand),along([[0,-1,0],[0,1,0],[0,3.4,0],[0,5.6,0],[0,7.2,0]],12),along([[1.7],[2],[3],[3.5],[2.9]],12).map(q => q[0]),[1,0,0],along([[1.5],[1.5],[1.5],[1.2],[.7]],12).map(q => q[0])); s.fixed = true; return s};
   const FINGERS = [[2.7,6,6.9],[.95,6.5,7.9],[-.85,6.3,7.3],[-2.55,5.5,5.7]];
@@ -85,8 +90,8 @@ function makeCharacter(){
   const joint = (a, c, l1, l2, pole) => {const v = V.sub(c,a), d = clamp(V.len(v),abs(l1-l2)+.5,l1+l2-.05), u = V.unit(v), k = (l1*l1+d*d-l2*l2)/(2*d), h = sqrt(max(0,l1*l1-k*k)), p = V.unit(V.sub(pole,V.mul(u,V.dot(pole,u)))); return [V.add(a,V.add(V.mul(u,k),V.mul(p,h))),V.add(a,V.mul(u,d))]};
   const UP = 26, FORE = 25.5, THIGH = 52.2, SHIN = 52.2, state = {yaw:null,lag:0,lagV:0,skirt:0,skirtV:0}; let bones = {};
   /* Hair at rest, in the space of the head: distance from the middle and height */
-  const HANG = [[14.6,27],[19.5,24],[25,27.5],[29,38],[31.5,52],[33.5,67],[34.5,83],[34,99],[31.5,114],[28,128]], THICK = [3,7,10.4,12.4,13.8,14.8,15,14.4,12.6,9];
-  const hang = (s,i,H) => Mat.at(H,[s*HANG[i][0],HANG[i][1],-4-i*2.1-(i>1 ? 3 : 0)]);
+  const HANG = [[14.4,30],[17.5,28],[21.5,31.5],[25.5,41],[28.5,54],[31.5,68],[33.5,84],[33.5,99],[31.5,114],[28,128]], THICK = [3,7,10.4,12.4,13.8,14.8,15,14.4,12.6,9];
+  const hang = (s,i,H) => Mat.at(H,[s*HANG[i][0],HANG[i][1],-7-i*2.1]);
 
   /* Places everything for a pose. dt: time since the last call, for hair and cloth; 0 puts them at rest */
   function place(P, dt, t){
@@ -127,10 +132,10 @@ function makeCharacter(){
     tails.forEach(q => {const n = HANG.length, rest = HANG.map((_,i) => hang(q.s,i,head)), seg = rest.map((p,i) => i ? V.len(V.sub(p,rest[i-1])) : 0); if (!q.nodes) q.nodes = rest.map(p => ({p,o:p}));
       for (let k=dt;k>1e-6;k-=1/60){const h = min(k,1/60); q.nodes.forEach((a,i) => {if (i<2){a.o = a.p = rest[i]; return} const f = i/(n-1), wind = P.wind*(1.2+sin(t*1.5-f*3+q.s))*f*f*1.25, vel = V.mul(V.sub(a.p,a.o),1-.055-.03*f), pull = lerp(.17,.018,f**.6)*(1-.55*speed); let p = V.add(a.p,vel); p = V.add(p,V.mul(V.sub(rest[i],p),pull)); p[0] += wind*h*2.4; p[1] += 24*h*h*60*f*.12; a.o = a.p; a.p = p});
         for (let it=0;it<4;it++) for (let i=2;i<n;i++){const a = q.nodes[i-1], c = q.nodes[i], v = V.sub(c.p,a.p), l = V.len(v)||1, e = (l-seg[i])/l; if (i===2) c.p = V.sub(c.p,V.mul(v,e)); else {c.p = V.sub(c.p,V.mul(v,e*.6)); a.p = V.add(a.p,V.mul(v,e*.4))}}
-        q.nodes.forEach((a,i) => {if (i<2) return; const c = Mat.at(root,[0,a.p[1]-P.y,-2]), dx = a.p[0]-c[0], dz = a.p[2]-c[2], r = hypot(dx,dz)||1, least = 24+min(5,i); if (r<least){a.p = [c[0]+dx/r*least,a.p[1],c[2]+dz/r*least]}})}
+        q.nodes.forEach((a,i) => {if (i<2) return; const c = Mat.at(root,[0,a.p[1]-P.y,-2]), dx = a.p[0]-c[0], dz = a.p[2]-c[2], r = hypot(dx,dz)||1, least = 20+min(8,i*1.3); if (r<least){a.p = [c[0]+dx/r*least,a.p[1],c[2]+dz/r*least]}})}
       const pts = q.nodes.map(a => a.p), c = Mat.at(head,[0,42,-2]);
-      q.locks.forEach((s,j) => {const [ox,oz,th,len] = BUNDLE[j], sp = [], rr = []; for (let i=0;i<n;i++){const p = pts[i], out = V.unit([p[0]-c[0],0,p[2]-c[2]]), across = [out[2],0,-out[0]], open = step(i,0,3.2), W = THICK[i], sway = i*.12*sin(t*2+j*1.7+i*.5); sp.push(V.add(p,V.add(V.mul(across,ox*W*open*.72+sway),V.mul(out,oz*W*open*.62)))); rr.push([W*(1-(1-th)*open)*(j ? 1 : .95)])}
-        const cut = min(1,len), f = curve(sp.map((p,i) => [i,...p])), g = curve(rr.map((p,i) => [i,...p])), P2 = [], R2 = []; for (let i=0;i<22;i++){const u = i/21; P2.push(f(u*cut*(n-1))); R2.push(g(u*cut*(n-1))[0]*(1-step(u,.8-.05*(j%3),1)*.95))} tube(s,P2,R2,[c[2]-pts[4][2],0,pts[4][0]-c[0]],.8)})});
+      q.locks.forEach((s,j) => {const [ox,oz,th,len] = BUNDLE[j], sp = [], rr = []; for (let i=0;i<n;i++){const p = pts[i], out = V.unit([p[0]-c[0],0,p[2]-c[2]]), across = [-q.s*out[2],0,q.s*out[0]], open = step(i,0,3.2), W = THICK[i], sway = i*.12*sin(t*2+j*1.7+i*.5); sp.push(V.add(p,V.add(V.mul(across,ox*W*open*.72+sway),V.mul(out,oz*W*open*.62)))); rr.push([W*(1-(1-th)*open)*(j ? 1 : .95)])}
+        const cut = min(1,len), f = curve(sp.map((p,i) => [i,...p])), g = curve(rr.map((p,i) => [i,...p])), P2 = [], R2 = []; for (let i=0;i<22;i++){const u = i/21; P2.push(f(u*cut*(n-1))); R2.push(g(u*cut*(n-1))[0]*(1-step(u,.8-.05*(j%3),1)*.74))} tube(s,P2,R2,[c[2]-pts[4][2],0,pts[4][0]-c[0]],.8)})});
     const big = P.ring; ring.on = big>.05; ring.matrix = Mat.mul(Mat.move(0,P.y*.6+70*(1-big),-17*(1-abs(sin(P.ringYaw*rad)))),Mat.mul(Mat.yaw(P.ringYaw),[big,0,0,0, 0,big,0,0, 0,0,big,0]));
     bones = {arms:arms.map(a => a.now),legs:legs.map(l => l.now),spine:[Mat.at(pelvis,[0,104,0]),Mat.at(chest,[0,92.3,0]),Mat.at(chest,[0,60,-2]),Mat.at(skull,[0,18,-2])],tails:tails.map(q => q.nodes.map(a => a.p)),frames:{root:ground,pelvis,chest,head:skull}};
   }
