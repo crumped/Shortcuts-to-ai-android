@@ -160,7 +160,7 @@ The owner said the head test looks promising and asked for the full scope. It is
 
 ### Next steps
 
-1. Get the owner's opinion on `next/`, and ask whether it replaces the old avatar.
+1. Follow [PLAN.md](PLAN.md) and [LOOP.md](LOOP.md): the owner said `next/` looks dated and wants work in the background, with an editor in `studio/`.
 2. Correct what the owner names. Ideas: finer hair ends, eyes closer to the videos.
 3. Later: talking without a move, wave, nod.
 

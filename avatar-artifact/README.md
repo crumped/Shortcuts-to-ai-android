@@ -35,6 +35,7 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: sta
 | 19 | Eyes when she is turned. Iris no wider than from the front, lash joined to the eye, shine inside the iris, in the turned, half-turned and side views |
 | 20 | Head test for a new way of drawing, in [head-test](head-test): a hidden 3D model reduced to pixel art, next to the current avatar. `model.js` holds the model and the drawing, `current.png` is a recording of the current avatar at 72 angles and during the spin. The avatar itself is unchanged |
 | 21 | The whole avatar in the new way, in [next](next): full body, all seven moves, five expressions, hair and cloth that swing, gold ring, floor shadow and sparkles. `engine.js` draws, `character.js` is her shape and clothes, `moves.js` holds the moves. Compared with both videos after each step. `tools/check-next.js` checks it. The avatar in `index.html` is unchanged |
+| 22 | [PLAN.md](PLAN.md) with improvements, checks, tools and how such models are made now; [LOOP.md](LOOP.md) with the rules for work in the background; the [studio](studio), a page to turn and pose her, chain poses, leave notes and follow the rounds. `tools/build-studio.sh` puts its files together, `tools/check-studio.js` checks it |
 | Later | Talking mouth without a move, wave, nod |
 
 ## Measurements

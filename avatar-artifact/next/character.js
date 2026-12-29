@@ -79,7 +79,7 @@ function makeCharacter(){
 
   /* Places everything for a pose. dt: time since the last call, for hair and cloth; 0 puts them at rest */
   function place(P, dt, t){
-    const root = Mat.mul(Mat.move(P.x,P.y,0),Mat.yaw(P.yaw)), pelvis = Mat.mul(root,Mat.about([0,104,0],Mat.roll(P.hip),Mat.yaw(P.hipYaw))), chest = Mat.mul(pelvis,Mat.about([0,92.3,0],Mat.roll(P.waist),Mat.yaw(P.twist),Mat.pitch(P.bow))), head = Mat.mul(chest,Mat.about([0,60,-2],Mat.yaw(P.head[0]),Mat.roll(P.head[2]),Mat.pitch(P.head[1])));
+    const root = Mat.mul(Mat.move(P.x,P.y,P.z||0),Mat.yaw(P.yaw)), pelvis = Mat.mul(root,Mat.about([0,104,0],Mat.roll(P.hip),Mat.yaw(P.hipYaw))), chest = Mat.mul(pelvis,Mat.about([0,92.3,0],Mat.roll(P.waist),Mat.yaw(P.twist),Mat.pitch(P.bow))), head = Mat.mul(chest,Mat.about([0,60,-2],Mat.yaw(P.head[0]),Mat.roll(P.head[2]),Mat.pitch(P.head[1])));
     const b = P.breath, yaw = P.yaw, hYaw = P.yaw+P.twist+P.hipYaw+P.head[0];
     if (state.yaw===null || !dt){state.yaw = yaw; state.lag = state.skirt = hYaw; state.lagV = state.skirtV = 0; tails.forEach(q => {q.nodes = null}); arms.forEach(a => {a.cuff = null})}
     const turn = yaw-state.yaw, jump = abs(turn)>180 ? round(turn/360)*360 : 0; state.lag += jump; state.skirt += jump; state.yaw = yaw; const speed = dt ? clamp(abs(turn-jump)/dt/560) : 0; state.speed = speed;
@@ -121,9 +121,9 @@ function makeCharacter(){
       q.locks.forEach((s,j) => {const [ox,oz,th,len] = BUNDLE[j], sp = [], rr = []; for (let i=0;i<n;i++){const p = pts[i], out = V.unit([p[0]-c[0],0,p[2]-c[2]]), across = [out[2],0,-out[0]], open = step(i,0,3.2), W = THICK[i], sway = i*.12*sin(t*2+j*1.7+i*.5); sp.push(V.add(p,V.add(V.mul(across,ox*W*open*.72+sway),V.mul(out,oz*W*open*.62)))); rr.push([W*(1-(1-th)*open)*(j ? 1 : .95)])}
         const cut = min(1,len), f = curve(sp.map((p,i) => [i,...p])), g = curve(rr.map((p,i) => [i,...p])), P2 = [], R2 = []; for (let i=0;i<22;i++){const u = i/21; P2.push(f(u*cut*(n-1))); R2.push(g(u*cut*(n-1))[0]*(1-step(u,.8-.05*(j%3),1)*.95))} tube(s,P2,R2,[c[2]-pts[4][2],0,pts[4][0]-c[0]],.8)})});
     const big = P.ring; ring.on = big>.05; ring.matrix = Mat.mul(Mat.move(0,P.y*.6+70*(1-big),-17*(1-abs(sin(P.ringYaw*rad)))),Mat.mul(Mat.yaw(P.ringYaw),[big,0,0,0, 0,big,0,0, 0,0,big,0]));
-    bones = {arms:arms.map(a => a.now),legs:legs.map(l => l.now),spine:[Mat.at(pelvis,[0,104,0]),Mat.at(chest,[0,92.3,0]),Mat.at(chest,[0,60,-2]),Mat.at(head,[0,18,-2])],tails:tails.map(q => q.nodes.map(a => a.p))};
+    bones = {arms:arms.map(a => a.now),legs:legs.map(l => l.now),spine:[Mat.at(pelvis,[0,104,0]),Mat.at(chest,[0,92.3,0]),Mat.at(chest,[0,60,-2]),Mat.at(head,[0,18,-2])],tails:tails.map(q => q.nodes.map(a => a.p)),frames:{root,pelvis,chest,head}};
   }
   /* Feet that turn with the body become places in the scene, so two moves can be mixed */
-  const settle = P => {const root = Mat.mul(Mat.move(P.x,P.y,0),Mat.yaw(P.yaw)); return {...P,foot:P.foot.map(f => f.local ? {...f,local:false,at:Mat.at(root,f.at),yaw:(f.yaw||0)+P.yaw} : f)}};
+  const settle = P => {const root = Mat.mul(Mat.move(P.x,P.y,P.z||0),Mat.yaw(P.yaw)); return {...P,foot:P.foot.map(f => f.local ? {...f,local:false,at:Mat.at(root,f.at),yaw:(f.yaw||0)+P.yaw} : f)}};
   return {parts,settle,place,state,get bones(){return bones},lengths:{UP,FORE,THIGH,SHIN}};
 }
