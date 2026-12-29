@@ -77,7 +77,8 @@ Measure proportions in rounds 1 and 2. In the first avatar the face and body wid
 - **Changing arm positions:** hide the change behind a short flash instead of bending one drawing into another.
 - **Never bend the drawing with smooth waves to make a move.** It looks like a magnifier. Use the skeleton in section 5.
 - **Hair and veil** repeat the head's movement about 0.3 s later at the tips.
-- **Speed:** about 12 drawings a second.
+- **Turning:** a flat picture that slides still looks flat. Depth comes from overlap: far arm behind the waist, near leg in front, far hair tail as a strip behind the head. Give each joint a depth and each height of the body an oval. The head needs its own drawings for turned, side and back.
+- **Speed:** about 12 drawings a second, 15 in a fast spin.
 - **Test for longer than a few seconds.** One bug appeared only after 45 drawings.
 
 ## 5. Skeleton
@@ -125,22 +126,25 @@ How the drawing code works and where to change each part is in [README.md](READM
 
 ## 7. Current state
 
-Saved on 28 December 2026, after round 11 of the first avatar (see the rounds table in [README.md](README.md)). It has five expressions, a skeleton with 15 joints, and three moves: clap, dance, pray. The face, body, breathing and dance were corrected after feedback.
+Saved on 29 December 2026, after round 13 of the first avatar (see the rounds table in [README.md](README.md)). It has five expressions and five moves: clap, dance, pray, float, spin. The body turns in depth and can be seen from every side.
 
-Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this link, do not make a new one.
+Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this link, do not make a new one. An earlier test page, https://claude.ai/artifact/W7hVhU6kcyp71mcJZfAtCF, lets you turn her by hand; it is no longer updated.
 
-- The skeleton and the new dance have not been confirmed by the owner yet.
+- The owner has not commented on rounds 12 and 13 yet.
 - The page has been checked in desktop Chromium only, not on a real phone.
+- The side and back of the head are first drawings. The change between head drawings is visible at slow speed.
+- Differences from the second video: hands are not folded at the start of the spin; the dress chain and white flash are left out.
+- The ring and floor shadow appear only in Float and Spin, because the owner asked for a plain background.
 - The boots are 1 to 2 pixels wider than in the reference, so the straps stay visible.
 - The boot tops, lower legs and hairpin shape are guesses, because the picture hides or blurs them.
-- In the video the head and chest turn partly to the side, and the far arm and far hair tail go behind the body. Here she is drawn from the front only.
-- The joint limits are estimates.
+- The joint limits and body depths are estimates.
 
 ### Next steps
 
-1. Get the owner's opinion on the dance in motion, and correct it.
-2. Turn the body. The owner finds the avatar flat compared with the video. A second video sets the goal: a full spin while floating. It is built in [turn-study](turn-study/README.md); get the owner's opinion, then follow the next rounds there.
-3. Later: talking without a move, wave, nod.
+1. Get the owner's opinion on Float, Spin and the turning dance, and correct them.
+2. Round 14: refine the head from the side and back, and add in-between drawings.
+3. Round 15: eyes, head and body turn towards the finger. Dragging moves the view today, so this needs its own switch.
+4. Later: talking without a move, wave, nod.
 
 To continue, attach the reference picture again, and the video if the work is about moves. Neither is stored in the repository. Then write:
 

@@ -8,7 +8,7 @@ To continue this avatar or convert another picture, follow [PICTURE-TO-AVATAR.md
 
 ## Usage
 
-Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: four moves and Joints, five expressions, then Body, Face, Closer, Further, Pause. To change her, tell Claude what looks wrong; it updates the same link.
+Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: stand and five moves, five expressions, then Body, Face, Closer, Further, Joints, Pause. To change her, tell Claude what looks wrong; it updates the same link.
 
 ## Rounds
 
@@ -25,7 +25,11 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: fou
 | 9 | Expressions: calm, smile, surprised, sad, sleepy. Own eyes, mouth and brows, own breathing speed and blinking; the change happens behind a blink |
 | 10 | Moves timed from a video of the same character: clap and sing (1.25 s), dance with hands on hips (1.5 s), pray (2 s). Gold flash between moves; hair and veil follow the head a moment later |
 | 11 | Skeleton: 15 body joints, bones of fixed length, a chain in each tail. Dance rebuilt as a step-touch from joint positions measured in the video. Joints button shows the bones |
-| Next | Move the full turn (float and spin) into the avatar. Built and waiting for feedback in [turn-study](turn-study/README.md). Later: talking mouth without a move, wave, nod |
+| 12 | Full turn. The body has depth and can be seen from every side, with separate head drawings for turned, side and back. New moves Float and Spin, timed from a second video, with a gold ring and a floor shadow. The standing pose is unchanged |
+| 13 | Dance, clap and pray turn the body too. The dance is a turning step: far arm behind the waist, near leg crossing in front. Elbows are placed in depth, so arms keep their length |
+| 14, next | Refine the head from the side and back, with in-between drawings for smoother head changes |
+| 15 | She turns towards the finger |
+| Later | Talking mouth without a move, wave, nod |
 
 ## Measurements
 
@@ -71,6 +75,12 @@ The page redraws about 12 times a second. `draw(time, lid, breath)` makes one dr
 | Joint positions | `joints`, `armRest`, `tailRest` |
 | How far a joint may turn | `limits` |
 | Arms of the moves | The block `Arms of the moves` in `draw` |
+| Turn of the body in a move | `yaw` in `moves`, in degrees, positive to the right of the screen |
+| Body from the side: width, depth | `girth`, `depths` |
+| Float and spin: timing | `spinYaw`, `moves.spin`, `moves.float` |
+| Float and spin: hair, veil, legs, arms | `tail`, `veilShape`, `legOf`, `armOf` in `spinFigure` |
+| Heads: front, turned, side, back | `frontHead`, `sideHead`, `profile`, `behind` |
+| Ring | `ring` |
 | Expressions | `moods`: eyes, mouth, brows, blush, breathing speed, blinking |
 
 From outside the page, for example in the planned app: `avatar.mood('smile')`. `avatar.move('dance')` starts a move. `avatar.moods` and `avatar.moves` list the names.
