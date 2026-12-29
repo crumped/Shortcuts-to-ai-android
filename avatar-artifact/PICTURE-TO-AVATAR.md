@@ -126,13 +126,13 @@ How the drawing code works and where to change each part is in [README.md](READM
 
 ## 7. Current state
 
-Saved on 29 December 2026, after round 13 of the first avatar (see the rounds table in [README.md](README.md)). It has five expressions and five moves: clap, dance, pray, float, spin. The body turns in depth and can be seen from every side.
+Saved on 29 December 2026, after round 14 of the first avatar (see the rounds table in [README.md](README.md)). It has five expressions and five moves: clap, dance, pray, float, spin. The body turns in depth and can be seen from every side.
 
 Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this link, do not make a new one. An earlier test page, https://claude.ai/artifact/W7hVhU6kcyp71mcJZfAtCF, lets you turn her by hand; it is no longer updated.
 
-- The owner has not commented on rounds 12 and 13 yet.
+- The owner has not commented on rounds 12 to 14 yet.
 - The page has been checked in desktop Chromium only, not on a real phone.
-- The side and back of the head are first drawings. The change between head drawings is visible at slow speed.
+- The head uses six views (front, turned, between turned and side, side, a last bit of face from behind, back). The front and turned heads still change in one step, at 13 degrees.
 - Differences from the second video: hands are not folded at the start of the spin; the dress chain and white flash are left out.
 - The ring and floor shadow appear only in Float and Spin, because the owner asked for a plain background.
 - The boots are 1 to 2 pixels wider than in the reference, so the straps stay visible.
@@ -142,9 +142,8 @@ Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this l
 ### Next steps
 
 1. Get the owner's opinion on Float, Spin and the turning dance, and correct them.
-2. Round 14: refine the head from the side and back, and add in-between drawings.
-3. Round 15: eyes, head and body turn towards the finger. Dragging moves the view today, so this needs its own switch.
-4. Later: talking without a move, wave, nod.
+2. Round 15: eyes, head and body turn towards the finger. Dragging moves the view today, so this needs its own switch.
+3. Later: talking without a move, wave, nod.
 
 To continue, attach the reference picture again, and the video if the work is about moves. Neither is stored in the repository. Then write:
 

@@ -27,8 +27,8 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: sta
 | 11 | Skeleton: 15 body joints, bones of fixed length, a chain in each tail. Dance rebuilt as a step-touch from joint positions measured in the video. Joints button shows the bones |
 | 12 | Full turn. The body has depth and can be seen from every side, with separate head drawings for turned, side and back. New moves Float and Spin, timed from a second video, with a gold ring and a floor shadow. The standing pose is unchanged |
 | 13 | Dance, clap and pray turn the body too. The dance is a turning step: far arm behind the waist, near leg crossing in front. Elbows are placed in depth, so arms keep their length |
-| 14, next | Refine the head from the side and back, with in-between drawings for smoother head changes |
-| 15 | She turns towards the finger |
+| 14 | Head from the side and back redrawn from the video. Hood and veil are one cape from behind, the hood shows as a band between fringe and tail from the side, the tails are fastened further back. Two new in-between views: far eye just visible, and the last of the face from behind. The hood edge moves with the turn |
+| 15, next | She turns towards the finger |
 | Later | Talking mouth without a move, wave, nod |
 
 ## Measurements
@@ -79,7 +79,8 @@ The page redraws about 12 times a second. `draw(time, lid, breath)` makes one dr
 | Body from the side: width, depth | `girth`, `depths` |
 | Float and spin: timing | `spinYaw`, `moves.spin`, `moves.float` |
 | Float and spin: hair, veil, legs, arms | `tail`, `veilShape`, `legOf`, `armOf` in `spinFigure` |
-| Heads: front, turned, side, back | `frontHead`, `sideHead`, `profile`, `behind` |
+| Heads: front, turned, between turned and side, side, back | `frontHead`, `sideHead`, `profile(true)`, `profile()`, `behind` |
+| Hood seen from the side and back | `rim`, `cowlRows`, `cowl` |
 | Ring | `ring` |
 | Expressions | `moods`: eyes, mouth, brows, blush, breathing speed, blinking |
 

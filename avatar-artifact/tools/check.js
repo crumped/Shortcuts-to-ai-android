@@ -1,4 +1,4 @@
-/* node check.js OUTDIR   Checks the page and saves drawing.png, film.png, faces.png, moves.png, dance.png, spin.png, phone.png and desktop.png. Needs Playwright. */
+/* node check.js OUTDIR   Checks the page and saves drawing.png, film.png, faces.png, heads.png, moves.png, dance.png, spin.png, phone.png and desktop.png. Needs Playwright. */
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path');
 const out = path.resolve(process.argv[2]||'.'), page = 'file://'+path.resolve(__dirname,'../index.html');
 (async () => {
@@ -30,12 +30,16 @@ const out = path.resolve(process.argv[2]||'.'), page = 'file://'+path.resolve(__
         /* Float and spin: seen from any side, a bone may look shorter than it is, never longer, and nothing leaves the picture */
         for (const n of ['float','spin']) for (let i=0;i<112;i++){const T = i/(n==='spin' ? 20 : 10); draw(T,'',.3,'smile',n,T); for (const s of ['L','R']){const a = skeleton.arms[s].now, l = skeleton.legs[s].now; for (const [what,p,q,most] of [['upper arm',a[0],a[1],22],['forearm',a[1],a[2],22],['thigh',l[0],l[1],45],['shin',l[1],l[2],46]]) if (len(p,q)>most) wrong.add(`${n} ${what} ${len(p,q).toFixed(1)}`)}
           for (let y=0;y<H;y++) if (buf[y*W]||buf[y*W+W-1]) cut++; for (let x=0;x<W;x++) if (buf[(H-1)*W+x]) cut++}
+        /* Heads from every side: each expression and a blink, and every angle is drawn whole */
+        moves.view = {arms:'wings',at:a => floating(a,{turnAt:() => a})}; const [heads,hg] = sheet(12*150,6*160), views = [0,30,58,90,115,140,180,-140,-115,-90,-58,-30];
+        [...names,'blink'].forEach((n,row) => views.forEach((a,i) => {draw(a,n==='blink' ? 'shut' : '',.3,n==='blink' ? 'calm' : n,'view',a); air = null; show(); hg.drawImage($('view'),63,SKY+8,75,80,i*150,row*160,150,160)}));
+        let gaps = 0; for (let a=-180;a<180;a++){draw(a,'',.3,'calm','view',a); for (const [x,y] of [[100,30],[100,80]]) if (!buf[y*W+x]) gaps++} delete moves.view; air = null;
         slow /= acts.filter(n => moves[n].arms!=='wings').length*120; const skeletonFaults = [...wrong];
         draw(); show(); const [one,q] = sheet(W,H); q.drawImage($('view'),0,-SKY);
         const first = hash(); let bad = 0; const t = performance.now(); for (let i=0;i<600;i++){draw(); if (hash()!==first) bad++}
-        return {bad,ms:(performance.now()-t)/600,film:film.toDataURL(),faces:faces.toDataURL(),strip:strip.toDataURL(),cut,skeletonFaults,slow,one:one.toDataURL()}});
+        return {bad,ms:(performance.now()-t)/600,film:film.toDataURL(),faces:faces.toDataURL(),strip:strip.toDataURL(),cut,gaps,heads:heads.toDataURL(),skeletonFaults,slow,one:one.toDataURL()}});
       say(!r.bad,`same frame drawn 600 times, ${r.bad} differ`); say(r.ms<40,`${r.ms.toFixed(1)} ms per drawing`);
-      save('film.png',r.film); save('faces.png',r.faces); save('moves.png',r.strip); say(!r.skeletonFaults.length,`skeleton: bones keep their length, joints within limits ${r.skeletonFaults.slice(0,8).join('; ')}`); say(r.slow<40,`${r.slow.toFixed(1)} ms per drawing in the moves`); say(!r.cut,'no move touches the edge of the drawing'); save('drawing.png',r.one); await p.screenshot({path:path.join(out,'desktop.png')})}),
+      save('film.png',r.film); save('heads.png',r.heads); say(!r.gaps,`head and body are whole at all 360 angles (${r.gaps})`); save('faces.png',r.faces); save('moves.png',r.strip); say(!r.skeletonFaults.length,`skeleton: bones keep their length, joints within limits ${r.skeletonFaults.slice(0,8).join('; ')}`); say(r.slow<40,`${r.slow.toFixed(1)} ms per drawing in the moves`); say(!r.cut,'no move touches the edge of the drawing'); save('drawing.png',r.one); await p.screenshot({path:path.join(out,'desktop.png')})}),
     open({viewport:{width:390,height:780},deviceScaleFactor:2},'phone', async p => {
       const a = await hash(p); await p.waitForTimeout(500); say(a!==await hash(p),'moves'); await p.click('#pause'); await p.waitForTimeout(150);
       const c = await hash(p); await p.waitForTimeout(400); say(c===await hash(p),'Pause stops it');

@@ -327,18 +327,18 @@ function draw(t=0, lid='', b=0, mood='calm', move='stand', T=0){
     buf.fill(0); owner.fill(0); dim.fill(0); id = 0; for (const n in ids) delete ids[n]; seed = 5;
 
     /* Hair tails hang from both sides of the head. The tips repeat the turn later and fly outwards while she spins */
-    const tail = (n, s) => {const u = [0,.06,.16,.3,.45,.6,.75,.88,1], r = [16,21,26.5,30,33.5,36,37,35.5,32], y = [20,22,33,48,64,80,96,109,121], w = [1.4,3.8,5.2,6,7,7.8,7.4,5.8,2.2], fast = P.speed; let z = 0;
-      const spine = u.map((k,i) => {const a = (s*96+turnAt(T-.13*k*k**.3)-(s*3*sway*k))*deg, R_ = r[i]+16*fast*k*k; if (i>2&&i<7) z += R_*cos(a)/4; return [100+R_*sin(a),y[i]-24*fast*k*k+2*sin(t*1.75-k*2.4)*k,w[i]*(1-.12*fast)]});
+    const tail = (n, s) => {const u = [0,.06,.16,.3,.45,.6,.75,.88,1], r = [18,22,26.5,30,33.5,36,37,35.5,32], y = [20,22,33,48,64,80,96,109,121], w = [1.4,3.8,5.2,6,7,7.8,7.4,5.8,2.2], fast = P.speed; let z = 0;
+      const spine = u.map((k,i) => {const a = (s*(96+24*(1-ramp(k,0,.4)))+turnAt(T-.13*k*k**.3)-(s*3*sway*k))*deg, R_ = r[i]+16*fast*k*k; if (i>2&&i<7) z += R_*cos(a)/4; return [100+R_*sin(a),y[i]-24*fast*k*k+2*sin(t*1.75-k*2.4)*k,w[i]*(1-.12*fast)]});
       const lit = spine[4][0]<100 ? 1 : -1;
       return {n,z,now:spine.map(q => q.slice(0,2)),draw:() => part('tail'+n, () => {const H_ = bunch(spine,lit); H_.base(.84); [[-.95,1.5,.08,.84,-3,-1.2],[-.72,3,0,.93,-1.5,-.3],[-.34,3.4,0,1,0,.5],[.08,3.3,0,.98,.5,.1],[.45,2.8,0,.92,2.5,-.8],[.72,2.2,.06,.86,5,-1.4],[.95,1.5,.3,.74,6,-1.9],[.6,1.5,.5,.97,3.5,-.9]].sort((a,b) => a[0]-b[0]).forEach(H_.lock);
         for (const [o,a,c,k] of [[-.55,.12,.7,3],[.27,.06,.84,1],[.6,.14,.8,1]]) H_.hair(o,a,c,0,ramps.hair[k],.65)}, {line:ramps.hair[0],cast:{on:['veil','dress','hood'],x:1,y:2}})}};
     const tails = [tail('L',-1),tail('R',1)].sort((a,b) => a.z-b.z);
 
-    /* The veil hangs over her back, from 100 to 260 degrees around her */
-    const veilShape = () => {const rows = [[22,14],[32,18.4],[44,19],[56,20.5],[66,25],[78,28.5],[90,31]], reach = (y,r,k) => {const v = turnAt(T-.05*k)-yaw, all = [100,120,140,160,180,200,220,240,260].map(a => (r+7*P.speed*k*k)*sin((a+yaw+v)*deg)*(1-.25*abs(sn))); return [min(...all),max(...all),y-5*P.speed*k*k]};
-      const e = rows.map(([y,r],i) => reach(y,r,i/6)), n = e.at(-1), hem = [.8,.55,.3].map((k,i) => [100+n[0]+(n[1]-n[0])*k,n[2]+[1,4,2][i]]);
-      fill([...e.map(([a,,y]) => [100+a-.5,y]),...hem.reverse(),...e.map(([,c,y]) => [100+c+.5,y]).reverse()].map((q,i) => i===6||i===10 ? [...q,1] : q), light('dress',1.25,[[88,50,5,16,1],[110,64,4,18,.9,-.1],[94,78,4,12,1.4,.2],[104,34,9,8,.8]]));
-      for (const [k,c] of [[.22,4],[.34,0],[.6,3],[.7,0],[.84,0]]) line(e.slice(2).map(([a,q,y]) => [100+a+(q-a)*k,y+1,.5]),D[c])}, veil = () => part('veil',veilShape);
+    /* The veil hangs over her back, from 100 to 260 degrees around her, and ends in points. From behind it is one piece with the hood */
+    const veilShape = (top=[]) => {const rows = [[22,14],[32,18.4],[44,19],[56,21],[66,25.5],[78,30.5],[91,35]], reach = (y,r,k) => {const v = turnAt(T-.05*k)-yaw, all = [100,120,140,160,180,200,220,240,260].map(a => (r+7*P.speed*k*k)*sin((a+yaw+v)*deg)*(1-.25*abs(sn))); return [min(...all),max(...all),y-5*P.speed*k*k]};
+      const e = [...top,...rows.map(([y,r],i) => reach(y,r,i/6)).slice(top.length ? 3 : 0)], n = e.at(-1), hem = [.8,.55,.3].map((k,i) => [100+n[0]+(n[1]-n[0])*k,n[2]+[-2,1.5,-1][i]]);
+      fill([...e.map(([a,,y]) => [100+a-.5,y]),...hem.reverse(),...e.map(([,c,y]) => [100+c+.5,y]).reverse()].map((q,i) => i===e.length-1||i===e.length+3 ? [...q,1] : q), light('dress',1.25,[[88,50,5,16,1],[110,64,4,18,.9,-.1],[94,78,4,12,1.4,.2],[104,34,9,8,.8]]));
+      for (const [k,c] of [[.22,4],[.34,0],[.6,3],[.7,0],[.84,0]]) line(e.slice(top.length ? 4 : 2).map(([a,q,y]) => [100+a+(q-a)*k,y+1,.5]),D[c])}, veil = () => part('veil',veilShape);
 
     /* Legs float: both feet hang down, one knee comes up */
     const legOf = (n,s) => {const lift = s>0 ? P.kneeR : P.kneeL, hip = at3(s*9.5,130,-1), knee = at3(s*8.6,170-lift*.8,1.5+lift*1.1), foot_ = at3(s*(7.6-.12*lift),211-lift*1.35,-1-lift*.35);
@@ -390,23 +390,41 @@ function draw(t=0, lid='', b=0, mood='calm', move='stand', T=0){
       bend = null};
 
     /* Heads: front, turned, side and back */
-    const profile = () => {
-      const E = ramps.eye; bend = null; shift = (x,y) => {const X_ = F<0 ? 199-x : x, [u,v] = head(X_,y); return [X_-x+u-(F*2),v]};
-      part('hood', () => fill([[106,17],[99,15.2],[91,16.8],[84.6,22],[81.4,31],[81,44],[82.4,56],[87,62],[98,62],[101,50],[104,30]],light('dress',1,[[90,19,7,2.4,2.4,-.5],[84,38,2,10,1.5],[90,46,2,9,1.1]])));
-      part('face', () => {fill([[97,34],[111,34],[111.4,43],[111.8,46],[114,49,1],[112,50.4,1],[112.6,52.2],[111.6,53.4],[111.8,55],[110,58],[106,58],[100,55],[96.6,49]],light('skin',4.3,[[100,50,3,6,-1.4],[106,57,5,1.2,-1]],.45));
-        for (const [x,y] of [[104,50],[105,50],[106,50],[105,51]]) px(x,y,M.blush ? BLUSH : S[2],true);
-        const open = P.sing||mood==='surprised'; px(110,53,LIP,true); px(111,53,LIP,true); px(109,mood==='smile' ? 52 : 53,LIP,true); if (open) px(110,54,ramps.misc[7],true)}, {line:S[0],cast:{on:['neck','dress','tie'],x:-1,y:2}});
-      part('ear', () => {fill([[99.6,40.6],[96.2,40.4],[95,43],[96,48],[98.4,50],[100,48]],S[3]); px(97,43,S[1]); px(97,44,S[1]); px(98,46,S[2])}, {line:S[0]});
-      part('hair', () => {
-        fill([[95.6,42],[93.4,34],[95.4,25],[100.6,20],[106.6,19],[111.6,22],[114.4,28],[115.2,36],[113.8,42.4,1],[111.4,39],[110,42.6,1],[107.6,39.4],[105.6,42.8,1],[103.4,41],[103,52,1],[100.6,49],[99.6,42]],light('hair',4.8,[[106,27,6,5,1.5],[103,20,9,1.7,-2.2],[97,33,2.4,9,-1.6]],.5));
-        for (const [k,...p] of [[3,[104,21],[99,28],[97.6,38]],[2,[105,21.6],[101.4,29],[101.4,40]],[6,[106,21.6],[104,30],[103.8,39]],[3,[107.6,22],[108,31],[107.4,38]],[6,[109,23],[111,31],[110.6,38]],[3,[110.6,24],[113,32],[113,39]],[4,[101.6,40],[102,45],[102.4,50]]]) line(p.map(([x,y],i) => [x,y,i===1 ? .55 : .3]),ramps.hair[k])}, {line:ramps.hair[0],cast:{on:['face','ear'],x:0,y:1}});
-      id = ids.face; {const m = {k:INK,K:E[1],w:S[5],W:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],l:S[2],e:S[3]}, rows = lid ? lids[lid][0] : M.eyes[0]; stamp(rows.map(r => r.slice(2,8)),105,lid||!M.up ? 40 : 39,m)}
-      id = max(...Object.values(ids));
-      part('earringNear', () => stamp(['..3..','.434.','43332','.322.','..2..','..1..'],95,51,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}));
-      shift = null};
-    const behind = () => {bend = null; part('hood', () => {veilShape(); shift = head; fill([[83,60],[81,44],[81.6,30],[86.6,20.5],[94,16.2],[100,15.4],[106,16.2],[113.4,20.5],[118.4,30],[119,44],[117,60],[108,66],[92,66]],light('dress',1.1,[[93,24,8,5,1.7,-.3],[88,44,2.4,14,1.2],[110,40,3,14,.9]]));
-      line([[92,30,.3],[90,44,.5],[89,62,.4]],D[0]); line([[104,26,.3],[106,42,.5],[107,62,.4]],D[0]); line([[98,28,.3],[98,46,.4],[97,62,.3]],D[3])}); shift = null};
-    const headNow = () => {bend = null; if (back) behind(); else if (side) profile(); else {ids.collar = ids.dress; if (drawnHead) sideHead(); else frontHead(); bend = null; shift = null}};
+    /* The hood closes around the head from the back. Its front edge lies 80 degrees from her nose, so it moves with the turn */
+    const away = abs(yaw), rim = (y,r) => r*sin((away-80)*deg)+4.5*(1-ramp(y,16,32)), cowlRows = [[15.4,5],[16.4,9],[18.6,12],[22,15.4],[27,18],[34,19],[46,19.2],[56,20.4]];
+    const inHead = f => {shift = (x,y) => {const X_ = F<0 ? 199-x : x, [u,v] = head(X_,y); return [X_-x+u-F*round(2*ramp(away,45,60)*(1-ramp(away,130,150))),v]}; f(); shift = null};
+    const cowl = low => part('hood', () => {
+      const e = cowlRows.map(([y,r]) => [100-r,y,100+max(-r+2,min(r,away>150 ? r : rim(y,r)))]);
+      if (low) veilShape(e.filter(q => q[1]<50).map(([p,y,q]) => {const at = x => {const X_ = F<0 ? 200-x : x; return X_+head(X_,y)[0]-100}, ends = [at(p),at(q)]; return [min(...ends),max(...ends),y]}));
+      else inHead(() => fill([...e.map(([a,y]) => [a,y]),[81,63],[e.at(-1)[2]-1,63],...e.map(([,y,c]) => [c,y]).reverse()],light('dress',1.1,[[90,21,8,3,2.2,-.45],[86,42,2.4,14,1.4]])));
+      if (!low) inHead(() => line([[88,24,.3],[87,46,.5],[86,60,.5]],D[0]));
+    }, {cast:{on:['dress','face'],x:0,y:1}});
+    /* The face between turned and side (half), from the side, and the last bit of cheek from behind (lost) */
+    const profile = (half, lost) => {
+      const E = ramps.eye, back_ = lost ? -13*(1-sn*F) : 0, ear = max(90,min(101.5,100+19*sin((away-79)*deg)+1.5)); bend = back_ ? () => [back_,0] : null;
+      inHead(() => {
+        part('face', () => {fill(half ? [[93,34],[111,34],[111.2,42],[111.4,45.6],[112.8,49.2,1],[111.6,50.8],[111.8,52.6],[110.6,55.4],[107.6,58.4],[104,58],[98.6,54.6],[94,49]] : [[97,34],[111,34],[111.2,41],[110.8,44.6],[113.8,48.8,1],[112,50],[112.5,51.8,1],[111.5,52.8],[112,54,1],[111,55.4],[110.4,57.6],[107.4,58.6],[102,56],[97,50]],light('skin',4.4,[[half ? 98 : 102,51,3.4,6,-1.4],[106,57.6,6,1.2,-1.1]],.45));
+          const bx = half ? 99 : 104; for (const [x,y] of [[0,50],[2,50],[1,51],[3,51]]) px(bx+x+back_,y,M.blush ? BLUSH : S[2],true);
+          if (half){px(111,47,S[2],true); px(111,48,S[2],true); px(110,50,S[1],true)}
+          const mx = half ? 106 : 109, smile = mood==='smile', sadly = mood==='sad'; if (!lost){if (mood==='surprised'){px(mx+1,52,LIP,true); px(mx+1,53,ramps.misc[7],true); px(mx+2,53,ramps.misc[7],true); px(mx+1,54,LIP,true)} else {for (let i=0;i<(half ? 4 : 3);i++) px(mx+i,53,LIP,true); px(mx-1,smile ? 52 : sadly ? 54 : 53,smile||sadly ? LIP : S[1],true)} px(mx+1,55,S[2],true)}
+        }, {line:S[0],cast:{on:['neck','dress','tie'],x:-1,y:2}});
+        part('hair', () => {
+          fill([[88,46],[88,30],[94,21],[101,18.8],[107,19],[111.8,22],[114.6,28],[115.4,36],[114.2,42.6,1],[111.6,40],[110,43,1],[107.6,40.4],[105.4,43.2,1],[102.6,40.6],[half ? 99.6 : 103,42]],light('hair',4.8,[[106,27,6,5,1.5],[103,19.6,10,1.7,-2.2],[ear+2,34,3,9,-1.5]],.5));
+          for (const [k,...p] of [[3,[103,20.6],[97.6,28],[95,39]],[2,[104.4,21],[100.6,29],[99.6,40]],[6,[105.4,21],[103,30],[102.6,39]],[4,[106.4,21.6],[105.4,31],[105.4,41]],[6,[107.6,21.6],[108,31],[107.4,38]],[2,[108.8,22.4],[110.6,32],[110,40.6]],[6,[110.2,23.4],[112.8,32],[112.6,38.6]],[3,[111.8,24.6],[114.4,33],[114.2,40]]]) line(p.map(([x,y],i) => [x,y,i===1 ? .55 : .3]),ramps.hair[k]);
+          if (!lost) band([[ear+2.6,33,1.6],[ear+3,42,1.4],[ear+2.8,48,1],[ear+3.4,53,.35]],(c,u) => pick('hair',5.2+(c>.3 ? -2.4 : 0)-(u>.85 ? 1 : 0)))                      // lock in front of the ear
+        }, {line:ramps.hair[0],cast:{on:['face'],x:0,y:1}});
+        if (!lost){id = ids.face; const m = {k:INK,K:E[1],w:S[5],W:WHITE,s:E[4],a:E[0],b:E[1],c:E[2],d:E[3],l:S[2],e:S[3]}, [l,q] = lid ? lids[lid] : M.eyes, y = lid||!M.up ? 40 : 39;
+          if (half){stamp(l.map(r => r.slice(1,9)),99,y,m); stamp(q.map(r => r.slice(1,4)),109,y,m)} else stamp(l.map(r => r.slice(2,8)),105,y,m);
+          id = max(...Object.values(ids))}
+      });
+      bend = null; if (lost) return;
+      cowl(false);
+      for (let i=58*W;i<74*W;i++) if (buf[i]===INK && owner[i]===ids.veil && owner[i-W]===ids.hood) buf[i] = ramps.dress[1];   // no seam between hood and veil
+      inHead(() => {if (away<112){part('ear', () => {fill([[ear+2,40.6],[ear-1.2,40.2],[ear-2.6,43],[ear-1.8,48],[ear+.4,50],[ear+2,48]],S[3]); px(ear-1,43,S[1]); px(ear-1,44,S[1]); px(ear,45,S[2])}, {line:S[0]});
+        part('earringNear', () => stamp(['...3...','..434..','.3.3.2.','4433321','.3.2.1.','..322..','...2...','...1...'].map(r => half ? r : r.slice(1,6)),round(ear)-(half ? 4 : 3),51,{4:ramps.gold[4],3:ramps.gold[3],2:ramps.gold[2],1:ramps.gold[1]}))}});
+    };
+    const behind = () => {if (away<150) profile(false,true); bend = null; cowl(true)};
+    const headNow = () => {bend = null; if (back) behind(); else if (away>48) profile(away<74); else {ids.collar = ids.dress; if (drawnHead) sideHead(); else frontHead(); bend = null; shift = null}};
 
     skeleton = {pelvis:[100,112],waist:[100,98],neck:[100+2*sn,60],head:[100+2*sn,18],legs:{},arms:{},chains:{L:{now:[]},R:{now:[]}}};
     for (const l of legs) skeleton.legs[l.n] = l; for (const a of arms) skeleton.arms[a.n] = a; for (const q of tails) skeleton.chains[q.n] = q;
