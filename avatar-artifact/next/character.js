@@ -56,8 +56,8 @@ vec2 b = vec2(x+.016*(y-108.)*(y-108.)*.5,y), c = vec2(x-.016*(y-108.)*(y-108.)*
 } else if (kind==${KIND.arm} || kind==${KIND.hand}){ mat = SKIN; t = l<-.2 ? .42 : l<.15 ? .62 : l<.4 ? .8 : 1.;
   if (kind==${KIND.hand}&&abs(seed)>.5&&abs(seed)<4.5&&v>.2&&abs(n.z)<.88){float c = cos(radians(u))*sign(seed); if (c<-.45&&abs(seed)<3.5||c>.45&&abs(seed)>1.5) t = .1;}                                  // the line between two fingers
 } else if (kind==${KIND.tail}){ mat = HAIR; /* seed is the tone of the lock, the same in both tails */
-  t = seed+.08*smoothstep(-.2,.6,l)-.13*smoothstep(0.,-.6,l)-(v<.045 ? .3 : 0.)-.1*smoothstep(.8,1.,v);
-  float w = mod(u+seed*400.+sin(v*6.+seed*20.)*16.,72.)-36.; if (abs(w)<11.&&v>.06+.2*hash(floor(u/72.)+seed*50.)&&v<.82) t -= .34; else if (w>9.&&w<22.) t += .1;
+  t = seed+.08*smoothstep(-.2,.6,l)-.13*smoothstep(0.,-.6,l)-.1*smoothstep(.86,1.,v); if (v<.05) t -= .3; else if (v<.08+.09*hash(floor(u/30.)+seed*9.)) t -= .18;
+  float r = floor(u/90.)+seed*50., w = mod(u+seed*400.+sin(v*6.+seed*20.)*16.,90.)-45., on = fract(v*1.7+hash(r)); if (abs(w)<13.*smoothstep(.0,.12,on)*smoothstep(.72,.5,on)&&v>.1&&v<.85) t -= .32; else if (w>9.&&w<22.) t += .1;
 } else if (kind==${KIND.tights}){ mat = TIGHTS; float a = cos(radians(u)), f = -sin(radians(u)), k = v-.5;                                      // a: across the leg, f: 1 on its front; the knee is at v = .5
   t = l>.0 ? .6 : l>-.4 ? .4 : .2; if (f<.1&&l>.8&&(k<-.1||k>.06&&k<.2)) t = .8; if (v<.44&&f>0.&&abs(a+.3-.5*(v-.2))<.52-.44*smoothstep(.22,.46,v)+.05*sin(v*60.)) t = .8;                                        // light on the front of the thigh, ending in a point
   if (f>.1){ if (abs(a+.2+4.*(k+.03))<.3*smoothstep(.045,.0,k)&&k>-.07&&k<.045) t = .8; else if (k>.0&&k<.07&&abs(k-.05+.05*abs(a+.1))<.008&&a>-.5&&a<.4) t = .4; }  // kneecap and the V below it
@@ -83,9 +83,9 @@ function makeCharacter(){
   const earrings = [-1,1].map(s => [[-1.45,-1.45],[1.45,-1.45],[-1.45,1.45],[1.45,1.45]].map(([a,b]) => put(ball(KIND.gold,[a,4.2+b*1.1,0],[1.65,1.65,1.1]))));
   const hood = put(loft(KIND.hood,HOOD,{n:44,m:65})), body = put(loft(KIND.body,BODY,{n:56,m:73,e:.92}));
   const chains = [0,1].map(() => put(new Shape(16,5,KIND.chain)));
-  /* Hair tails: a bundle of locks each: [sideways, outwards, thickness, length] */
-  const BUNDLE = [[0,-.1,.6,.97],[-.62,.4,.5,.9],[.62,.42,.47,.98],[0,.78,.42,.84],[.86,-.3,.42,.88],[-.86,-.3,.42,1.02],[.1,-.8,.4,.8],[.42,.8,.3,1.04],[-.45,.86,.27,.93]];
-  const TONE = [.58,.88,.92,.76,.68,.62,.42,.96,.74], tails = [-1,1].map(s => ({s,nodes:null,locks:BUNDLE.map((b,i) => put(new Shape(22,11,KIND.tail,TONE[i])))}));
+  /* Hair tails: a bundle of locks each: [round the head, away from the head, thickness, length, tone]. The last one is a stray strand */
+  const BUNDLE = [[0,-.1,.58,.84,.56],[0,.6,.46,.9,.86],[-.6,.2,.46,.93,.76],[.6,.2,.46,.86,.7],[.1,-.75,.4,.84,.42],[0,1.02,.33,.96,.96],[.55,.78,.31,1,.84],[-.55,.82,.3,.92,.72],[.9,-.1,.3,.96,.7],[-.9,-.1,.3,.91,.5],[.35,-.55,.27,1,.6],[-.4,-.95,.25,.89,.46],[.2,.36,.26,.98,.66],[-.15,.95,.3,.84,.84],[.3,1.2,.07,.93,.8]];
+  const TONE = BUNDLE.map(b => b[4]), tails = [-1,1].map(s => ({s,nodes:null,locks:BUNDLE.map((b,i) => put(new Shape(22,11,KIND.tail,TONE[i])))}));
   /* Hand: x across the palm, y to the fingertips, z out of the palm. Fingers: index, middle, ring, little, then the thumb */
   const palmShape = () => {const s = tube(new Shape(12,13,KIND.hand),along([[0,-1,0],[0,1,0],[0,3.4,0],[0,5.6,0],[0,7.2,0]],12),along([[1.7],[2],[3],[3.5],[2.9]],12).map(q => q[0]),[1,0,0],along([[1.5],[1.5],[1.5],[1.2],[.7]],12).map(q => q[0])); s.fixed = true; return s};
   const FINGERS = [[2.7,6,6.9],[.95,6.5,7.9],[-.85,6.3,7.3],[-2.55,5.5,5.7]];
@@ -104,7 +104,7 @@ function makeCharacter(){
   const joint = (a, c, l1, l2, pole) => {const v = V.sub(c,a), d = clamp(V.len(v),abs(l1-l2)+.5,l1+l2-.05), u = V.unit(v), k = (l1*l1+d*d-l2*l2)/(2*d), h = sqrt(max(0,l1*l1-k*k)), p = V.unit(V.sub(pole,V.mul(u,V.dot(pole,u)))); return [V.add(a,V.add(V.mul(u,k),V.mul(p,h))),V.add(a,V.mul(u,d))]};
   const UP = 26, FORE = 25.5, THIGH = 52.2, SHIN = 52.2, state = {yaw:null,lag:0,lagV:0,skirt:0,skirtV:0}; let bones = {};
   /* Hair at rest, in the space of the head: distance from the middle and height */
-  const HANG = [[14.4,30],[17.5,28],[21.5,31.5],[25.5,41],[28.5,54],[31.5,68],[33.5,84],[33.5,99],[31.5,114],[28,128]], THICK = [3,7,10.4,12.4,13.8,14.8,15,14.4,12.6,9];
+  const HANG = [[14.4,30],[17.5,28],[21.5,31.5],[25.5,41],[28.5,54],[31.5,68],[34.5,85],[34.8,102],[31.5,119],[25,135]], THICK = [3,7,10.4,12.4,13.8,14.8,15.2,15.2,13.8,10];
   const hang = (s,i,H) => Mat.at(H,[s*HANG[i][0],HANG[i][1],-7-i*2.1]);
 
   /* Places everything for a pose. dt: time since the last call, for hair and cloth; 0 puts them at rest */
@@ -148,8 +148,11 @@ function makeCharacter(){
         for (let it=0;it<4;it++) for (let i=2;i<n;i++){const a = q.nodes[i-1], c = q.nodes[i], v = V.sub(c.p,a.p), l = V.len(v)||1, e = (l-seg[i])/l; if (i===2) c.p = V.sub(c.p,V.mul(v,e)); else {c.p = V.sub(c.p,V.mul(v,e*.6)); a.p = V.add(a.p,V.mul(v,e*.4))}}
         q.nodes.forEach((a,i) => {if (i<2) return; const c = Mat.at(root,[0,a.p[1]-P.y,-2]), dx = a.p[0]-c[0], dz = a.p[2]-c[2], r = hypot(dx,dz)||1, least = 20+min(8,i*1.3); if (r<least){a.p = [c[0]+dx/r*least,a.p[1],c[2]+dz/r*least]}})}
       const pts = q.nodes.map(a => a.p), c = Mat.at(head,[0,42,-2]);
-      q.locks.forEach((s,j) => {const [ox,oz,th,len] = BUNDLE[j], sp = [], rr = []; for (let i=0;i<n;i++){const p = pts[i], out = V.unit([p[0]-c[0],0,p[2]-c[2]]), across = [-q.s*out[2],0,q.s*out[0]], open = step(i,0,3.2), W = THICK[i], sway = i*.12*sin(t*2+j*1.7+i*.5); sp.push(V.add(p,V.add(V.mul(across,ox*W*open*.72+sway),V.mul(out,oz*W*open*.62)))); rr.push([W*(1-(1-th)*open)*(j ? 1 : .95)])}
-        const cut = min(1,len), f = curve(sp.map((p,i) => [i,...p])), g = curve(rr.map((p,i) => [i,...p])), P2 = [], R2 = []; for (let i=0;i<22;i++){const u = i/21; P2.push(f(u*cut*(n-1))); R2.push(g(u*cut*(n-1))[0]*(1-step(u,.8-.05*(j%3),1)*.74))} tube(s,P2,R2,[c[2]-pts[4][2],0,pts[4][0]-c[0]],.8)})});
+      /* across: round the head; away: square to the way the tail runs, so it also fans out when it flies sideways */
+      const T = pts.map((p,i) => V.unit(V.sub(pts[min(n-1,i+1)],pts[max(0,i-1)])));
+      q.locks.forEach((s,j) => {const [ox,oz,th,len] = BUNDLE[j], sp = [], rr = []; for (let i=0;i<n;i++){const p = pts[i], out = V.unit([p[0]-c[0],0,p[2]-c[2]]), across = [-q.s*out[2],0,q.s*out[0]], w = V.cross(across,T[i]), away = V.unit(V.dot(w,out)<0 ? V.mul(w,-1) : w), open = step(i,0,3.2), fan = step(i,4.5,9), W = THICK[i], sway = i*.12*sin(t*2+j*1.7+i*.5);
+          sp.push(V.add(p,V.add(V.mul(across,ox*W*open*(.72+.5*fan)+sway),V.mul(away,oz*W*open*(.62+.3*fan)+fan*2.6*sin(floor(j/3)*2.3)+sway*.6)))); rr.push([W*(1-(1-th)*open)])}
+        const f = curve(sp.map((p,i) => [i,...p])), g = curve(rr.map((p,i) => [i,...p])), P2 = [], R2 = []; for (let i=0;i<22;i++){const u = i/21; P2.push(f(u*len*(n-1))); R2.push(max(j===14 ? .62 : .85,g(u*len*(n-1))[0]*(1-step(u,.62+.03*(j%4),1.04)**1.9)))} tube(s,P2,R2,[c[2]-pts[4][2],0,pts[4][0]-c[0]],.8)})});
     const big = P.ring; ring.on = big>.05; ring.matrix = Mat.mul(Mat.move(0,P.y*.6+70*(1-big),-17*(1-abs(sin(P.ringYaw*rad)))),Mat.mul(Mat.yaw(P.ringYaw),[big,0,0,0, 0,big,0,0, 0,0,big,0]));
     bones = {arms:arms.map(a => a.now),legs:legs.map(l => l.now),spine:[Mat.at(pelvis,[0,104,0]),Mat.at(chest,[0,92.3,0]),Mat.at(chest,[0,60,-2]),Mat.at(skull,[0,18,-2])],tails:tails.map(q => q.nodes.map(a => a.p)),frames:{root:ground,pelvis,chest,head:skull}};
   }

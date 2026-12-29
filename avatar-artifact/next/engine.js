@@ -85,6 +85,8 @@ if (top>=4.){bool ink = false, shade = false, rim = false; ivec2 d[4] = ivec2[4]
   if (glow.a>0. && !ink) for (int i=1;i<3;i++) if (at(p+ivec2(int(sign(glow.x))*i,0)).z==0.) rim = true;
   /* a thin light on lit cloth, just inside the outline */
   if (m==${M.dress} && !ink && c.y>.34 && at(p+ivec2(-2,0)).z==0.) rim = true;
+  /* hair of one or two pixels keeps its colour: an outline would eat it */
+  if (m==${M.hair} && ink){bool L = at(p-ivec2(1,0)).z==0., R = at(p+ivec2(1,0)).z==0., U = at(p-ivec2(0,1)).z==0., D = at(p+ivec2(0,1)).z==0.; if (L&&R || U&&D){o = vec4(texelFetch(pal,ivec2(int(clamp(v-1.,2.,4.)),m),0).rgb,1.); return;} if ((L&&at(p+ivec2(2,0)).z==0.)||(D&&at(p-ivec2(0,2)).z==0.)){o = vec4(texelFetch(pal,ivec2(int(clamp(v,2.,5.)),m),0).rgb,1.); return;} if ((R&&at(p-ivec2(2,0)).z==0.)||(U&&at(p+ivec2(0,2)).z==0.)){o = vec4(texelFetch(pal,ivec2(1,m),0).rgb,1.); return;}}
   if (ink) v = 0.; else if (shade) v = m==${M.skin} ? min(v,2.) : max(0.,v-2.); else if (rim) v = min(top,v+1.+(m==${M.dress} && v<3. ? 1. : 0.));}
 o = vec4(texelFetch(pal,ivec2(int(v),m),0).rgb,1.);}`;
 

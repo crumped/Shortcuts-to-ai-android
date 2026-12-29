@@ -29,11 +29,12 @@ Studio artifact: slug `352fd613-fc72-431e-82cb-ea1bfe88a6ac`, https://claude.ai/
 - Round 2 (hair, eyes, face): kept, 5.3 against 4.6. Afterwards the far eye at 45 degrees was fixed (`aside` in the face paint moves it in), not judged yet.
 - Round 3 (black cloth, veil): kept, 5.4 against 4.8. Afterwards the veil was widened, its tone step removed, skirt folds redrawn, thigh band thinner; not judged yet.
 - Round 4 (legs, boots): kept, 5.7 against 5.2. The sign of the foot pitch was wrong in the spin and the dance (positive = toes down). Side and back of legs and boots were redone after the judging; not judged yet.
-- **Next, round 5, twin tails** (H = head height):
-  1. Each tail splits into 5 to 6 locks from 55% of its length, with see-through gaps of 0.03 to 0.05 H; ends staggered over 0.5 H, the longest at the hem or 0.1 H below.
-  2. Each lock tapers over its last 0.35 H to 1 px and curves outward; in the dance at least 4 tips fanned over 0.4 H instead of one horn. Tips #8f8d8d.
-  3. 2 to 3 stray strands per tail, 1 px wide, 0.2 to 0.3 H long, outside the outline.
-  4. Stripes broken into pieces of 0.2 to 0.5 H and 1 to 3 px; inner 30% darker; a shadow 0.15 H long under the tie.
-- Then, round 6, hands and veil in front: praying hands lower (tips 0.2 H under the chin), a clear line between them and a palm shadow; four separate fingers and a thumb on the hips; open hand in clapping turned to the viewer. Veil panels beside the face and in front of the shoulders, 0.15 H wide at the ear, 0.3 H at the shoulder, down to the elbow; pale inner band above the fringe.
-- Then: thigh 0.5 H, calf 0.44 H; boots a little larger with crossed laces; at 90 degrees the tail hides less of the head; sleeves and trunk merge in the prayer.
+- Round 5 (twin tails): kept, 5.7 against 5.6 (tails 6.5 against 4.5). Locks spread square to the way the tail runs. Longer, inward ends and thicker tips came after the judging; not judged yet.
+- **Next, round 6, veil in front and hands** (H = head height):
+  1. Veil: two front panels from the headband beside each cheek, over shoulder and upper arm, inside the tails; 0.25 H wide at the cheek, 0.4 H at the hem, ending 1.8 H below the head top; near panel 0.4 to 0.5 H when turned. Base #131015, 3 long folds #232023, 1 px edge #3c383b. Pale inner band above the fringe.
+  2. Hands on the hips: 0.42 H, 4 separate fingers 0.18 to 0.2 H long fanned about 35 degrees, gaps #5a4940, wrist visible 0.1 H.
+  3. Praying hands: mirrored on the centre line, 0.55 H tall, about 0.15 H lower so the palms sit on black, one centre line #5a4940.
+  4. Clapping: both hands 0.45 to 0.5 H tall, 0.3 to 0.5 H apart, palms facing; 0.25 H of forearm visible; remove the stray pink line at 1.9.
+- Then: dress darker (base #18181b, light #2d2c30 on at most 10%), dark gap between the sleeves in the prayer; tail tones (light #e7e6de, mid #bdb8bb, shadow #918c90, gaps #4f4243).
+- Then: thigh 0.5 H, calf 0.44 H; crossed laces; at 90 degrees the tail hides less of the head.
 - Dropped ideas: oval kneecap light (looks like a doll joint)
