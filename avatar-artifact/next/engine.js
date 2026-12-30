@@ -44,7 +44,7 @@ function along(points, n){const f = curve(points.map((p,i) => [i,...p])), out = 
 
 /* ---- Colours, dark to light, from the first avatar ---- */
 const RAMPS = {
-  hair:  ['#2e2030','#58494d','#706669','#a99e9f','#cec6c7','#f2ebe6','#fbf6f6'], dress: ['#08080a','#111114','#1b1a1f','#28272d','#3e3d44','#565c64'],
+  hair:  ['#2e2030','#434246','#908c90','#b9b7b7','#d3d0cc','#ece9e1','#f8f6f1'], dress: ['#08080a','#111114','#1b1a1f','#28272d','#3e3d44','#565c64'],
   skin:  ['#7d5a50','#b08c80','#d6b6ab','#e6c9bd','#f8e2d6','#fdeae0'], gold:  ['#5a2f10','#9a5f18','#d99a2b','#f3c455','#ffeaa0'], iris:  ['#1d1110','#34201c','#4a2c22','#7a5242'],
   lash:  ['#291715'], shine: ['#ffffff'], white: ['#efe6e2'], lip: ['#a06a62','#74202e','#b5484a'], blush: ['#f3c6bb','#e9aca2'], pin: ['#74202e','#b5383f','#e8707a'], tights: ['#150d11','#281a1c','#3a2828','#4c3431','#694f48','#8a6c62']};
 const MATS = Object.keys(RAMPS), M = Object.fromEntries(MATS.map((n,i) => [n,i]));
@@ -81,7 +81,7 @@ const INK = `#version 300 es
 precision highp float; uniform highp sampler2D src; uniform sampler2D pal; uniform float count[16]; uniform vec4 glow; uniform vec4 flash; out vec4 o;
 vec4 at(ivec2 p){ivec2 s = textureSize(src,0); return p.x<0||p.y<0||p.x>=s.x||p.y>=s.y ? vec4(0.) : texelFetch(src,p,0);}
 void main(){ivec2 p = ivec2(gl_FragCoord.xy); vec4 c = at(p); if (c.z==0.){o = vec4(0.); return;} if (flash.a>0.){o = vec4(flash.rgb,1.); return;} int m = int(c.x*16.); float top = count[m]-1., v = floor(c.y*top+.5); v = clamp(v,0.,top);
-if (top>=4.){bool ink = false, shade = false, over = false, rim = false; ivec2 d[4] = ivec2[4](ivec2(-1,0),ivec2(1,0),ivec2(0,-1),ivec2(0,1)); for (int i=0;i<4;i++){vec4 q = at(p+d[i]); if (q.z==0.) ink = true; else if (q.z!=c.z && q.w>c.w+.0047){shade = true; if (int(q.x*16.)==m) over = true;}}
+if (top>=4.){bool ink = false, shade = false, over = false, rim = false; ivec2 d[4] = ivec2[4](ivec2(-1,0),ivec2(1,0),ivec2(0,-1),ivec2(0,1)); for (int i=0;i<4;i++){vec4 q = at(p+d[i]); if (q.z==0.) ink = true; else if (q.z!=c.z && q.w>c.w+(m==${M.hair}&&int(q.x*16.)==m ? .02 : .0047)){shade = true; if (int(q.x*16.)==m) over = true;}}
   if (glow.a>0. && !ink) for (int i=1;i<3;i++) if (at(p+ivec2(int(sign(glow.x))*i,0)).z==0.) rim = true;
   /* a thin light on lit cloth, just inside the outline */
   if (m==${M.dress} && !ink && c.y>.34 && at(p+ivec2(-2,0)).z==0.) rim = true;

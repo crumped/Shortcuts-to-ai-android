@@ -114,5 +114,21 @@
     "alt": "The new turn, ten moments"
    }
   ]
+ },
+ {
+  "title": "Round 8: tails and fringe",
+  "when": "30 December 2026",
+  "score": 6.3,
+  "text": "The twin tails now have a few large locks in flat tones, without the dotted pixels, and hang further back, so more of the veil shows from the side. The fringe has seven pointed locks. Pixels that change while she stands still fell from 2.2% to 1.3%. The old version got 5.5 from the same judge, who did not see the videos. After the judging the shadow in the tails became lighter and the tails slightly narrower from the side. Still weak: seen half from the side, the far tail is hidden and the far eye is cut off.",
+  "pictures": [
+   {
+    "file": "r8-before.png",
+    "alt": "Before"
+   },
+   {
+    "file": "r8-after.png",
+    "alt": "After"
+   }
+  ]
  }
 ]
