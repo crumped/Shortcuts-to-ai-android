@@ -18,14 +18,7 @@ The owner, 30 December 2026: the face is flat and plain, the shoes are not good 
 
 ## What the reference shows
 
-The picture is not in the repository, which is public. A new chat cannot see it: use this text, and say in the report that the judge did not see the picture.
-
-- Head: heavy blunt fringe that ends just above the eyes, side locks to the jaw, black hair with a thin light ring; large ear shapes of dark cloth with a frilled red outer edge; a red ribbon over the hair, from a small bow in the middle down to the ears.
-- Face: warm pale skin with soft red-brown shadow; large violet-red eyes with a thick upper lash that rises outwards; a tiny nose; a small knowing smile. When excited: wide open mouth, bright eyes.
-- Boots: ankle height, dark crimson (about #8a1428, shadow #4f0c1a), not bright red. Folded cuff that stands off the leg, narrow ankle, long smooth instep, rounded long toe on a platform, tall block heel clearly apart from the sole, laces with a small bow at the front.
-- Dress: charcoal and crimson, puffed sleeves, laced bodice, layered skirt gathered up at the sides over red frills, big bow at the back with two long pointed tails.
-- Halberd: only named in the text of the sheet: "huge". The design is ours.
-- Kept from the owner's rules: modest clothes, full dark tights, no bare thigh.
+**Read `REFERENCE.md`, the parts for the topic at hand.** It was written from two better pictures, with colours and sizes. The pictures themselves are not in the repository: say in the report that the judge used the text. It also goes to the judge.
 
 ## Topics, in order
 
@@ -89,3 +82,4 @@ Dark scene with a red moon, crimson light along the edge away from the main ligh
 ## Rounds
 
 - 30 December: first pass on topic 1, by the owner's chat. Not judged.
+- 30 December: two better pictures from the owner, written down in `REFERENCE.md`. They correct topic 1: fringe cut straight, tall ringed irises, thin brows, pink lower lip, pointed chin, one clean shadow band.
