@@ -1,6 +1,6 @@
 # What the reference shows
 
-Read from two better pictures the owner gave on 30 December 2026: a frame of the front, down to the shins, and a sheet with front, side and four heads. The pictures are not in the repository, which is public. Colours are samples, sizes are by eye. Where this text and PLAN.md differ, this text wins.
+Read from two better pictures the owner gave on 30 December 2026: a frame of the front, down to the shins, and a sheet with front, side and four heads. The pictures are not in the repository, which is public; PLAN.md says where a round finds them. Colours are samples, sizes are by eye. Where this text and PLAN.md differ, this text wins.
 
 W = width of the face at the eyes.
 

@@ -18,7 +18,9 @@ The owner, 30 December 2026: the face is flat and plain, the shoes are not good 
 
 ## What the reference shows
 
-**Read `REFERENCE.md`, the parts for the topic at hand.** It was written from two better pictures, with colours and sizes. The pictures themselves are not in the repository: say in the report that the judge used the text. It also goes to the judge.
+**Read `REFERENCE.md`, the parts for the topic at hand.** It was written from two better pictures, with colours and sizes. It also goes to the judge.
+
+**The pictures** are on the page "Avatar references", private to the owner, slug `da148bc4-86b5-44f3-9a53-5cac957982e4`: `front.png` (front, pose), `sheet.png` (front, side, four heads), `face.png` and `boots.png` (enlarged). Get only those the topic needs: load `mcp__claude-artifacts__read_file` with ToolSearch, call it with slug and `paths`, and give the judge the saved files (each comes with its path). The judge compares with the picture; where text and picture differ, the picture wins, except for the owner's rule of modest clothes. Never copy these pictures, or parts of them, into the repository or another page. If they cannot be read, use the text and say so in the report.
 
 ## Topics, in order
 
