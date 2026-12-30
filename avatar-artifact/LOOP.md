@@ -1,12 +1,12 @@
 # Background work
 
-A scheduled task opens a new chat about every hour. One chat is one round. The new chat knows nothing of the earlier ones: all that matters is in this file, PLAN.md and the repository. The owner stops it in the studio (Progress, Stop the work), or by turning off the scheduled task "Avatar background work".
+A scheduled task wakes a small starter chat ("Avatar rounds: starter"), which opens a new chat with this repository for each round. One chat is one round. The new chat knows nothing of the earlier ones: all that matters is in this file, PLAN.md and the repository. The owner stops it in the studio (Progress, Stop the work), or by turning off the scheduled task "Avatar background work".
 
 ## Start in a new chat
 
 - Work branch: `git fetch origin claude/upbeat-lovelace-izgr6k && git checkout claude/upbeat-lovelace-izgr6k && git pull --ff-only`. The default branch does not have the avatar. Push only to the work branch; draft pull request 1 belongs to it.
 - Read this file and PLAN.md, and of the code only the parts the round needs. Keep the round small: one or two issues, few and small pictures, no reading of old rounds.
-- If the last commit on the work branch is less than 30 minutes old, another round may still run: end without a report.
+- If the last commit on the work branch is a round (its message starts with "Avatar round", keep to that name) and is less than 30 minutes old, another round may still run: end without a report.
 - Tools: `tools/pictures.js` (single moments as a picture), `tools/pair.sh OUTDIR` (before and after for the judge and the studio; run it before the commit), `tools/check-next.js`, `tools/check-studio.js`, `tools/check-look.js` (each with OUTDIR, in parallel). OUTDIR is a temporary folder outside the repository.
 - Pages to update after a kept round, both private to the owner, by their slug and live version: the studio (files from `OUTDIR/site` of check-studio.js) and "Pixel avatar, new way", slug `9904a409-3894-45a1-b21a-42ac97429ccf` (index.html, engine.js, character.js, moves.js from `next/`). Say "updated", not "published".
 
