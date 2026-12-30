@@ -53,6 +53,11 @@ Studio artifact: slug `352fd613-fc72-431e-82cb-ea1bfe88a6ac`, https://claude.ai/
 - Round 7 (move `turn`, heels, hair and cloth at speed): kept, 5.7 against 5.5. The higher heel, sole edge and wider veil came after the judging; the turn itself was not judged yet.
 - **Next, round 8, tones, fringe and side view** (H = head height):
   1. Tails: 3 to 4 large locks per tail in flat tones #ece9e1, #b5b4b3, #787577 and a few dark gaps #434246, unbroken over 60% of the length; no dotted single pixels (this also lowers the flicker, now 2.2%, was 1.1% before round 5). From the side at most 0.55 H wide, bowed backwards, so that 0.4 H of the veil shows.
+     Measures by eye from a public drawing guide (animeoutline.com: how-to-draw-anime-manga-male-female-hair and how-to-draw-anime-hair-blowing-in-different-directions; study shapes only, copy no pictures). Where they differ from the owner's videos, the videos win:
+     - From the side the tail starts at the back of the head and hangs behind the ear; it never covers the face or the ear. Our tie stays high, as in the videos.
+     - Inside one tail only 2 to 4 long lines, none crossing the whole tail. Splits are wide at the bottom and close towards the top.
+     - Blown hair is one closed mass, widest (about 0.45 H) in the middle, that divides only in the last third into 5 to 7 curved points of different length; one or two thin ones leave the outline higher up.
+     - In motion the tail first follows the head downwards, then bends to nearly level; the points curl up slightly at the end.
   2. Fringe: 5 to 7 pointed locks, lower edge varying 0.08 H, parted off the centre, side locks to the cheekbone; thin light hair band under the veil edge.
   3. Eyes: 20% lower, upper lash 2 px and 1 px further out, blush halved.
   4. Veil spike: at the start of `turn` (about 3.98 s in the pictures) the side panel of the veil is seen edge-on and looks like a thin black spike (tries 1/5). Halving its flare did not help; look at the panel's direction and thickness.
