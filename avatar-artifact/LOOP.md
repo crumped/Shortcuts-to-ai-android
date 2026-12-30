@@ -2,6 +2,10 @@
 
 A scheduled task wakes a small starter chat ("Avatar rounds: starter"), which opens a new chat with this repository for each round. One chat is one round. The new chat knows nothing of the earlier ones: all that matters is in this file, PLAN.md and the repository. The owner stops it in the studio (Progress, Stop the work), or by turning off the scheduled task "Avatar background work".
 
+## Which avatar: the gothic one first
+
+Since 30 December the owner wants one topic at a time, mastered, on the gothic halberd avatar. Until every topic in `gothic/PLAN.md` is mastered or closed, each round works in `gothic/`, follows `gothic/PLAN.md` for topic, bar, tools and page, and keeps its open points and tries there, not in the state below. From this file it takes the start, the steps of a round and the limits. "The two pages" are then the studio (one line in `studio/rounds.json`, before and after pictures) and "Gothic halberd avatar"; `next/` and its page stay as they are. An open note from the owner about either avatar still goes first. The state at the end of this file waits for the silver-haired avatar.
+
 ## Start in a new chat
 
 - Work branch: `git fetch origin claude/upbeat-lovelace-izgr6k && git checkout claude/upbeat-lovelace-izgr6k && git pull --ff-only`. The default branch does not have the avatar. Push only to the work branch; draft pull request 1 belongs to it.

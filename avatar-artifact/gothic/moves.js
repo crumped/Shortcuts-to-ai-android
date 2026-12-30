@@ -36,7 +36,7 @@ const MOVES = {
   /* Timed from the second video: wings, two turns, wings */
   spin: {face:'smile', at:T => {const k = list => keys(T,SPIN,list)[0]; return floating(spinYaw(T),T,k([[0,84],[.35,44],[.75,92],[1.15,40],[2.9,34],[3.4,92],[4,40],[4.6,92],[5.1,86]]),k([[0,0],[3.2,0],[3.7,17],[4.3,0]]),k([[0,16],[.4,2],[.8,18],[1.2,0],[4.3,0],[4.8,18]]),{ringYaw:spinYaw(T)+8*sin(T*.9),head:[0,1,0],...(fold => fold ? {arm:[0,1].map(i => mixPose(wing(k([[0,84],[.35,44],[.75,92],[1.15,60],[2.9,34],[3.4,92],[4,40],[4.6,92],[5.1,86]]),T,i),PRAY,fold))} : {})(k([[0,0],[.85,0],[1.2,1],[1.9,1],[2.5,0]]))})}}};
 /* Expressions: number for the paint, blush, breathing speed, seconds between blinks, drawings with the eyes shut */
-const MOODS = {calm:{id:0,breath:1,gap:[2.4,6],shut:2}, smile:{id:1,breath:1,gap:[2.4,5.5],shut:2}, surprised:{id:2,breath:1.7,gap:[3.5,7],shut:1}, sad:{id:3,breath:.8,gap:[2,4.5],shut:4}, sleepy:{id:4,lid:.95,breath:.65,gap:[1.4,3.2],shut:12}};
+const MOODS = {calm:{id:0,breath:1,gap:[2.4,6],shut:2}, smile:{id:1,breath:1,gap:[2.4,5.5],shut:2}, surprised:{id:2,breath:1.7,gap:[3.5,7],shut:1}, sad:{id:3,breath:.8,gap:[2,4.5],shut:4}, fierce:{id:5,breath:1.25,gap:[4,8],shut:1}, sleepy:{id:4,lid:.95,breath:.65,gap:[1.4,3.2],shut:12}};
 const breathAt = t => {const s = t%4.8; return s<1.7 ? step(s,0,1.7) : 1-step(s,1.7,4)};
 /* Drives one figure: time, breath, blinks, expression, the change from one move to the next */
 function makeActor(she){
