@@ -39,15 +39,28 @@ Bar, each point scored 1 to 10:
 5. Fringe: heavy, blunt, a few unequal locks, light that follows the head.
 6. Mouth and nose: right size, no smudge at density 2.
 
-Done on 30 December, not judged yet: shadows drawn by hand, new eyes, brows, half smile, open grin with a fang, expression `fierce`, finer pixels in both views (2 and 3 instead of 1.5).
+Scores, by a judge who saw neither the reference picture nor which version was new (first round that counts; goal at least 8 each, 8.5 on average, twice in a row):
 
-Open, in this order:
-- 50 degrees and more: the far eye is a thin strip cut by the edge of the face, with loose light pixels beside it; draw a true three-quarter eye (iris a narrow oval, lash passing the edge of the face) (tries 0/5).
-- 82 degrees: the eye is still an oval seen from the front; draw it as a wedge open to the front. The face is one shadow tone there: light on forehead, nose and lip (tries 0/5).
+| | Depth | Eyes | Expression | Angles | Fringe | Mouth, nose | Average |
+|---|---|---|---|---|---|---|---|
+| Before round 1, seen alone by another judge | 7 | 8 | 6 | 5 | 7 | 7 | 6.7 |
+| Before round 1, side by side | 7 | 7.5 | 6 | 4.5 | 7 | 6 | 6.3 |
+| After round 1, side by side | 7 | 7.5 | 7.5 | 6.5 | 7 | 7 | 7.1 |
+
+How the face paint works now: `slim` lays out the far eye as the viewer sees it, between `bridge` and `rim`; `side` turns the near eye into a wedge from about 62 degrees on. `stand` 2 turns the body 8 degrees and the head some 6 more by itself, so the head is further round in `@50` than the label says, and less far in `@-50`. The angles named below are the labels.
+
+Open, in this order (sizes in screen pixels of the judge's pictures, density 3; one drawn pixel is about 2):
+- 82 degrees: the eye is right in kind but thin, 12 wide and 24 tall; make it 15 to 18 wide by moving the back edge towards the ear, the dark bar in front of the iris only one pixel wide, the lash rising backwards. The side lock covers the back of the eye at 90, so it may have to be cut there (tries 0/5).
+- 50 degrees: the far eye still touches the edge of the face, in `calm` and `fierce`; keep one column of skin (`rim-.55`) (tries 0/5).
+- Between 58 and 62 degrees the far eye goes from a dark red slit to nothing in one step, and is gone in `stand` 62; look at it in motion, end with a lash alone (tries 0/5).
+- 60 degrees: the mouth is a short dash at the edge, the half smile is lost (tries 0/5).
+- Depth: the middle of the face is one flat plane; hard shadow under the nose 6 to 9 wide and 3 high, lip shadow 18 to 21 wide, cheek shadow 3 to 6 deeper at eye height (tries 0/5).
 - Forehead shadow is only a thin strip at density 2; try 1.5 times as deep, with two longer points (tries 0/5).
-- `smile` and `fierce` are too alike: smile with softer, half closed eyes and a closed or small mouth; fierce with the lid cutting the top of the iris (tries 0/5).
-- `calm`: the half smile reads as a flat line at density 2 (tries 0/5).
-- Fringe: the locks are too even; the light ring is broken into small dashes, make it two or three larger pieces with a jagged lower edge (tries 0/5).
+- Fringe: the locks are too even; two locks 6 to 9 longer, one 3 to 6 shorter. The light ring is broken into small dashes, make it two or three larger pieces with a jagged lower edge (tries 0/5).
+- `smile`: became small and tame, a dark blob at density 2; 6 wider, perhaps with a clear fang, without coming close to `fierce` again (tries 0/5).
+- `fierce`: the right corner of the grin breaks into steps, the fang barely reads (make it 3 by 6), brow and lash on the left melt together (one pixel of skin between) (tries 0/5).
+- `sleepy`: round open mouth like `surprised`; a flat, slack one (tries 0/5).
+- `sad`: the tear reads as stray white pixels; from the side her mouth and eye hardly look sad (tries 0/5).
 - Eyes in motion: no glow yet; in `fierce` a short red trail when the head moves fast (tries 0/5).
 
 ### 2. Boots
@@ -72,7 +85,7 @@ Build one at a time: (a) `halberd`: weapon on the shoulder, hip out, chin up; (b
 
 Bar: large folds with hard edges, gathered skirt with red layers, lace at the hem, bow with real loops; hair in few large locks that end in points.
 
-Seen so far: loose dark pixels under the hem from the hair ends; the back hair is one black slab beside the waist from the front; the loose strands look like wires; the tie reads as a leaf.
+Seen so far: the strip of neck above the collar ends in a square cut on the left, from the front; loose dark pixels under the hem from the hair ends; the back hair is one black slab beside the waist from the front; the loose strands look like wires; the tie reads as a leaf.
 
 ### 6. Light and scene
 
@@ -89,3 +102,4 @@ Dark scene with a red moon, crimson light along the edge away from the main ligh
 ## Rounds
 
 - 30 December: first pass on topic 1, by the owner's chat. Not judged.
+- 30 December, round 1 on topic 1 (angles, expressions): kept, 7.1 against 6.3. Far eye, eye and profile from the side, light on the front of the face, `calm`, `smile` and `fierce` redrawn. All checks pass, 1.0% of the pixels change while she stands still. The judge did not see the reference picture. Not mastered.
