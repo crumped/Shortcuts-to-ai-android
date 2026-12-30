@@ -18,14 +18,9 @@ The owner, 30 December 2026: the face is flat and plain, the shoes are not good 
 
 ## What the reference shows
 
-The picture is not in the repository, which is public. A new chat cannot see it: use this text, and say in the report that the judge did not see the picture.
+**Read `REFERENCE.md`, the parts for the topic at hand.** It was written from two better pictures, with colours and sizes. It also goes to the judge.
 
-- Head: heavy blunt fringe that ends just above the eyes, side locks to the jaw, black hair with a thin light ring; large ear shapes of dark cloth with a frilled red outer edge; a red ribbon over the hair, from a small bow in the middle down to the ears.
-- Face: warm pale skin with soft red-brown shadow; large violet-red eyes with a thick upper lash that rises outwards; a tiny nose; a small knowing smile. When excited: wide open mouth, bright eyes.
-- Boots: ankle height, dark crimson (about #8a1428, shadow #4f0c1a), not bright red. Folded cuff that stands off the leg, narrow ankle, long smooth instep, rounded long toe on a platform, tall block heel clearly apart from the sole, laces with a small bow at the front.
-- Dress: charcoal and crimson, puffed sleeves, laced bodice, layered skirt gathered up at the sides over red frills, big bow at the back with two long pointed tails.
-- Halberd: only named in the text of the sheet: "huge". The design is ours.
-- Kept from the owner's rules: modest clothes, full dark tights, no bare thigh.
+**The pictures** are on the page "Avatar references", private to the owner, slug `da148bc4-86b5-44f3-9a53-5cac957982e4`: `front.png` (front, pose), `sheet.png` (front, side, four heads), `face.png` and `boots.png` (enlarged). Get only those the topic needs: load `mcp__claude-artifacts__read_file` with ToolSearch, call it with slug and `paths`, and give the judge the saved files (each comes with its path). The judge compares with the picture; where text and picture differ, the picture wins, except for the owner's rule of modest clothes. Never copy these pictures, or parts of them, into the repository or another page. If they cannot be read, use the text and say so in the report.
 
 ## Topics, in order
 
@@ -49,14 +44,16 @@ Scores, by a judge who saw neither the reference picture nor which version was n
 
 How the face paint works now: `slim` lays out the far eye as the viewer sees it, between `bridge` and `rim`; `side` turns the near eye into a wedge from about 62 degrees on. `stand` 2 turns the body 8 degrees and the head some 6 more by itself, so the head is further round in `@50` than the label says, and less far in `@-50`. The angles named below are the labels.
 
+The pictures and `REFERENCE.md` came during round 1, so neither its drawing nor its scores took them into account: compare the face with them first. Where a line below differs from `REFERENCE.md`, that text wins (fringe cut straight, one clean shadow band, thin brows, pink lower lip, tall ringed iris).
+
 Open, in this order (sizes in screen pixels of the judge's pictures, density 3; one drawn pixel is about 2):
 - 82 degrees: the eye is right in kind but thin, 12 wide and 24 tall; make it 15 to 18 wide by moving the back edge towards the ear, the dark bar in front of the iris only one pixel wide, the lash rising backwards. The side lock covers the back of the eye at 90, so it may have to be cut there (tries 0/5).
 - 50 degrees: the far eye still touches the edge of the face, in `calm` and `fierce`; keep one column of skin (`rim-.55`) (tries 0/5).
 - Between 58 and 62 degrees the far eye goes from a dark red slit to nothing in one step, and is gone in `stand` 62; look at it in motion, end with a lash alone (tries 0/5).
 - 60 degrees: the mouth is a short dash at the edge, the half smile is lost (tries 0/5).
 - Depth: the middle of the face is one flat plane; hard shadow under the nose 6 to 9 wide and 3 high, lip shadow 18 to 21 wide, cheek shadow 3 to 6 deeper at eye height (tries 0/5).
-- Forehead shadow is only a thin strip at density 2; try 1.5 times as deep, with two longer points (tries 0/5).
-- Fringe: the locks are too even; two locks 6 to 9 longer, one 3 to 6 shorter. The light ring is broken into small dashes, make it two or three larger pieces with a jagged lower edge (tries 0/5).
+- Forehead shadow is only a thin strip at density 2; one clean band down to the lash, as in `REFERENCE.md` (tries 0/5).
+- Fringe: reads as a comb of even teeth, and the light ring is broken into small dashes; cut it straight with 5 to 7 thin lines and one thin curved light, as in `REFERENCE.md` (tries 0/5).
 - `smile`: became small and tame, a dark blob at density 2; 6 wider, perhaps with a clear fang, without coming close to `fierce` again (tries 0/5).
 - `fierce`: the right corner of the grin breaks into steps, the fang barely reads (make it 3 by 6), brow and lash on the left melt together (one pixel of skin between) (tries 0/5).
 - `sleepy`: round open mouth like `surprised`; a flat, slack one (tries 0/5).
@@ -103,3 +100,4 @@ Dark scene with a red moon, crimson light along the edge away from the main ligh
 
 - 30 December: first pass on topic 1, by the owner's chat. Not judged.
 - 30 December, round 1 on topic 1 (angles, expressions): kept, 7.1 against 6.3. Far eye, eye and profile from the side, light on the front of the face, `calm`, `smile` and `fierce` redrawn. All checks pass, 1.0% of the pixels change while she stands still. The judge did not see the reference picture. Not mastered.
+- 30 December: two better pictures from the owner, written down in `REFERENCE.md`. They correct topic 1: fringe cut straight, tall ringed irises, thin brows, pink lower lip, pointed chin, one clean shadow band.
