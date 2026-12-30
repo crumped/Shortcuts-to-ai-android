@@ -43,23 +43,29 @@ Scores, by a judge who never knew which version was new; in round 1 without the 
 | After round 1, side by side | 7 | 7.5 | 7.5 | 6.5 | 7 | 7 | 7.1 |
 | The same, judged with the reference pictures | 5 | 6 | 6 | 5 | 4 | 6 | 5.3 |
 | After round 2, judged with the reference pictures | 7 | 8 | 7 | 6 | 8 | 6 | 7.0 |
+| The same, judge A of round 3 | 5 | 8 | 6.5 | 5 | 6.5 | 5 | 6.0 |
+| Round 3, first version, judge A | 6 | 8 | 7 | 6 | 6.5 | 7 | 6.8 |
+| The same, judge B of round 3 | 5 | 7.5 | 7 | 5 | 6 | 6 | 6.1 |
+| After round 3, corrected version, judge B | 7 | 7.5 | 7 | 6 | 6 | 6.5 | 6.7 |
 
-From round 2 on the judge sees the pictures and scores likeness as well as craft, so only the last two lines can be compared with later rounds. The judge's folder: both versions from the front and turned, density 2 and 3, `face.png`, the four heads cut out of `sheet.png` and enlarged, the bar and the parts of `REFERENCE.md`.
+From round 2 on the judge sees the pictures and scores likeness as well as craft, so only the lines from there on can be compared with later rounds. Compare within one judge: both judges of round 3 were stricter than the one of round 2 (the same version got 7.0 and 6.0). The judge's folder: both versions from the front and turned, density 2 and 3, `face.png`, the four heads cut out of `sheet.png` and enlarged, the bar and the parts of `REFERENCE.md`.
 
 How the face paint works now: `slim` lays out the far eye as the viewer sees it, between `bridge` and `rim`; `side` turns the near eye into a wedge from about 62 degrees on. `stand` 2 turns the body 8 degrees and the head some 6 more by itself, so the head is further round in `@50` than the label says, and less far in `@-50`. The angles named below are the labels.
 
 The side lock starts at 50 degrees round the head and moves back to 70 on the near side when she turns (`lock` in the face, the first line of the hair).
 
 Open, in this order. Sizes in drawn pixels at density 3; the face is about 67 wide. Where this and `REFERENCE.md` differ, the pictures win.
-- Chin, all front views: the bottom is about 25 wide and round; 8 to 10 wide with nearly straight cheeks, and 4 to 6 lower if the collar allows (rows of `HEAD`) (tries 0/5).
-- Mouth: in `calm` a pink lower lip #e5758e, 9 to 10 wide and 2 high right under the line, the line 1 thin (tries 0/5).
-- Far eye at 50 degrees, `calm` and `fierce`: iris only 3 wide, its ring open at the front, pale patches run into it below, the brow a loose blob; iris 5 wide with a closed ring (tries 0/5).
-- From the side: nose is a small knob, slope it over 6 to 7 to one raised point; lips 1 further back, chin rounded; close the iris ring at the front; 2 between brow and lash (tries 0/5).
+- Far eye at 50 degrees, `calm` and `fierce`: iris only 3 wide, its ring open at the front, pale patches run into it below, the brow a loose blob; iris 5 wide with a closed ring, 1 of white or skin before the outline (tries 0/5).
+- Nose from the side: right size now, but a knob with an upright front of 5; one straight slope from below the eye to a tip of 1, about 4 out, 1 to 2 lower, then 2 back to the lip. A slope of 6 out was too long and sharp ("witch-like"); the length lies in between (`clamp` in the push of the face) (tries 1/5).
+- Lips and chin from the side: nearly an upright wall, chin a narrow stub; lips 1 behind the line from nose to chin, a notch of 1 under the lower lip, chin rounded over 3 to 4, jaw flatter towards the ear. From the side also: close the iris ring at the front; 2 between brow and lash (tries 0/5).
+- Nose shadow at 50: a stepped patch 6 wide from nose to mouth; one stroke 1 to 2 by 3 to 4, and no stray tone beside the inner eye (tries 0/5).
+- Mouth in `calm`, front: 16 wide, goal 14 to 15; the rise comes in steps at the right end, spread its 3 over the right half (tries 0/5).
+- Jaw at 30 and 50: a spur of skin 2 to 3 wide below the end of the side lock, new since round 3 (the hair shape ends at 57); belongs to the slanting cut of the side lock. At 50 the lower face is still a little long (tries 0/5).
+- Fringe: the edge is almost a ruler line; 3 or 4 locks 1 to 3 different in length, one or two notches of 1. The round 2 judge gave it 8, both later ones 6 to 6.5 (tries 0/5).
 - Side lock from the side: a straight wall down to the jaw. The slanting cut should rise 5 to 6 towards the face, point to the back, with an ear about 6 by 10 behind it (tries 0/5).
-- Jaw shadow at the front, right: three or four steps up to 15 wide; one hard edge, at most 3 wide, or none (tries 0/5).
-- Nose from the front: a spot of 4 with a pale halo; a stroke 2 by 4 in #c08070 without the halo (tries 0/5).
+- Shadow on the right cheek, front: one tone with a hard edge now, but still wider than the picture; at most 3 wide (tries 0/5).
 - `surprised`: wide flat open mouth 18 by 6 with a pink tongue instead of the small round one; brows run into the fringe, lash breaks into grey at density 2 (tries 0/5).
-- `sad`: inner ends of the brows run into the fringe; the tear reads as stray white pixels; from the side hardly sad (tries 0/5).
+- `sad`: inner ends of the brows run into the fringe; the tear is white on nearly white skin, give it a darker edge of 1; from the side hardly sad (tries 0/5).
 - `sleepy`: eyes nearly open, lower the lid 4 to 5; the round open mouth is like `surprised`, make it flat and slack (tries 0/5).
 - `smile`: small and tame; the laughing head of the picture has a wide open mouth with a pink tongue and one fang (tries 0/5).
 - `fierce`: the right corner of the grin breaks into steps, the fang barely reads (make it 2 by 3) (tries 0/5).
@@ -103,6 +109,7 @@ Dark scene with a red moon, crimson light along the edge away from the main ligh
 
 - Speed: the finer pixels draw about 1.8 times as many pixels as before. Only the owner can tell how it runs on a real phone; the button "Fine" switches back.
 - What helped so far: decide shadows by hand in the paint, instead of leaving them to the light on the shape; few hard tones; a red-brown shadow for skin instead of grey.
+- Skin in the face now has one light tone and one shadow; the four steps of before looked like patches when she turned.
 - What did not: a band of white teeth (melts into the skin; one fang on a dark mouth reads better); many even lines in the fringe (looks like a comb).
 
 ## Rounds
@@ -111,3 +118,4 @@ Dark scene with a red moon, crimson light along the edge away from the main ligh
 - 30 December, round 1 on topic 1 (angles, expressions): kept, 7.1 against 6.3. Far eye, eye and profile from the side, light on the front of the face, `calm`, `smile` and `fierce` redrawn. All checks pass, 1.0% of the pixels change while she stands still. The judge did not see the reference picture. Not mastered.
 - 30 December: two better pictures from the owner, written down in `REFERENCE.md`. They correct topic 1: fringe cut straight, tall ringed irises, thin brows, pink lower lip, pointed chin, one clean shadow band.
 - 30 December, round 2 on topic 1 (fringe, eyes): kept, 7.0 against 5.3, the first scores with the reference pictures. Straight fringe with one light line, tall ringed iris in dark purple and pink, thin brows, one shadow band, side lock further back when turned. All checks pass, 1.0% of the pixels change while she stands still. Not mastered: chin, mouth, far eye and profile are next.
+- 30 December, round 3 on topic 1 (chin, mouth, profile): kept. Judge A preferred it to the version before, 6.8 against 6.0; after a correction (shorter nose, one light skin tone, narrower mouth) judge B preferred the corrected version, 6.7 against 6.1. Pointed chin about 6 pixels lower, straight cheeks, thin mouth line with a pink lower lip, nose a short stroke. All checks pass, 1.0% of the pixels change while she stands still. Not mastered: nose and chin from the side, far eye, side lock are next.

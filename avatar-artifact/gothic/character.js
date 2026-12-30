@@ -2,7 +2,7 @@
 /* Who she is: shapes, paint, skeleton, hair and cloth. Moves are in moves.js and know nothing about this file except the names in a pose */
 const KIND = Object.fromEntries('face ear gold bow hair tuft hood body sleeve tail hand tights shaft foot sole ring arm chain panel ribbon edge steel pole'.split(' ').map((n,i) => [n,i]));
 /* Rows: [height, half width, front, back] */
-const HEAD = [[17,0,1,1],[18.4,6.4,6,8],[22,11.2,10.6,13],[29,13.8,12.9,16],[36,14.1,13.3,16.6],[41,13.9,13,16],[46,13.5,12.9,14],[50,12.2,13,9],[53.4,9.6,12.7,3.6],[56.2,6.4,12.2,-2],[58,3.4,11.6,-6],[59,0,9.6,-9]];
+const HEAD = [[17,0,1,1],[18.4,6.4,6,8],[22,11.2,10.6,13],[29,13.8,12.9,16],[36,14.1,13.3,16.6],[41,13.9,13,16],[46,13.6,12.9,14],[49.5,12.7,12.9,10.6],[52.5,10.8,13,7],[55.5,8.2,12.5,3],[58.2,5.3,11.9,-.6],[60,2.9,11.2,-3.6],[60.9,1.5,10,-5.8],[61.4,0,8.6,-7]];
 const HAIR = [[15,0,1,1],[16.4,7,7,8],[20,12.4,12.2,13.6],[27,15.4,14.8,17],[35,16.2,15.6,17.6],[43,16,15.2,17],[50,15,14.4,15],[57,13.4,12.6,12]];
 const HOOD = [[14.6,0,1,1],[16,7.4,7,8.6],[20,12.9,12,14.4],[27,16,14.8,17.8],[35,16.9,15.6,18.6],[43,17.2,15.2,18.6],[52,18,15,18.6],[62,20.4,13,18.6],[70,23,11,18],[80,24.4,8,18.5],[92,25,6,20],[106,25.4,6,23.5],[125,25,6,28],[152,21,5,31]];
 const BODY = [[59.4,4.6,3.2,5.4],[63,5.2,3.8,5.8],[65.4,9,5,6.6],[67.4,13.4,6.4,7.6],[70,16,7.8,8.4],[74,16.2,9,9],[79,15,9.6,9],[84,13,9.2,8.8],[90,10.8,8.6,8.4],[97,10.6,8.4,8.4],[101,12.6,9.2,10],[107,18,12,14],[114,24,15.4,18],[124,29,18.6,21.4],[136,32,21,23.6],[148,33.4,22.4,25],[158,33.6,22.6,25.2]];
@@ -13,7 +13,7 @@ const TABLE = new Float32Array(721*4); for (let i=0;i<721;i++){TABLE.set(fringeA
 
 /* What each kind of surface looks like. l light -1 to 1; x y z resting place; u angle round the shape; t tone 0 to 1; discard cuts a hole */
 const PAINT = `
-if (kind==${KIND.face}){ mat = SKIN; t = l<-.12 ? .42 : l<.2 ? .62 : l<.34 ? .8 : 1.;
+if (kind==${KIND.face}){ mat = SKIN; t = l<-.12&&(z<0.||y>58.) ? .42 : l<.08 ? .62 : 1.;
   if (z<0.) t -= .2; else {float s = x<0. ? -1. : 1., ang = degrees(asin(pow(clamp(abs(x)/14.,0.,1.),1.163)))*s, a0 = abs(x);
   /* shadows drawn by hand: the fringe throws one clean band down to the lashes; the side locks shade the cheeks */
   float lock = fringe(ang-3.).x; if (s*aside<0.&&abs(ang)<53.+20.*smoothstep(.55,.95,abs(aside))) lock = min(lock,40.6); if (y<lock+2.7) t = min(t,.42); if (a0>11.6+.25*sin(y*1.3)-(s>0. ? .8 : 0.)) t = min(t,.6);
@@ -22,12 +22,13 @@ if (kind==${KIND.face}){ mat = SKIN; t = l<-.12 ? .42 : l<.2 ? .62 : l<.34 ? .8 
   /* From 30 degrees on the far eye is laid out as the viewer sees it, between the bridge of the nose and the edge of the face; from 62 degrees on the near eye becomes a wedge, open to the front */
   float S = min(abs(aside),1.), C = sqrt(1.-S*S), X = x*sign(aside)*C+z*S, rim = 14.*pow(C,1.86)+12.8*S*S, bridge = 12.9*S+2.4*(1.-smoothstep(.5,.72,S)), slim = smoothstep(.5,.66,s*aside), side = smoothstep(.88,.96,-s*aside);
   d = mix(d,rim-bridge<1.6 ? 99. : (X-bridge)/(rim-.85-bridge)*7.-3.2,slim); d = mix(d,(11.8-X)/(.66-.08*smoothstep(.96,1.,S))-3.2,side);
+  float ym = y-1.4, yn = y-.9;                                                                                      // mouth and nose sit lower than the first drawing had them
   float fury = mood==5. ? 1. : 0., wide = mood==2. ? .7 : 0.;
   float top = (-3.1-wide+.1*pow(max(0.,-d-1.),2.)+.085*(d+.3)*(d+.3)-.1*d+(mood==3. ? .2*d+.3 : 0.)+fury*(1.-.33*d)+(mood==0. ? .35 : mood==1. ? .75 : 0.)+lid*2.1)*open+1.4*blink-.05*d*d*blink, low = 3.4-(mood==1. ? .55 : 0.)+wide*.4-.13*d*d-.06*d, thick = 1.05+.13*max(0.,d);
   top = mix(top,(-3.2-wide+.02*(d+3.)+.024*(d+3.)*(d+3.)+(mood==3. ? .15*d : 0.)+fury*(.9-.2*d)+lid*1.7)*open+1.4*blink,side); low = mix(low,2.8-.12*(d+3.)-.03*(d+3.)*(d+3.),side); thick = mix(thick,1.25-.12*d,side);
   float ix = s*(d+1.35*side)+s*.25-gaze.x, iy = e+.1-gaze.y, rx = (mood==2. ? 1.75 : 2.35)-.15*side, q = pow(ix/rx,2.)+pow((iy-.15)/(mood==2. ? 2.9 : 3.5),2.);
   /* from the side: light on forehead, nose and lips, a half tone, then the shaded cheek */
-  if (S>.8&&y>lock+2.7&&y<57.&&s*aside<.3) {float w = (S-.8)*5., g = X-(12.9-w*(1.9+.35*sin(y*.9)+(y>49.&&y<51.5 ? -.5 : 0.))); if (g>0.) t = max(t,1.); else if (g>-1.6*w) t = max(t,.8);}
+  if (S>.8&&y>lock+2.7&&y<59.&&s*aside<.3) {float w = (S-.8)*5., g = X-(12.9-w*(1.9+.35*sin(y*.9)+(y>49.&&y<51.5 ? -.5 : 0.))); if (g>-6.*w) t = 1.;}
   /* brows: thick inside, thin outside */
   float slope = mood==3. ? .22 : mood==2. ? 0. : -.1-.28*fury, by = y-(41.-2.*wide+(mood==3. ? -.6 : 0.)+.35*fury-(mood==0.&&s>0. ? .5 : 0.)-.7*side+slope*(1.-.8*side)*d+.05*d*d);
   if (d>-2.9&&d<3.&&abs(by)<.36-.03*d) {mat = LASH;}
@@ -40,13 +41,19 @@ if (kind==${KIND.face}){ mat = SKIN; t = l<-.12 ? .42 : l<.2 ? .62 : l<.34 ? .8 
     else {mat = WHITE; t = e<top+1. ? 0. : 1.;} }
   else if (open>.4&&e>low-.1&&e<low+.5&&d>1.9-4.2*side&&d<3.6) {mat = LASH;}
   else if (open>.4&&abs(e-top+thick+.75)<.27&&d>-1.6&&d<3.6&&mood!=2.) t = .4;                                                                                          // fold of the lid
-  else if (sing>1.5 || mood==2.){ vec2 m = vec2(x/(mood==2. ? 1.7 : 3.1),(y-53.6)/(mood==2. ? 1.8 : 1.9)); if (dot(m,m)<1. && (mood==2. || m.y>-.55)){mat = LIP; t = m.y>.25 ? 1. : .5;} }
-  else if (sing>.5 || mood==4.){ if (length(vec2(x/1.7,(y-53.5)/.95))<1.){mat = LIP; t = .5;} }
+  else if (sing>1.5 || mood==2.){ vec2 m = vec2(x/(mood==2. ? 1.7 : 3.1),(ym-53.6)/(mood==2. ? 1.8 : 1.9)); if (dot(m,m)<1. && (mood==2. || m.y>-.55)){mat = LIP; t = m.y>.25 ? 1. : .5;} }
+  else if (sing>.5 || mood==4.){ if (length(vec2(x/1.7,(ym-53.5)/.95))<1.){mat = LIP; t = .5;} }
   else if (mood==1.||mood==5.){ float k = (x+.1)/(mood==1. ? 2.4 : 3.3), lift = fury*.5*k, up = 52.9-lift-.35*k*k, dn = 53.1-lift+(mood==1. ? 1.5 : 2.)*(1.-k*k); if (side>.5) {k = clamp((12.4-X)/3.2,-.9,2.); up = 52.7-.8*k; dn = 54.6-2.3*k;}                              // open grin with one fang
-    if (abs(k)<1.&&y>up-.25&&y<dn){mat = LIP; t = .5; if (y>dn-.65&&abs(k)<.55) t = 1.; if (fury>0.&&side<.5&&y>up+.3&&y<up+2.&&abs(x-1.6)<.8-.4*(y-up-.3)) {mat = WHITE; t = 1.;}} else if (side<.5&&abs(abs(k)-1.08)<.16&&abs(y-52.2+lift)<.45) {mat = LIP; t = 0.;} }
-  else { float my = mood==3. ? 53.2+.13*x*x : 53.6+.09*x*x*(x>0. ? -1.9 : -.1)+.05*x; if (side>.5) my = 53.6+(mood==3. ? .25 : -.22)*max(0.,11.8-X); if ((side>.5 ? X>9.8 : a0<2.9+(mood==0.&&x>0. ? .4 : 0.))&&abs(y-my)<.4){mat = LIP; t = side>.5||a0<1.9||mood==0.&&x<0. ? .5 : 0.;} else if (abs(x)<1.3&&abs(y-55.2)<.32) t = .62; }  // half a smile: one corner is up
-  if (mat==SKIN){ if (length(vec2((x-.75)*.9,y-50.1))<.62) t = .4; else if (x>.2&&x<1.3&&y>47.6&&y<49.8&&x<.2+(y-47.6)*.5) t = min(t,.8); else if (abs(x+.15)<.4&&y>48.&&y<49.6) t = 1.;                       // nose: a dark dot, a soft side, a light bridge
-    if (mood==1.&&pow((a0-8.6)/2.1,2.)+pow((y-50.4)/.8,2.)<1.){mat = BLUSH; t = 0.;} else if (y>56.+.02*x*x) t = min(t,.6);
+    if (abs(k)<1.&&ym>up-.25&&ym<dn){mat = LIP; t = .5; if (ym>dn-.65&&abs(k)<.55) t = 1.; if (fury>0.&&side<.5&&ym>up+.3&&ym<up+2.&&abs(x-1.6)<.8-.4*(ym-up-.3)) {mat = WHITE; t = 1.;}} else if (side<.5&&abs(abs(k)-1.08)<.16&&abs(ym-52.2+lift)<.45) {mat = LIP; t = 0.;} }
+  else if (mood==0.&&side<.5){ /* calm: a thin dark line rising to one side, the pink lower lip under it, narrower than the line */
+    float k = x+.2, my = 53.9-.06*k-.1*max(0.,k)*max(0.,k), w = 1.05*(1.-pow(abs(k+.3)/2.7,3.)); if (k>-3.2&&k<3.3&&abs(ym-my)<.27) {mat = LASH;} else if (abs(k+.3)<2.7&&ym>my&&ym<my+.27+w) {mat = PIN; t = 1.;} }
+  else if (mood==0.){ /* the same from the side: the line falls towards the lips */
+    float k = 12.2-X; if (k<3.6&&abs(ym-53.7+.16*k)<.27) {mat = LASH;} else if (k<2.6&&ym>53.7-.16*k&&ym<54.9-.42*k) {mat = PIN; t = 1.;} }
+  else { float my = mood==3. ? 53.2+.13*x*x : 53.6+.09*x*x*(x>0. ? -1.9 : -.1)+.05*x; if (side>.5) my = 53.6+(mood==3. ? .25 : -.22)*max(0.,11.8-X); if ((side>.5 ? X>9.8 : a0<2.9+(mood==0.&&x>0. ? .4 : 0.))&&abs(ym-my)<.4){mat = LIP; t = side>.5||a0<1.9||mood==0.&&x<0. ? .5 : 0.;} else if (abs(x)<1.3&&abs(ym-55.6)<.3) t = .8; }  // half a smile: one corner is up
+  if (mat==SKIN){ /* nose: one short stroke, drawn; the light on its shape only counts when she is turned */
+    if (S<.75&&y>lock+2.7&&y<54.&&a0<4.5) t = max(t,1.-.4*smoothstep(.45,.75,S));
+    if (S<.85&&abs(x-.45-.25*(yn-50.))<.42&&abs(yn-50.)<.85) t = .4;
+    if (mood==1.&&pow((a0-8.6)/2.1,2.)+pow((y-50.4)/.8,2.)<1.){mat = BLUSH; t = 0.;} else if (y>59.2+.03*x*x) t = min(t,.6);
     if (mood==3.&&s>0.&&length(vec2(d-1.6,e-4.2))<.7){mat = SHINE;} } }
 } else if (kind==${KIND.ear}){ mat = SKIN; t = l<0. ? .42 : .62;
 } else if (kind==${KIND.gold}){ mat = GOLD; t = soft(l,.25,1.);
@@ -110,7 +117,7 @@ const squash = y => y>60 ? 60+(y-60)*.85 : y;
 function makeCharacter(){
   const parts = [], onHead = [], put = (s, head) => {parts.push(s); if (head) onHead.push(s); return s};
   const still = new Shape(8,9,KIND.tuft); tube(still,along([[2.6,16,5],[3.6,12.8,5.4],[6,10.2,5.6]],8),along([[1.1],[1.2],[.2]],8).map(q => q[0]),[1,0,0]); still.fixed = true;
-  put(loft(KIND.face,HEAD,{n:44,m:61,push:p => {const [x,y,z] = p; if (z>0) p[2] += 1.6*exp(-((x/1.25)**2)-((y-48.9)/(y<48.9 ? 2.3 : .9))**2)-.45*exp(-((x/2.6)**2)-((y-44.2)/1.6)**2)+.75*exp(-((x/2.4)**2)-((y-53.3)/1.1)**2)-.35*exp(-((x/3)**2)-((y-55.3)/.7)**2)+.7*exp(-((x/3)**2)-((y-57.2)/1.1)**2)-.7*exp(-(((abs(x)-6)/3)**2)-((y-43)/3)**2)}}),1);
+  put(loft(KIND.face,HEAD,{n:44,m:61,push:p => {const [x,y,z] = p; if (z>0) p[2] += 2.15*exp(-((x/1.4)**2))*clamp(min((y-45)/4.8,(51.2-y)/1.3),0,1)-.5*exp(-((x/2.6)**2)-((y-44.4)/1.5)**2)-.3*exp(-((x/3)**2)-((y-52.6)/.8)**2)+.35*exp(-((x/2.4)**2)-((y-54.7)/1)**2)-.35*exp(-((x/3)**2)-((y-57)/.7)**2)-.7*exp(-(((abs(x)-6)/3)**2)-((y-43)/3)**2)}}),1);
   put(loft(KIND.hair,HAIR,{n:36,m:91}),1); put(still,1); put(ball(KIND.bow,[0,16,9.6],[1.5,1.7,1.5]),1);
   for (const s of [-1,1]){ put(ball(KIND.bow,[s*16.6,30.4,3],[1.5,2.6,2.6]),1); put(ball(KIND.bow,[s*16.8,35.4,3.4],[1,3.4,1.5]),1);
     const ear = put(new Shape(20,17,KIND.edge,s),1); tube(ear,along([[s*11.4,24,1],[s*13.2,16,.6],[s*16,7.5,0],[s*19,-1,-.8],[s*22,-9.5,-1.6]],20),along([[9],[8.8],[6.8],[3.9],[.2]],20).map(q => q[0]),[s*1,0,0].map(abs),along([[2],[1.7],[1.3],[.9],[.2]],20).map(q => q[0])); ear.fixed = true;
