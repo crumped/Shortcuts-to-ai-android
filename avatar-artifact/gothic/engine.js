@@ -44,8 +44,8 @@ function along(points, n){const f = curve(points.map((p,i) => [i,...p])), out = 
 
 /* ---- Colours, dark to light, from the first avatar ---- */
 const RAMPS = {
-  hair:  ['#050408','#0d0c12','#14121a','#1b1923','#23212c','#2c2a38','#5a5872'], dress: ['#08080b','#15161a','#222429','#30333a','#454a52','#69707a'],
-  skin:  ['#6e3a40','#a9646a','#d59593','#ecbdb1','#fbe0d2','#fff0e6'], gold:  ['#5a2f10','#9a5f18','#d99a2b','#f3c455','#ffeaa0'], iris:  ['#1a040e','#4c0c26','#8f1b3d','#d43c5c','#ff9aa2'],
+  hair:  ['#050408','#0d0c12','#14121a','#1b1923','#23212c','#3b394a','#66638a'], dress: ['#08080b','#15161a','#222429','#30333a','#454a52','#69707a'],
+  skin:  ['#6e3a40','#a9646a','#d59593','#ecbdb1','#fbe0d2','#fff0e6'], gold:  ['#5a2f10','#9a5f18','#d99a2b','#f3c455','#ffeaa0'], iris:  ['#16040f','#35102a','#7d2148','#f06c8f','#ffc4cf'],
   lash:  ['#160d12'], shine: ['#ffffff'], white: ['#b79fb0','#fbf6f6'], lip: ['#8c3c44','#5a1020','#c0505a'], blush: ['#f3c6bb','#e9aca2'], pin: ['#74202e','#b5383f','#e8707a'], tights: ['#08080b','#17181d','#22242a','#2d3037','#3c4048','#525761'],
   red:   ['#2c0510','#5a0c1c','#8a1428','#b01e36','#cf3a4e','#e87482'], steel: ['#1b1d24','#3c414d','#6c7482','#a5adb8','#e6ebf0']};
 const MATS = Object.keys(RAMPS), M = Object.fromEntries(MATS.map((n,i) => [n,i]));
