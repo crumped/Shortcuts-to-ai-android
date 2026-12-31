@@ -8,12 +8,14 @@ const PROFILE = [[41.5,13],[44,12.8],[45.8,12.85],[47.4,13.5],[49.2,14.55],[50.7
 const headAt = curve(HEAD), profile = y => {for (let i=1;i<PROFILE.length;i++){const [a,p] = PROFILE[i-1], [b,q] = PROFILE[i]; if (y>=a&&y<b) return p+(q-p)*(y-a)/(b-a)-headAt(y)[1]} return 0};
 /* As in drawn animation, the face stays in the three-quarter view a little longer while the body turns on, then swings quickly into the profile: angle to the viewer in, correction out. Between 34 and 88 degrees only */
 const faceHold = yaw => {const a = ((yaw+180)%360+360)%360-180, b = abs(a); return -Math.sign(a)*13*step(b,34,62)*(1-step(b,70,92))};
+/* The ears of the headdress never turn their thin edge to the viewer for long: in the half-turned views each one stays open a little longer, then swings over quickly. phi: angle of its flat side to the viewer; out: how far it turns on its root */
+const earHold = phi => {const a = ((phi+180)%360+360)%360-180, b = abs(a); return Math.sign(a)*26*(step(b,95,104)*(1-step(b,114,150))-step(b,40,74)*(1-step(b,86,95)))};
 const HAIR = [[15,0,1,1],[16.4,7,7,8],[20,12.4,12.2,13.6],[27,15.4,14.8,17],[35,16.2,15.6,17.6],[43,16,15.2,17],[50,15,14.4,15],[57,13.4,12.6,12]];
 const HOOD = [[14.6,0,1,1],[16,7.4,7,8.6],[20,12.9,12,14.4],[27,16,14.8,17.8],[35,16.9,15.6,18.6],[43,17.2,15.2,18.6],[52,18,15,18.6],[62,20.4,13,18.6],[70,23,11,18],[80,24.4,8,18.5],[92,24,6,22],[106,25,6,36],[125,25,6,43],[152,21,5,45]];
 const BODY = [[50,4.2,.5,6.2],[59.4,4.6,3.2,5.4],[63,5.2,3.8,5.8],[65.4,9,5,6.6],[67.4,13.4,6.4,7.6],[70,16,7.8,8.4],[74,16.2,9,9],[79,14.6,9.6,9],[84,12,9.1,8.7],[90,9.6,8.4,8.2],[97,9.8,8.4,8.4],[101,12,9.4,10],[107,16,12,13.4],[114,19,14.4,16],[124,21.6,16.6,18.4],[136,23.4,18.4,20],[148,24.8,19.6,21],[160,25.6,20.2,21.6]];
 /* Fringe: one heavy block, cut straight; the side locks end in a slanting cut at the height of the mouth */
 const lockAt = u => u<-27 ? .35 : u<-12 ? .05 : u<12 ? .3 : u<26 ? 0. : u<37 ? .1 : .5;
-const fringeAt = u => {const a = abs(u); return [a>=118 ? 60 : a>101 ? 44.5 : a>50 ? 56.4-(a-50)*.13 : 38.8+.0004*u*u+lockAt(u),0]};
+const fringeAt = u => {const a = abs(u); return [a>=118 ? 60 : a>101 ? 44.5 : a>50 ? 58.4-(a-50)*.13 : 38.8+.0004*u*u+lockAt(u),0]};
 const hoodAt = curve([[10,1],[24,-1],[41,-1.5],[43.5,-7.4],[54,-7.4],[60,-4.4],[66,-3],[80,-3],[92,-8],[104,-28],[122,-35],[154,-37]]);
 const TABLE = new Float32Array(721*4); for (let i=0;i<721;i++){TABLE.set(fringeAt(i/2-180),i*2); TABLE[(721+i)*2] = hoodAt(10+i/5)[0]}
 
@@ -24,7 +26,7 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
   mat = SKIN; t = l<-.12&&(z<0.||y>58.) ? .42 : l<.08 ? .62 : 1.;
   float jaw = 1.2*(y-49.5)-8.4; /* the jaw line from the side, chin to ear */ if (z<0.) {float S0 = min(abs(aside),1.); t = z<jaw||S0>.3&&S0<.99&&y>under(12.*S0-1.6-x*sign(aside)*sqrt(1.-S0*S0)-z*S0) ? .42 : 1.;} else {float s = x<0. ? -1. : 1., ang = degrees(asin(pow(clamp(abs(x)/14.,0.,1.),1.163)))*s, a0 = abs(x);
   /* shadows drawn by hand: the fringe throws one clean band down to the lashes; the side locks shade the cheeks */
-  float lock = fringe(ang-3.).x; if (s*aside<0.&&abs(ang)<53.+30.*smoothstep(.55,.95,abs(aside))) lock = min(lock,40.6); if (y<lock+3.4) t = min(t,.42); float cheek = 11.6-(s>0. ? 2.6+.35*max(0.,y-49.) : 0.)*(1.-smoothstep(.3,.6,abs(aside)))+1.75*smoothstep(.55,.95,-s*aside)-(s>0. ? .8 : 0.)*(1.-smoothstep(.3,.6,abs(aside))); if (a0>cheek) t = min(t,.6);
+  float lock = fringe(ang-3.).x; if (s*aside<0.&&abs(ang)<53.+21.*smoothstep(.55,.95,abs(aside))) lock = min(lock,40.6); if (y<lock+3.4) t = min(t,.42); float cheek = 11.6-(s>0. ? 2.6+.35*max(0.,y-49.) : 0.)*(1.-smoothstep(.3,.6,abs(aside)))+1.75*smoothstep(.55,.95,-s*aside)-(s>0. ? .8 : 0.)*(1.-smoothstep(.3,.6,abs(aside))); if (a0>cheek) t = min(t,.6);
   /* aside: turn to the viewer, -1 to 1. On the far side of a turned face the eye moves in and gets narrower */
   float far = smoothstep(.2,.75,s*aside), ex = 6.3-2.5*far, fit = 1.-.22*far, d = (a0-ex)/fit, e = y-45.7, open = 1.-blink;
   /* From 30 degrees on the far eye is laid out as the viewer sees it, between the bridge of the nose and the edge of the face; from 62 degrees on the near eye becomes a wedge, open to the front */
@@ -86,10 +88,10 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
 } else if (kind==${KIND.chain}){ if (fract(v*9.)>.72) discard; mat = GOLD; t = soft(l,.35,1.);
 } else if (kind==${KIND.ring}){ mat = GOLD; t = soft(l,.05,.8)-.22+.62*pow(abs(cos(radians(v*360.-222.))),5.)+.2*step(.86,fract(v*24.))*step(0.,-n.y*sign(cos(radians(v*360.))));
 } else if (kind==${KIND.bow}){ mat = RED; t = cloth(l)+.1;
-} else if (kind==${KIND.hair}){ vec2 f = fringe(u); if (u*aside<0.&&abs(u)<50.+30.*smoothstep(.55,.95,abs(aside))) f.x = min(f.x,40.6); if (u*aside>0.&&abs(u)>46.) f.x = min(f.x,mix(60.,40.6,smoothstep(.25,.6,abs(aside)))); if (y>=f.x) discard; mat = HAIR; if (back) t = .1; else {
+} else if (kind==${KIND.hair}){ vec2 f = fringe(u); if (u*aside<0.&&abs(u)<50.+21.*smoothstep(.55,.95,abs(aside))) f.x = min(f.x,40.6); if (u*aside>0.&&abs(u)>46.) f.x = min(f.x,mix(60.,40.6,smoothstep(.25,.6,abs(aside)))); if (y>=f.x) discard; mat = HAIR; if (back) t = .1; else {
     /* one thin curved light across the fringe with two short upright patches at each end; thin black lines of unequal length grow from the edge upwards */
     float a = abs(u), k = f.x-y; t = a<50. ? .7 : a<62. ? .62 : .5; if (l<-.15) t -= .16; if (z<-2.) t -= .1;
-    float g = 9.; g = min(g,k<17. ? abs(u+27.-k*.1) : 9.); g = min(g,k<11. ? abs(u+12.+k*.1) : 9.); g = min(g,k<7. ? abs(u+7.+k*.1) : 9.); g = min(g,k<19. ? abs(u-12.+k*.25) : 9.); g = min(g,k<9. ? abs(u-26.) : 9.); g = min(g,k<14. ? abs(u-37.+k*.15) : 9.); if (z>-3.&&(g<1.1 || y>20.&&abs(a-50.-20.*(u*aside<0. ? smoothstep(.55,.95,abs(aside)) : 0.))<1.2)) t = .2;
+    float g = 9.; g = min(g,k<17. ? abs(u+27.-k*.1) : 9.); g = min(g,k<11. ? abs(u+12.+k*.1) : 9.); g = min(g,k<7. ? abs(u+7.+k*.1) : 9.); g = min(g,k<19. ? abs(u-12.+k*.25) : 9.); g = min(g,k<9. ? abs(u-26.) : 9.); g = min(g,k<14. ? abs(u-37.+k*.15) : 9.); if (z>-3.&&(g<1.1 || y>20.&&abs(a-50.-21.*(u*aside<0. ? smoothstep(.55,.95,abs(aside)) : 0.))<1.2)) t = .2;
     float arc = y-30.6+.0016*u*u; if (a<31.&&abs(arc)<.42) t = .84; if (abs(a-31.5)<1.7&&abs(arc)<1.6 || abs(a-39.+.3*arc)<3.&&abs(arc)<3.2) t = 1.;}
 } else if (kind==${KIND.tuft}){ mat = HAIR; t = .7;
 } else if (kind==${KIND.hood}){ mat = HAIR; if (z>=hood(y) || y>116.-9.*abs(sin(u*.13))) discard; if (back) t = .1; else {                                   // long hair down the back
@@ -183,9 +185,9 @@ function makeCharacter(){
     const band = put(new Shape(16,7,KIND.band),1); {const at = v => [6+62*v**.85,lerp(14.9,37.5,v)], P3 = v => onHair(...at(v),1);
       sheet(band,(a,v) => {const c = P3(v), T = V.unit(V.sub(P3(v+.03),P3(max(0,v-.03)))), N = V.unit([c[0],(c[1]-30)*.8,c[2]]), W = V.unit(V.cross(N,T)), p = V.add(c,V.mul(W,(a-.5)*2*lerp(2.6,4.6,v))), g = max(15.2,p[1]); return onHair(s*atan2(p[0],p[2])/rad,g,1.1)},s)} band.fixed = true;   // flat bands, wider down to the temples
     /* the ear is a broad triangle, turned by 33 degrees so that it also has width from the side: its outer edge lies further back */
-    const A = [cos(33*rad),0,-s*sin(33*rad)], EAR = [[s*11.2,26,1.5],[s*12.6,16,1],[s*15.4,7,0],[s*18.6,-2.5,-1],[s*22,-13,-2.4]], WIDE = [[12],[11.8],[9],[5.2],[.2]], ear = put(new Shape(20,17,KIND.edge,s),1); tube(ear,along(EAR,20),along(WIDE,20).map(q => q[0]),A.map(v => v*s),along([[5],[4.6],[3.6],[2.2],[.2]],20).map(q => q[0])); ear.fixed = true; ear.seed = 1;
+    const A = [cos(33*rad),0,-s*sin(33*rad)], EAR = [[s*11.2,26,1.5],[s*12.6,16,1],[s*15.4,7,0],[s*18.6,-2.5,-1],[s*22,-13,-2.4]], WIDE = [[12],[11.8],[9],[5.2],[.2]], ear = put(new Shape(20,17,KIND.edge,s),1); tube(ear,along(EAR,20),along(WIDE,20).map(q => q[0]),A.map(v => v*s),along([[5],[4.6],[3.6],[2.2],[.2]],20).map(q => q[0])); ear.fixed = true; ear.seed = 1; ear.side = s;
     const mid = curve(EAR.map((p,i) => [i,...p])), wide = curve(WIDE.map((p,i) => [i,...p])), frill = put(new Shape(4,81,KIND.frill,10),1);
-    sheet(frill,(a,v) => {const k = 3.75-3.6*a, c = mid(k), w = wide(k)[0]; return V.add(c,V.add(V.mul(A,s*(w-.8+7.4*v*(.6+.4*sin(PI*min(1,a*1.6))))),[0,-1.6*v,0]))},s); frill.fixed = true;
+    sheet(frill,(a,v) => {const k = 3.75-3.6*a, c = mid(k), w = wide(k)[0]; return V.add(c,V.add(V.mul(A,s*(w-.8+7.4*v*(.6+.4*sin(PI*min(1,a*1.6))))),[0,-1.6*v,0]))},s); frill.fixed = true; frill.side = s;
     pin(tie(1.05,5,1),Mat.mul(Mat.move(s*17.6,27.5,4.4),Mat.mul(Mat.yaw(s*35),Mat.roll(s*-55))))}
   const earrings = [-1,1].map(s => [[-1.45,-1.45],[1.45,-1.45],[-1.45,1.45],[1.45,1.45]].map(([a,b]) => put(ball(KIND.gold,[a,4.2+b*1.1,0],[1.65,1.65,1.1]))));
   /* Long hair: seven locks over the end of the hood. [angle from the middle of the back, end, half width, how far the end swings outwards] */
@@ -254,7 +256,7 @@ function makeCharacter(){
     const turn = yaw-state.yaw, jump = abs(turn)>180 ? round(turn/360)*360 : 0; state.lag += jump; state.skirt += jump; state.yaw = yaw; const speed = dt ? clamp(abs(turn-jump)/dt/560) : 0; state.speed = speed;
     for (let q=dt;q>1e-6;q-=1/60){const h = min(q,1/60); state.lagV += ((hYaw*.5+yaw*.5-state.lag)*70-state.lagV*9)*h; state.lag += state.lagV*h; state.skirtV += ((yaw-state.skirt)*150-state.skirtV*14)*h; state.skirt += state.skirtV*h}
     const veilTurn = clamp(state.lag-yaw,-38,38), skirtTurn = clamp(state.skirt-yaw,-16,16);
-    for (const s of onHead) s.matrix = s.pin ? Mat.mul(skull,s.pin) : skull; place_(collar,Mat.mul(chest,Mat.move(0,65.8,7.6)));
+    const view = hYaw+faceHold(hYaw); for (const s of onHead) s.matrix = s.pin ? Mat.mul(skull,s.pin) : s.side ? Mat.mul(skull,Mat.mul(Mat.move(0,0,(s.side*sin(view*rad)>0 ? 2.8 : -3)*step(abs(sin(view*rad)),.72,1)),Mat.about([s.side*13.5,0,.8],Mat.yaw(earHold(view+s.side*33))))) : skull; place_(collar,Mat.mul(chest,Mat.move(0,65.8,7.6)));
     earrings.forEach((e,i) => {const at = Mat.at(skull,[(i ? 1 : -1)*15,50,4.4]), m = Mat.mul(Mat.mul(Mat.move(...at),Mat.scale(.86)),Mat.mul(Mat.yaw(hYaw),Mat.roll(clamp(veilTurn*.6,-20,20)+2*sin(t*2+i)))); for (const s of e) s.matrix = m});
     legs.forEach((l,i) => {const s = l.s, f = P.foot[i], hip = Mat.at(pelvis,[s*10.4,117,0]), space = f.local ? ground : Mat.id, turn = f.local ? P.yaw : 0, goal = Mat.at(space,f.at), pole = Mat.dir(Mat.yaw(P.yaw+(P.knee||0)+s*9),[0,0,1]), [knee,ankle] = joint(hip,goal,THIGH,SHIN,pole);
       const pts = along([hip,V.mix(hip,knee,.3),V.mix(hip,knee,.72),knee,V.add(V.add(V.mix(knee,ankle,.34),V.mul(pole,-1.8)),V.mul(Mat.dir(Mat.yaw(P.yaw),[1,0,0]),s*1.3)),V.mix(knee,ankle,.7),ankle],30), r = along([[9.6],[8.9],[6.6],[4.9],[5.9],[3.6],[2]],30).map(q => q[0]), side = Mat.dir(Mat.yaw(P.yaw),[1,0,0]); tube(l.tights,pts,r,side); 
@@ -312,7 +314,7 @@ function makeCharacter(){
 
     /* The sides of the veil: over the shoulder, and under a hand on the hip */
     panels.forEach(({s,p},i) => {const sway = sin(t*1.5+i), w = Mat.unat(chest,arms[i].now[2]), under = step(s*w[0],36,29)*step(w[1],76,84)*step(w[1],100,94)*step(w[2],-4,2);   // under: a hand on the hip lies over the lock
-      const low = [[18.4,60,2],[17.6,68,10.4],[18.6,77,12.4],[20.2,85,12],[17.6,92.5,12.4],[12.4,92.8,13],[9.6,87.5,13.4]].map(([x,y,z],k) => {const f = min(1,(k+1)/5), u = under*step(y,66,82); return Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*f*.5)),[s*(x-1.5*u+6*speed*f)+sway*.5*f+clamp(P.wind,-6,6)*.4*f*f,y-8*speed*f,z-5.5*u-9*speed*f*f])});
+      const low = [[18.2,59.5,-3],[17.6,66,7.6],[18.6,77,12.4],[20.2,85,12],[17.6,92.5,12.4],[12.4,92.8,13],[9.6,87.5,13.4]].map(([x,y,z],k) => {const f = min(1,(k+1)/5), u = under*step(y,66,82); return Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*f*.5)),[s*(x-1.5*u+6*speed*f)+sway*.5*f+clamp(P.wind,-6,6)*.4*f*f,y+(4*(1-f)-8*f*f)*speed,z-5.5*u-9*speed*f*f])});
       const top = [[14.6,21,-2],[18.4,33,-7],[19.6,48,-9.5]].map(([x,y,z]) => Mat.at(skull,[s*x,y,z-4*speed]));
       tube(p,along([...top,...low],30),along([[1],[2.4],[3.2],[3.4],[3.4],[3.3],[3],[2.4],[1.6],[.5]],30).map(q => q[0]),Mat.dir(chest,[1,0,-s*.35]),.42)});
 
@@ -322,8 +324,8 @@ function makeCharacter(){
         q.nodes.forEach((a,i) => {if (i<2){a.o = a.p = rest[i]; return} const f = i/(n-1), wind = P.wind*(1.2+sin(t*1.5-f*3+q.s))*f*f*1.25, vel = V.mul(V.sub(a.p,a.o),1-.055-.03*f-.045*fast), pull = lerp(.17,.018,f**.6)*(1-.55*speed); let p = V.add(a.p,vel); p = V.add(p,V.mul(V.sub(rest[i],p),pull)); p[0] += wind*h*2.4; p[1] += 24*h*h*60*f*.12*(1-.95*fast); a.o = a.p; a.p = p});
         for (let i=3;i<n;i++){const u = q.nodes[i], a = q.nodes[i-1].p, d = V.unit(V.sub(a,q.nodes[i-2].p)), e = V.unit(V.sub(u.p,a)), sharp = step(V.dot(d,e),.92,.6); if (sharp){const go = V.mul(V.sub(V.add(a,V.mul(d,seg[i])),u.p),.55*sharp); u.p = V.add(u.p,go); u.o = V.add(u.o,go)}}   // no sharp kinks
         for (let it=0;it<4;it++) for (let i=2;i<n;i++){const a = q.nodes[i-1], c = q.nodes[i], v = V.sub(c.p,a.p), l = V.len(v)||1, e = (l-seg[i])/l; if (i===2) c.p = V.sub(c.p,V.mul(v,e)); else {c.p = V.sub(c.p,V.mul(v,e*.6)); a.p = V.add(a.p,V.mul(v,e*.4))}}
-        q.nodes.forEach((a,i) => {if (i<2) return; const c = Mat.at(root,[0,a.p[1]-P.y,-2]), dx = a.p[0]-c[0], dz = a.p[2]-c[2], r = hypot(dx,dz)||1, least = 20+min(8,i*1.3)+4*fast; if (r<least){a.p = [c[0]+dx/r*least,a.p[1],c[2]+dz/r*least]}
-          if (W && i>1){const h = Mat.unat(head,a.p), k = step(h[1],92,72); if (k && h[2]>-9){h[2] = lerp(h[2],-9,k); a.p = Mat.at(head,h)}}   // in a blow the ribbons stay off the face
+        q.nodes.forEach((a,i) => {if (i<2) return; const c = Mat.at(root,[0,a.p[1]-P.y,-2]), dx = a.p[0]-c[0], dz = a.p[2]-c[2], r = hypot(dx,dz)||1, least = 20+min(8,i*1.3)+4*fast; const most = 30+4*i; /* nor fly off as a needle */ if (r<least||r>most){const k = (r<least ? least : most)/r; a.p = [c[0]+dx*k,a.p[1],c[2]+dz*k]}
+          if (i>1){const h = Mat.unat(head,a.p), k = step(h[1],92,72); if (k && h[2]>-9){h[2] = lerp(h[2],-9,k); a.p = Mat.at(head,h)}}   // the ribbons stay off the face
         })}
       let pts = q.nodes.map(a => a.p); for (let k=0;k<3;k++) pts = pts.map((p,i) => i<2||i>n-2 ? p : V.add(V.mul(p,.5),V.mul(V.add(pts[i-1],pts[i+1]),.25)));   // drawn as a soft curve: no corners in a fast blow
       const c = Mat.at(head,[0,42,-2]);
@@ -332,7 +334,7 @@ function makeCharacter(){
       q.locks.forEach((s,j) => {const [ox,oz,th,len] = BUNDLE[j], sp = [], rr = []; for (let i=0;i<n;i++){const p = pts[i], out = V.unit([p[0]-c[0],0,p[2]-c[2]]), across = [-q.s*out[2],0,q.s*out[0]], w = V.cross(across,T[i]), away = V.unit(V.dot(w,out)<0 ? V.mul(w,-1) : w), open = step(i,0,3.2), fan = step(i,4.5,9), W = THICK[i]*(1-.2*speed), sway = i*.12*sin(t*2+j*1.7+i*.5);
           sp.push(V.add(p,V.add(V.mul(across,ox*W*open*(.72+.5*fan)+sway),V.mul(away,oz*W*open*(.62+.3*fan)+fan*2.6*j+sway*.6)))); rr.push([W*(1-(1-th)*open)])}
         const f = curve(sp.map((p,i) => [i,...p])), g = curve(rr.map((p,i) => [i,...p])), P2 = [], R2 = []; for (let i=0;i<30;i++){const u = i/29; P2.push(f(u*len*(n-1))); R2.push(max(.6,g(u*len*(n-1))[0]*(1-clamp((u-.66)/.34)**1.8)))} tube(s,P2,R2,P2.map((_,i) => {const d = V.unit(V.sub(P2[min(29,i+1)],P2[max(0,i-1)])), x = V.cross(d,[0,0,1]); return V.len(x)<.15 ? [1,0,0] : x}),.5)})});
-    const big = P.ring; ring.on = big>.05; ring.matrix = Mat.mul(Mat.move(0,P.y*.6+70*(1-big),-17*(1-abs(sin(P.ringYaw*rad)))),Mat.mul(Mat.yaw(P.ringYaw),[big,0,0,0, 0,big,0,0, 0,0,big,0]));
+    const big = P.ring; ring.on = big>.05; ring.matrix = Mat.mul(Mat.move(0,P.y*.6+70*(1-big),-75),Mat.mul(Mat.yaw(P.ringYaw),[big,0,0,0, 0,big,0,0, 0,0,big,0]));
     bones = {arms:arms.map(a => a.now),legs:legs.map(l => l.now),spine:[Mat.at(pelvis,[0,104,0]),Mat.at(chest,[0,92.3,0]),Mat.at(chest,[0,60,-2]),Mat.at(skull,[0,18,-2])],tails:tails.map(q => q.nodes.map(a => a.p)),frames:{root:ground,pelvis,chest,head:skull}};
   }
   /* Feet that turn with the body become places in the scene, so two moves can be mixed */
