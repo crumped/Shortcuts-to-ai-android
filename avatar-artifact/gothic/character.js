@@ -1,6 +1,6 @@
 'use strict';
 /* Who she is: shapes, paint, skeleton, hair and cloth. Moves are in moves.js and know nothing about this file except the names in a pose */
-const KIND = Object.fromEntries('face ear gold bow hair tuft hood body sleeve tail hand tights shaft foot sole ring arm chain panel ribbon edge steel pole'.split(' ').map((n,i) => [n,i]));
+const KIND = Object.fromEntries('face ear gold bow hair tuft hood body sleeve tail hand tights shaft foot sole ring arm chain panel ribbon edge steel pole drape frill loop peplum'.split(' ').map((n,i) => [n,i]));
 /* Rows: [height, half width, front, back] */
 const HEAD = [[17,0,1,1],[18.4,6.4,6,8],[22,11.2,10.6,13],[29,13.8,12.9,16],[36,14.1,13.3,16.6],[41,13.9,13,16],[46,13.6,12.9,14],[49.5,12.7,12.9,10.6],[52.5,10.8,13,7],[55.5,8.2,12.5,3],[58.2,5.3,11.9,1],[60,2.9,11.2,-1.8],[60.9,1.5,10,-4.6],[61.4,0,8.6,-7]];
 /* The line of the face from the side, added to the head: dip at the eye, straight slope to the tip of the nose, back to the lip, mouth, lower lip, notch, chin */
@@ -9,12 +9,12 @@ const profile = y => {for (let i=1;i<PROFILE.length;i++){const [a,p] = PROFILE[i
 /* As in drawn animation, the face stays in the three-quarter view a little longer while the body turns on, then swings quickly into the profile: angle to the viewer in, correction out. Between 34 and 88 degrees only */
 const faceHold = yaw => {const a = ((yaw+180)%360+360)%360-180, b = abs(a); return -Math.sign(a)*13*step(b,34,62)*(1-step(b,70,92))};
 const HAIR = [[15,0,1,1],[16.4,7,7,8],[20,12.4,12.2,13.6],[27,15.4,14.8,17],[35,16.2,15.6,17.6],[43,16,15.2,17],[50,15,14.4,15],[57,13.4,12.6,12]];
-const HOOD = [[14.6,0,1,1],[16,7.4,7,8.6],[20,12.9,12,14.4],[27,16,14.8,17.8],[35,16.9,15.6,18.6],[43,17.2,15.2,18.6],[52,18,15,18.6],[62,20.4,13,18.6],[70,23,11,18],[80,24.4,8,18.5],[92,25,6,20],[106,25.4,6,23.5],[125,25,6,28],[152,21,5,31]];
-const BODY = [[50,4.2,.5,6.2],[59.4,4.6,3.2,5.4],[63,5.2,3.8,5.8],[65.4,9,5,6.6],[67.4,13.4,6.4,7.6],[70,16,7.8,8.4],[74,16.2,9,9],[79,15,9.6,9],[84,13,9.2,8.8],[90,10.8,8.6,8.4],[97,10.6,8.4,8.4],[101,12.6,9.2,10],[107,18,12,14],[114,24,15.4,18],[124,29,18.6,21.4],[136,32,21,23.6],[148,33.4,22.4,25],[158,33.6,22.6,25.2]];
+const HOOD = [[14.6,0,1,1],[16,7.4,7,8.6],[20,12.9,12,14.4],[27,16,14.8,17.8],[35,16.9,15.6,18.6],[43,17.2,15.2,18.6],[52,18,15,18.6],[62,20.4,13,18.6],[70,23,11,18],[80,24.4,8,18.5],[92,24,6,22],[106,25,6,36],[125,25,6,43],[152,21,5,45]];
+const BODY = [[50,4.2,.5,6.2],[59.4,4.6,3.2,5.4],[63,5.2,3.8,5.8],[65.4,9,5,6.6],[67.4,13.4,6.4,7.6],[70,16,7.8,8.4],[74,16.2,9,9],[79,14.6,9.6,9],[84,12,9.1,8.7],[90,9.6,8.4,8.2],[97,9.8,8.4,8.4],[101,12,9.4,10],[107,16,12,13.4],[114,19,14.4,16],[124,21.6,16.6,18.4],[136,23.4,18.4,20],[148,24.8,19.6,21],[160,25.6,20.2,21.6]];
 /* Fringe: one heavy block, cut straight; the side locks end in a slanting cut at the height of the mouth */
 const lockAt = u => u<-27 ? .35 : u<-12 ? .05 : u<12 ? .3 : u<26 ? 0. : u<37 ? .1 : .5;
 const fringeAt = u => {const a = abs(u); return [a>=118 ? 60 : a>101 ? 44.5 : a>50 ? 56.4-(a-50)*.13 : 38.8+.0004*u*u+lockAt(u),0]};
-const hoodAt = curve([[10,1],[24,-1],[41,-1.5],[43.5,-7.4],[54,-7.4],[60,-4.4],[66,-3],[80,-3],[110,-6],[154,-8]]);
+const hoodAt = curve([[10,1],[24,-1],[41,-1.5],[43.5,-7.4],[54,-7.4],[60,-4.4],[66,-3],[80,-3],[92,-8],[104,-28],[122,-35],[154,-37]]);
 const TABLE = new Float32Array(721*4); for (let i=0;i<721;i++){TABLE.set(fringeAt(i/2-180),i*2); TABLE[(721+i)*2] = hoodAt(10+i/5)[0]}
 
 /* What each kind of surface looks like. l light -1 to 1; x y z resting place; u angle round the shape; t tone 0 to 1; discard cuts a hole */
@@ -89,28 +89,37 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
 } else if (kind==${KIND.hood}){ mat = HAIR; if (z>=hood(y) || y>150.-13.*strands(u/8.)-5.*hash(floor(u/5.))) discard; if (back) t = .1; else {                                   // long hair down the back
     t = l>.45 ? .66 : l>.0 ? .52 : .36; float q = mod(u+180.+5.*sin(y*.05),24.)-12., r = mod(u+180.-4.*sin(y*.04+1.),37.)-18.; if (abs(q)<.5+y*.008) t = .2; else if (abs(r)<1.2&&y>50.) t = .84;
     if (y>29.+2.*strands(u/7.)&&y<34.-3.*strands(u/5.+9.)) t = 1.; }
-} else if (kind==${KIND.body}){ bool front = z>0.; float a = abs(x), hem = 154.+1.5*abs(sin(u*.16)); if (y>hem) discard; if (back) {mat = RED; t = .0;} else if (y<61.2) {mat = SKIN; t = l<.3 ? .22 : .42;}
+} else if (kind==${KIND.body}){ bool front = z>0.; float a = abs(x), hem = 158.5-7.*abs(fract(u/12.+.5)*2.-1.); if (y>hem) discard; if (back) {mat = RED; t = .0;} else if (y<61.2) {mat = SKIN; t = l<.3 ? .22 : .42;}
   else if (y<64.6) {mat = RED; t = fract(u/24.)<.3 ? .3 : .7;}                                                                                       // frilled collar
   else { t = cloth(l); float q = 0.;
-    if (y>98.4&&y<101.6){mat = RED; t = cloth(l)+.1;}                                                                                               // sash
-    else if (y<98.4){ if (front){
+    if (y<98.4){ if (front){
         if (a<4.*sin(clamp((y-65.)/15.,0.,1.)*3.1416)*(.55+.45*step(70.,y))){mat = RED; t = a<.5 ? .3 : x<0. ? .75 : .55;}                            // tie
         else if (abs(a-8.6)<1.7&&y<81.){mat = RED; t = abs(a-8.6)>1.1 ? .4 : .7; if (abs(y-76.)<1.3) {mat = WHITE; t = 1.;}}                         // straps with a clasp
         else if (y>82.&&abs(a-5.2)<.75){mat = RED; t = .6;}
         else if (y>82.&&a<4.5){ float k = mod(y-82.,5.4)-2.7; if (abs(k-x*.6)<.62||abs(k+x*.6)<.62) {mat = WHITE; t = 1.;} else t = .2; }             // lacing
         else q = fold(vec2(x,y),vec2(-15.,80.),vec2(-7.,92.),2.4)+fold(vec2(x,y),vec2(14.,82.),vec2(7.,95.),2.4);
     } }
-    else { float k = (y-101.)/53., w = u+3.*sin(y*.09), p = mod(w+15.,30.)-15.; q = pleat(p,1.+6.*k); 
-      if (front && a<(y-101.)*.2){mat = RED; t = a<.7 ? .2 : x<0. ? .7 : .5;}                                                                        // red panel in front
-      if (y>144.+1.4*sin(u*.32)){mat = RED; t = fract(u/11.)<.32 ? .3 : y>hem-1.6 ? .85 : .6;}                                                       // frill along the hem
-      else if (y>142.4+1.4*sin(u*.32)) {mat = DRESS; t = .0;} }
+    else { /* the narrow skirt under the black one: a black point with two buttons in the middle, a red point on each side of it, behind them dark red pleats down to the zigzag */
+      float k = (y-98.)/50., p = abs(fract(u/12.)*2.-1.), in_ = 8.6*(1.-k)+.2, out_ = k<.62 ? 4.+20.*k : 16.4*(1.-(k-.62)/.42)+1.4*(k-.62)/.42; bool one = front&&a<30.;
+      if (one&&a<in_) {t = x<0. ? .5 : .4; if (a<.35) t = .1; if (length(vec2(x-1.9,min(abs(y-110.),abs(y-121.))))<1.25) t = length(vec2(x-1.9,min(abs(y-110.),abs(y-121.))))<.6 ? .4 : .0;}
+      else if (one&&a<in_+.55) {t = .0;}
+      else if (one&&a<out_) {mat = RED; t = a<in_+(out_-in_)*(x<0. ? .3 : .45) ? .4 : .7;}
+      else {mat = RED; t = one&&a<out_+.6 ? .0 : p<.3 ? .2 : .4;} } 
     if (q<0.) t = max(t-.22,.1); else if (q>0.) t = min(t+.2,.9); }
 } else if (kind==${KIND.sleeve}){ if (v<.335){ t = cloth(l); float q = pleat(mod(u+v*30.,60.)-30.,9.*sin(v*9.)); if (q<0.) t = max(t-.22,.2); else if (q>0.) t += .2; }           // puffed sleeve
   else if (v<.4){mat = RED; t = fract(u/40.)<.3 ? .3 : .65;} else if (v<.69){mat = SKIN; t = v<.43 ? .42 : l<-.2 ? .42 : l<.15 ? .62 : l<.4 ? .8 : 1.;}
   else if (v<.725||v>.955){mat = RED; t = .6;} else t = cloth(l); if (back) t *= .4;
 } else if (kind==${KIND.arm} || kind==${KIND.hand}){ mat = SKIN; t = l<-.2 ? .42 : l<.15 ? .62 : l<.4 ? .8 : 1.;
   if (kind==${KIND.hand}&&abs(seed)>.5&&abs(seed)<4.5&&v>.2&&abs(n.z)<.88){float c = cos(radians(u))*sign(seed); if (c<-.45&&abs(seed)<3.5||c>.45&&abs(seed)>1.5) t = .1;}                                  // the line between two fingers
-} else if (kind==${KIND.ribbon}){ mat = RED; float a = cos(radians(u)); if (v>.93-.1*(1.-abs(a))+.0) discard; t = cloth(l)+.05; if (abs(a-.15)<.12) t -= .25; else if (abs(a)>.8) t += .2;       // tails of the bow
+} else if (kind==${KIND.ribbon}){ mat = RED; float a = cos(radians(u)); if (v>1.-.17*(1.-abs(a))) discard; t = v<.2 ? .2 : a*seed>.25+.3*sin(v*5.) ? .6 : .4; if (a*seed<-.55) t = .2;       // tails of the bow, two points each
+} else if (kind==${KIND.loop}){ mat = RED; float e = 1.-abs(2.*u-1.); if (back) t = .2; else { t = v>1.45-e ? .4 : .6; if (v<.16*e) t = .8; if (e<.75&&(abs(v-.35)<.09*(.75-e)||abs(v-.68)<.08*(.75-e))) t = .2; }   // loops of the bow: a flat ribbon folded once
+} else if (kind==${KIND.drape}){ /* one large hard fold of the outer skirt. u: across, the edge at 1 lies over the next fold */
+  if (back) {mat = RED; t = .2;} else { t = l<-.05 ? .2 : .6; if (v<.1) t = .2; if (u<.3*smoothstep(.1,.9,v)&&seed>.5) t = .2;   // shadow of the fold before
+    float w = (v-.28)/.72; if (seed<.5) {if (w>0.&&u>.62-.34*w&&u<.62-.06*w) t = .2; if (v>.6&&u>.86-.1*(v-.6)&&u<.94-.1*(v-.6)) t = .4;}
+    else if (seed<1.5) {if (w>0.&&u>.7-.14*w&&u<.7+.1*w) t = .2;} else if (seed<2.5) {if (w>0.&&u>.56-.1*w&&u<.56+.16*w) t = .2;} else {if (w>0.&&(abs(u-.4)<.07*w||abs(u-.72+.06*w)<.08*w)) t = .2;}
+    if (u>.965&&v>.12) t = .0; }
+} else if (kind==${KIND.frill}){ mat = RED; float f = fract(u*seed); if (v>.8+.2*sin(f*3.1416)) discard; t = v<.14 ? .1 : back ? .2 : f<.3 ? .2 : f<.42 ? .4 : .62;
+} else if (kind==${KIND.peplum}){ float f = abs(fract(u*21.)*2.-1.); if (v>1.-.36*f) discard; t = cloth(l); if (v>.44) {mat = RED; t = v>.92-.36*f ? .4 : .62;}
 } else if (kind==${KIND.edge}){ float a = cos(radians(u))*seed; t = l>.3 ? .5 : .32; if (a>.62-.1*sin(v*60.)){mat = RED; t = fract(v*9.)<.3 ? .3 : .68;} else if (abs(a-.1)<.1&&v<.8) t = .15; if (n.z<-.2) t -= .1;       // ears of the headdress
 } else if (kind==${KIND.steel}){ mat = STEEL; float a = cos(radians(u)); t = a>.72 ? 1. : a>.55 ? .3 : soft(l,.35,.75);
 } else if (kind==${KIND.pole}){ t = l>.2 ? .6 : .2; if (abs(v-.2)<.012||abs(v-.24)<.012||v>.97) {mat = GOLD; t = .6;}
@@ -144,7 +153,10 @@ function makeCharacter(){
     for (let i=0;i<8;i++){const k = i/7, r = 2.5-1.1*k; put(ball(KIND.bow,[s*(20+3.6*k-.8*k*k),23-30*k,.8-2*k],[r,r*1.15,1.2]),1)} put(ball(KIND.bow,[s*3.6,15.6,8.6],[3.2,2.3,1.8]),1)}
   const earrings = [-1,1].map(s => [[-1.45,-1.45],[1.45,-1.45],[-1.45,1.45],[1.45,1.45]].map(([a,b]) => put(ball(KIND.gold,[a,4.2+b*1.1,0],[1.65,1.65,1.1]))));
   const hood = put(loft(KIND.hood,HOOD,{n:44,m:65})), body = put(loft(KIND.body,BODY,{n:64,m:97,e:.92,push:p => {const k = step(p[1],108,150)*.06*cos(12*atan2(p[0],p[2])); p[0] *= 1+k; p[2] *= 1+k}}));
-  const bow = [-1,1].map(s => ({s,loop:put(ball(KIND.bow,[s*9.5,97,-13],[8,5.6,3.4])),end:put(new Shape(18,13,KIND.ribbon))}));
+  /* The outer skirt: four large folds on each side, [from, to (degrees from the front), hem at both ends, pleats of the frill]. High at the side, where it is gathered up; low in front and behind */
+  const FOLDS = [[22,60,142,126,0],[53,97,140,117,6],[91,134,117,137,6],[127,184,127,140,7]], folds = [-1,1].flatMap(s => FOLDS.map((f,k) => ({s,f,k,cloth:put(new Shape(12,11,KIND.drape,k)),frill:f[4] ? put(new Shape(4,f[4]*6+1,KIND.frill,f[4])) : null})));
+  const peplum = put(new Shape(5,49,KIND.peplum)), puff = curve([[90,9.4,8.6,8.6],[93,12.5,10,11],[96.5,20,13.6,15.4],[101,26.4,17.6,20.6],[108,33.2,21.6,27],[117,37,23.6,32],[128,37.4,23.6,33.6],[142,34,21.8,33]]);
+  const bow = [-1,1].map(s => ({s,low:put(new Shape(9,21,KIND.loop)),up:put(new Shape(7,17,KIND.loop)),end:put(new Shape(18,13,KIND.ribbon,s))}));
   const flatShape = (kind,rows,thick) => {const n = 24, f = curve(rows), pts = [], w = []; for (let i=0;i<n;i++){const y = lerp(rows[0][0],rows.at(-1)[0],i/(n-1)), [l,r] = f(y); pts.push([(l+r)/2,y,0]); w.push(max(.1,(r-l)/2))} const s = tube(new Shape(n,13,kind),pts,w,[1,0,0],w.map(v => min(thick,v))); s.fixed = true; return put(s)};
   const halberd = [flatShape(KIND.pole,[[-14,-1.3,1.3],[90,-1.3,1.3],[212,-1.3,1.3]],1.3),flatShape(KIND.steel,[[-33,-.1,.1],[-24,-2.6,2.6],[-14,-1.4,1.4]],1),flatShape(KIND.steel,[[-15,19,19.6],[-10,11,23],[-4,3.6,25.4],[2,.5,26.4],[10,.5,26.4],[16,3.6,25.4],[22,11,23],[27,19,19.6]],1.2),flatShape(KIND.steel,[[-1,-1.5,0],[3,-5,0],[6,-16,0],[9,-5,0],[13,-1.5,0]],1.1)];
   const chains = [0,1].map(() => put(new Shape(16,5,KIND.chain)));
@@ -192,11 +204,20 @@ function makeCharacter(){
       l.now = [hip,knee,ankle]});
 
     /* Body: pelvis below, chest above, a soft bend between. The skirt swings after the hips and opens when she spins */
+    const clear = (out,y,share) => {for (const {now:[h,k]} of legs){const q = clamp((out[1]-h[1])/(k[1]-h[1]||1),-.12), cx = lerp(h[0],k[0],q), cz = lerp(h[2],k[2],q), dx = out[0]-cx, dz = out[2]-cz, d = hypot(dx,dz)||1, least = (12.3-1.6*q)*share; if (d<least){const m = Mat.at(pelvis,[0,y,0]), ux = out[0]-m[0], uz = out[2]-m[2], u = hypot(ux,uz)||1; out[0] += ux/u*(least-d); out[2] += uz/u*(least-d)}} return out};
     warp(body,o => {const p = [o[0],squash(o[1]),o[2]], k = step(o[1],88,107), low = step(o[1],110,143), lift = b*1.5*(1-step(p[1],74,106)), wide = 1+b*.028*step(p[1],64,74)*(1-step(p[1],82,96)); let q = [p[0]*wide,p[1]-lift,p[2]*wide]; const a = V.mix(Mat.at(chest,q),Mat.at(pelvis,q),k); if (!low) return a;
-      const r = Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*low)),[p[0]*(1+.3*speed*low),p[1]-5*speed*low,p[2]*(1+.4*speed*low)+low*P.skirt+.6*low*sin(t*1.8+p[0]*.2)]); const out = V.mix(a,r,low); for (const {now:[h,k]} of legs){const q = clamp((out[1]-h[1])/(k[1]-h[1]||1),-.12), cx = lerp(h[0],k[0],q), cz = lerp(h[2],k[2],q), dx = out[0]-cx, dz = out[2]-cz, d = hypot(dx,dz)||1, least = (12.3-1.6*q)*step(o[1],104,126); if (d<least){const m = Mat.at(pelvis,[0,p[1],0]), ux = out[0]-m[0], uz = out[2]-m[2], u = hypot(ux,uz)||1; out[0] += ux/u*(least-d); out[2] += uz/u*(least-d)}} return out});
+      const r = Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*low)),[p[0]*(1+.3*speed*low),p[1]-5*speed*low,p[2]*(1+.4*speed*low)+low*P.skirt+.6*low*sin(t*1.8+p[0]*.2)]); return clear(V.mix(a,r,low),p[1],step(o[1],104,126))});
     warp(hood,o => {const y = o[1], p = [o[0],squash(y),o[2]], k = step(y,50,72), low = step(y,62,106), q = [p[0]*(1+.7*speed*low)+clamp(P.wind,-6,6)*.7*low*(1+.25*sin(t*1.5)),y-17*speed*low-b*1.2*k,p[2]*(1+.5*speed*low)-low*(1+1.1*sin(t*1.6+p[0]*.11))]; return V.mix(Mat.at(skull,p),Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*low)),q),k)});
-    bow.forEach(({s,loop,end}) => {const P0 = Mat.mul(pelvis,Mat.about([0,squash(97),0],Mat.yaw(skirtTurn*.3))); loop.matrix = Mat.mul(P0,Mat.move(0,squash(97)-97,0));
-      const pts = along([[s*3,91,-11],[s*13,98,-17],[s*22,113,-24],[s*28,130,-28],[s*31,147,-28],[s*33,163,-26]],18).map((p,i) => {const f = i/17; return Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*1.4*f)),[p[0]*(1+.25*speed*f)+f*f*(1.5*sin(t*1.7+s)+P.wind),p[1]-16*speed*f,p[2]*(1+.2*speed*f)])}); tube(end,pts,along([[2],[3.6],[5],[6],[6.6],[7]],18).map(q => q[0]),Mat.dir(pelvis,[1,0,-s*.5]),along([[1],[1],[.9],[.9],[.8],[.7]],18).map(q => q[0]))});
+    /* Cloth round the hips. swing: how far a point follows the lag and the wind, 0 at the waist, 1 at the hem */
+    const swing = (p,f) => Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*f)),[p[0]*(1+.26*speed*f),p[1]-6*speed*f,p[2]*(1+.34*speed*f)+f*P.skirt+.6*f*sin(t*1.8+p[0]*.2)]);
+    const round_ = (deg,y,s,grow=0) => {const [w,a,b] = puff(y), c = cos(deg*rad); return [s*(w+grow)*sin(deg*rad),y,(c>0 ? a+grow : b+grow)*c]};
+    folds.forEach(({s,k,f:[from,to,h0,h1,pleats],cloth,frill}) => {const at = (a,v) => {const hem = lerp(h0,h1,a), y = lerp(91.5,hem,v), deg = lerp(from,to,a); return round_(deg,y,s,(!k ? lerp(-1.6,3.4,a**1.3) : a<.34 ? -3.6+1.8*a : a<.52 ? lerp(-3,1.8,(a-.34)/.18) : lerp(1.8,3.6,(a-.52)/.48))*step(v,.05,.75))};
+      sheet(cloth,(a,v) => clear(swing(at(a,v),v),lerp(91.5,130,v),1.12*step(v,.3,.7)),-s);
+      if (frill) sheet(frill,(a,v) => {const p = at(a,1), r = V.unit([p[0],0,p[2]*1.3]), w = 1.7*v*sin(2*PI*a*pleats); return clear(swing([p[0]+r[0]*(4.4*v+w),p[1]+6.6*v-.8,p[2]+r[2]*(4.4*v+w)],1),130,1.2)},-s)});
+    sheet(peplum,(a,v) => {const deg = lerp(16,344,a), front = max(0,cos(deg*rad)), y = 89+v*(9.5+5*front*front); return swing(round_(deg,y,1,1.2+.6*v),.1*v)},-1);
+    bow.forEach(({s,low,up,end}) => {const turn = Mat.mul(pelvis,Mat.yaw(skirtTurn*.6)), loop = (K,T,B,k,deep) => (a,v) => {const e = 1-abs(2*a-1), f = a<.5 ? 1 : -1, p = V.mix([s*K[0],K[1]+(v-.5)*k,K[2]],V.mix(T,B,v).map((c,i) => i ? c : s*c),e); return Mat.at(turn,[p[0]*(1+.12*speed*e),p[1]-5*speed*e+.5*e*sin(t*1.7+s),p[2]+f*deep*sin(PI*e**1.5)])};
+      sheet(low,loop([4,105,-22],[49,111,-19],[41,151,-30],9,5),-s); sheet(up,loop([3,97,-17],[21,82,-13],[23,97,-14],5,3),-s);
+      const pts = along([[s*10,112,-35],[s*21,124,-35],[s*32,140,-34],[s*41,160,-31],[s*47,182,-28]],18).map((p,i) => {const f = i/17; return Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*1.4*f)),[p[0]*(1+.25*speed*f)+f*f*(1.5*sin(t*1.7+s)+P.wind),p[1]-16*speed*f,p[2]*(1+.2*speed*f)])}); tube(end,pts,along([[4],[5.4],[6.6],[7.4],[8]],18).map(q => q[0]),Mat.dir(pelvis,[1,0,-s*.4]),.1)});
     if (0) chains.forEach((c,i) => {const pts = along([[-10-i*2,107,11],[-15.5,113+i*4,11.4+i],[-19.5,117+i*6,7],[-21.4,112+i*2,0]],16).map(p => Mat.at(pelvis,[p[0],squash(p[1])+.5*sin(t*2.3+i),p[2]])); tube(c,pts,pts.map(() => .62),[0,0,1])});
 
     arms.forEach((a,i) => {const s = a.s, q = P.arm[i], shoulder = Mat.at(chest,[s*15.4,69-b*1.3-(q.shrug||0),-1]), goal = Mat.at(chest,[s*q.at[0],q.at[1]-b*(q.follow??.6),q.at[2]]), [elbow,wrist] = joint(shoulder,goal,UP,FORE,Mat.dir(chest,[s*q.pole[0],q.pole[1],q.pole[2]])), d = V.unit(V.sub(wrist,elbow));

@@ -4,7 +4,7 @@
    arm: left and right of the screen. at: wrist in the space of the chest, x is outwards; pole: where the elbow points; along, palm: directions of the hand
    foot: at: ankle; local: turns with the body; knee: turn of the knees ---- */
 const SPIN = 5.6, spinYaw = T => {const t = ((T%SPIN)+SPIN)%SPIN; return -720*step(t,1.1,3)};
-const HANG_ARM = {at:[35,103,9],pole:[.6,0,-1],palm:[-.75,0,-.65],spread:.45,curl:.3,grip:0}, HIPS = {at:[19,98,8],pole:[1,.05,-.1],along:[-.92,.14,.3],palm:[-.4,.1,-.9],spread:.4,curl:.32,grip:.8,droop:4,follow:0};
+const HANG_ARM = {at:[47,101,9],pole:[.6,0,-1],along:[.8,.6,.1],palm:[-.3,.6,-.75],spread:.7,curl:.22,grip:0}, HIPS = {at:[18.5,91,9],pole:[1,.05,-.1],along:[-.92,.14,.3],palm:[-.4,.1,-.9],spread:.4,curl:.32,grip:.8,droop:4,follow:0};
 const PRAY = {at:[2.3,86,20.5],pole:[.9,.8,-.2],along:[-.03,-1,.1],palm:[-.97,0,-.26],spread:0,curl:0,grip:0,droop:6};
 const mixPose = (a,b,k) => {if (typeof a==='number'&&typeof b==='number') return lerp(a,b,k); if (Array.isArray(a)&&Array.isArray(b)) return a.map((v,i) => mixPose(v,b[i],k)); if (a&&b&&typeof a==='object'){const o = {...b}; for (const n in a) o[n] = n in b ? mixPose(a[n],b[n],k) : a[n]; return o} return k<.5 ? a : b};
 const pose = (o={}) => ({x:0,y:0,yaw:0,hip:0,hipYaw:0,waist:0,twist:0,bow:0,head:[0,0,0],arm:[HANG_ARM,HANG_ARM],foot:[{local:true,at:[-12,212,0],yaw:-16},{local:true,at:[12,212,0],yaw:16}],knee:0,skirt:0,wind:1,ring:0,ringYaw:0,halberd:0,breath:0,gaze:[0,0],...o});

@@ -38,6 +38,10 @@ function warp(s, f){const {n,m,rest} = s; for (let i=0;i<n;i++) for (let j=0;j<m
 /* A tube along points. rad(i) thickness, side: a direction that stays across the tube, flat: thickness along the third axis, as a share of thick or one number per ring */
 function tube(s, pts, thick, side, flat=1){const {n,m} = s; for (let i=0;i<n;i++){const a = pts[max(0,i-1)], b = pts[min(n-1,i+1)], d = V.unit(V.sub(b,a)); let A = V.sub(side,V.mul(d,V.dot(side,d))); A = V.unit(V.len(A)<.05 ? V.cross(d,[0,0,1]) : A); const B = V.cross(d,A), r = max(.03,thick[i]);
     for (let j=0;j<m;j++){const t = 2*PI*j/(m-1), c = cos(t)*r, e = sin(t)*(flat.length ? flat[i] : r*flat), p = pts[i], q = [p[0]+A[0]*c+B[0]*e,p[1]+A[1]*c+B[1]*e,p[2]+A[2]*c+B[2]*e]; s.set(i,j,q,[c,i/(n-1),e],t/rad,i/(n-1))}} return s.close(pts)}
+/* An open piece of cloth. at(a, v) => place, a: across, v: down, both 0 to 1. side 1 or -1: which way it faces, so left and right can be mirrored */
+function sheet(s, at, side=1){const {n,m,data:d} = s; for (let i=0;i<n;i++) for (let j=0;j<m;j++){const a = j/(m-1), v = i/(n-1), p = at(a,v); s.set(i,j,p,p,a,v)}
+  for (let i=0;i<n;i++) for (let j=0;j<m;j++){const g = (i,j) => (clamp(i,0,n-1)*m+clamp(j,0,m-1))*11, a = g(i-1,j), b = g(i+1,j), c = g(i,j-1), e = g(i,j+1), k = g(i,j), D = o => [d[b+o]-d[a+o],d[e+o]-d[c+o]], [ex,fx] = D(0), [ey,fy] = D(1), [ez,fz] = D(2), x = ey*fz-ez*fy, y = ez*fx-ex*fz, z = ex*fy-ey*fx, l = (hypot(x,y,z)||1)*side; d[k+3] = x/l; d[k+4] = y/l; d[k+5] = z/l}
+  s.fresh = true; return s}
 function ball(kind,c,r,seed,n=9,m=13){const s = new Shape(n,m,kind,seed); for (let i=0;i<n;i++) for (let j=0;j<m;j++){const a = PI*i/(n-1), b = 2*PI*j/(m-1), p = [c[0]+r[0]*sin(a)*sin(b),c[1]-r[1]*cos(a),c[2]+r[2]*sin(a)*cos(b)]; s.set(i,j,p,p,b/rad,i/(n-1))} s.fixed = true; return s.close(Array(n).fill(c))}
 /* Even points on a smooth line through a few points; k gives extra values at the same places */
 function along(points, n){const f = curve(points.map((p,i) => [i,...p])), out = []; for (let i=0;i<n;i++) out.push(f(i/(n-1)*(points.length-1))); return out}
@@ -47,7 +51,7 @@ const RAMPS = {
   hair:  ['#050408','#0d0c12','#14121a','#1b1923','#23212c','#3b394a','#66638a'], dress: ['#08080b','#15161a','#222429','#30333a','#454a52','#69707a'],
   skin:  ['#6e3a40','#a9646a','#d59593','#e6b0a1','#f5d0bf','#fde4d6'], gold:  ['#5a2f10','#9a5f18','#d99a2b','#f3c455','#ffeaa0'], iris:  ['#16040f','#35102a','#7d2148','#f06c8f','#ffc4cf'],
   lash:  ['#160d12'], shine: ['#7f97c4','#c3d6f0','#ffffff'], white: ['#b79fb0','#fbf6f6'], lip: ['#8c3c44','#5a1020','#c0505a'], blush: ['#b9705f','#f0b4a8','#e9aca2'], pin: ['#c0506a','#e5758e'], tights: ['#08080b','#17181d','#22242a','#2d3037','#3c4048','#525761'],
-  red:   ['#2c0510','#5a0c1c','#8a1428','#b01e36','#cf3a4e','#e87482'], steel: ['#1b1d24','#3c414d','#6c7482','#a5adb8','#e6ebf0']};
+  red:   ['#1d050c','#400c1b','#6a1228','#ac1c3d','#b02748','#c9486a'], steel: ['#1b1d24','#3c414d','#6c7482','#a5adb8','#e6ebf0']};
 const MATS = Object.keys(RAMPS), M = Object.fromEntries(MATS.map((n,i) => [n,i]));
 /* Small things that must survive the reduction count more than their area */
 const VOTE = MATS.map(n => ({lash:1.7,iris:1.25,shine:2.6,lip:2.2,pin:1.6,gold:1.25}[n]||1));
