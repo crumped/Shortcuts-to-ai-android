@@ -239,14 +239,14 @@ function makeCharacter(){
 
   /* Two bones with a joint: where the joint is when both ends are given. pole: the side it points to */
   const joint = (a, c, l1, l2, pole) => {const v = V.sub(c,a), d = clamp(V.len(v),abs(l1-l2)+.5,l1+l2-.05), u = V.unit(v), k = (l1*l1+d*d-l2*l2)/(2*d), h = sqrt(max(0,l1*l1-k*k)), p = V.unit(V.sub(pole,V.mul(u,V.dot(pole,u)))); return [V.add(a,V.add(V.mul(u,k),V.mul(p,h))),V.add(a,V.mul(u,d))]};
-  const UP = 26, FORE = 25.5, THIGH = 52.2, SHIN = 52.2, state = {yaw:null,lag:0,lagV:0,skirt:0,skirtV:0}; let bones = {};
+  const UP = 26, FORE = 25.5, THIGH = 52.2, SHIN = 52.2, state = {yaw:null,lag:0,lagV:0,skirt:0,skirtV:0,fall:[0,0],fallV:[0,0]}; let bones = {};
   /* Hair at rest, in the space of the head: distance from the middle and height */
   const HANG = [[16,33],[20,38],[25,47],[30.5,60],[35.5,75],[40,91],[44,109],[46.5,127],[47,146],[43,163]], THICK = [2,3.1,3.8,4,4,3.9,3.8,3.6,3.3,3];
   const hang = (s,i,H) => Mat.at(H,[s*HANG[i][0],HANG[i][1],-7-i*2.1]);
 
   /* The halberd held in both hands: at, its middle between the hands, in the space of the chest; up, to the head, and edge, in the scene */
   const REACH = 58, chestOf = P => Mat.mul(Mat.mul(Mat.mul(Mat.mul(Mat.move(P.x,P.y,P.z||0),Mat.yaw(P.yaw)),Mat.move(0,-LIFT,0)),Mat.about([0,104,0],Mat.roll(P.hip),Mat.yaw(P.hipYaw))),Mat.about([0,92.3,0],Mat.roll(P.waist),Mat.yaw(P.twist),Mat.pitch(P.bow)));
-  const wielded = P => {const w = P.weapon, up = V.unit(w.up), x = V.unit(V.sub(w.edge,V.mul(up,V.dot(w.edge,up)))), y = V.mul(up,-1), c = w.scene ? V.add(V.mul(Mat.at(chestOf(P),[0,80,0]),1),[w.at[0],w.at[1]-80,w.at[2]]) : Mat.at(chestOf(P),w.at); return {up,c,m:Mat.axes(V.add(c,V.mul(up,REACH)),x,y,V.cross(x,y))}};
+  const wielded = P => {const w = P.weapon, up = V.unit(w.up), x = V.unit(V.sub(w.edge,V.mul(up,V.dot(w.edge,up)))), y = V.mul(up,-1), c = w.scene ? V.add(V.mul(Mat.at(chestOf(P),[0,80,0]),1),[w.at[0],w.at[1]-80,w.at[2]]) : Mat.at(chestOf(P),w.at); return {up,c,m:Mat.axes(V.add(c,V.mul(up,w.reach||REACH)),x,y,V.cross(x,y))}};
 
   /* Places everything for a pose. dt: time since the last call, for hair and cloth; 0 puts them at rest */
   function place(P, dt, t){
@@ -255,6 +255,8 @@ function makeCharacter(){
     if (state.yaw===null || !dt){state.yaw = yaw; state.lag = state.skirt = hYaw; state.lagV = state.skirtV = 0; tails.forEach(q => {q.nodes = null}); arms.forEach(a => {a.cuff = null})}
     const turn = yaw-state.yaw, jump = abs(turn)>180 ? round(turn/360)*360 : 0; state.lag += jump; state.skirt += jump; state.yaw = yaw; const speed = dt ? clamp(abs(turn-jump)/dt/560) : 0; state.speed = speed;
     for (let q=dt;q>1e-6;q-=1/60){const h = min(q,1/60); state.lagV += ((hYaw*.5+yaw*.5-state.lag)*70-state.lagV*9)*h; state.lag += state.lagV*h; state.skirtV += ((yaw-state.skirt)*150-state.skirtV*14)*h; state.skirt += state.skirtV*h}
+    /* When she leans far over, the long hair does not stay square to her back: it falls towards the ground, late, and swings out */
+    {const dn = Mat.dir(chest,[0,1,0]), much = .8*step(hypot(dn[0],dn[2]),.14,.42), goal = [dn[0]*much,dn[2]*much*.6]; if (!dt||!state.fall){state.fall = goal; state.fallV = [0,0]} for (let q=dt;q>1e-6;q-=1/60){const h = min(q,1/60); goal.forEach((g,i) => {state.fallV[i] += ((g-state.fall[i])*45-state.fallV[i]*8)*h; state.fall[i] += state.fallV[i]*h})}}
     const veilTurn = clamp(state.lag-yaw,-38,38), skirtTurn = clamp(state.skirt-yaw,-16,16);
     const view = hYaw+faceHold(hYaw); for (const s of onHead) s.matrix = s.pin ? Mat.mul(skull,s.pin) : s.side ? Mat.mul(skull,Mat.mul(Mat.move(0,0,(s.side*sin(view*rad)>0 ? 2.8 : -3)*step(abs(sin(view*rad)),.72,1)),Mat.about([s.side*13.5,0,.8],Mat.yaw(earHold(view+s.side*33))))) : skull; place_(collar,Mat.mul(chest,Mat.move(0,65.8,7.6)));
     earrings.forEach((e,i) => {const at = Mat.at(skull,[(i ? 1 : -1)*15,50,4.4]), m = Mat.mul(Mat.mul(Mat.move(...at),Mat.scale(.86)),Mat.mul(Mat.yaw(hYaw),Mat.roll(clamp(veilTurn*.6,-20,20)+2*sin(t*2+i)))); for (const s of e) s.matrix = m});
@@ -272,7 +274,7 @@ function makeCharacter(){
     const clear = (out,y,share) => {for (const {now:[h,k]} of legs){const q = clamp((out[1]-h[1])/(k[1]-h[1]||1),-.12), cx = lerp(h[0],k[0],q), cz = lerp(h[2],k[2],q), dx = out[0]-cx, dz = out[2]-cz, d = hypot(dx,dz)||1, least = (12.3-1.6*q)*share; if (d<least){const m = Mat.at(pelvis,[0,y,0]), ux = out[0]-m[0], uz = out[2]-m[2], u = hypot(ux,uz)||1; out[0] += ux/u*(least-d); out[2] += uz/u*(least-d)}} return out};
     warp(body,o => {const p = [o[0],squash(o[1]),o[2]], k = step(o[1],88,107), low = step(o[1],110,143), lift = b*1.5*(1-step(p[1],74,106)), wide = 1+b*.028*step(p[1],64,74)*(1-step(p[1],82,96)); let q = [p[0]*wide,p[1]-lift,p[2]*wide]; const a = V.mix(Mat.at(chest,q),Mat.at(pelvis,q),k); if (!low) return a;
       const r = Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*low)),[p[0]*(1+.3*speed*low),p[1]-5*speed*low,p[2]*(1+.4*speed*low)+low*P.skirt+.6*low*sin(t*1.8+p[0]*.2)]); return clear(V.mix(a,r,low),p[1],step(o[1],104,126))});
-    const trail = o => {const y = o[1], p = [o[0],squash(y),o[2]], k = step(y,50,72), low = step(y,62,106), q = [p[0]*(1+.7*speed*low)+clamp(P.wind,-6,6)*.7*low*(1+.25*sin(t*1.5)),y-17*speed*low-b*1.2*k,p[2]*(1+.5*speed*low)-low*(1+1.1*sin(t*1.6+p[0]*.11))]; return V.mix(Mat.at(skull,p),Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*low)),q),k)};
+    const trail = o => {const y = o[1], p = [o[0],squash(y),o[2]], k = step(y,50,72), low = step(y,62,106), q = [p[0]*(1+.7*speed*low)+clamp(P.wind,-6,6)*.7*low*(1+.25*sin(t*1.5)),y-17*speed*low-b*1.2*k,p[2]*(1+.5*speed*low)-low*(1+1.1*sin(t*1.6+p[0]*.11))]; const r = Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*low)),q), f = max(0,y-62)*step(y,62,96); r[0] -= state.fall[0]*f; r[2] -= state.fall[1]*f; return V.mix(Mat.at(skull,p),r,k)};
     warp(hood,trail);
     LOCKS.forEach(({deg,end,w,far,i,s}) => {const P1 = [], R = []; for (let q=0;q<26;q++){const v = q/25, y = lerp(54,end,v), f = step(v,.2,1)*v, [hw,ha,hb] = hairAt(min(y,130)), th = (180+deg*(1+.12*f))*rad, wave = sin(t*1.6-v*4.5+i*1.3), g = -4.4+8*step(v,0,.34)+(i%2 ? .8 : 0)+(i<4 ? 2.6 : 0)*step(v,.2,.62), o = ringPoint(hw+g,ha+g,hb+g,y,th,.86);
         o[0] += -Math.sign(deg)*far*(1-.45*speed)*step(v,.12,.8)*v**.6+(clamp(P.wind,-6,6)*1.5+2.6*wave)*f; o[2] -= f*(5+1.6*sin(t*1.3-v*3+i)); P1.push(trail(o)); R.push(max(.45,w*(1+.65*speed*step(v,.2,.55)*(1-.8*step(v,.6,.9)))*lerp(.5,1,step(v,0,.28))*(1-clamp((v-.5)/.5)**2.1)))}
@@ -309,7 +311,7 @@ function makeCharacter(){
     /* The halberd, which grows out of the hand. carry 1: over the shoulders, through the left hand and behind the neck, edge up. carry 0: upright in the right hand, end on the ground */
     {const k = P.carry, A = arms[0].grip, B = arms[1].grip, neck = Mat.at(chest,[0,56,-7.5]), up = V.unit(V.mix([0,-1,0],V.unit(V.sub(neck,A)),k)), edge = V.unit(V.mix([1,0,0],Mat.dir(chest,[0,-1,0]),k)), x = V.unit(V.sub(edge,V.mul(up,V.dot(edge,up)))), y = V.mul(up,-1), o = V.mix([B[0],52+P.y,B[2]],V.add(neck,V.mul(up,HEAD_AT)),k), m0 = Mat.axes(o,x,y,V.cross(x,y)), G = V.mix(B,A,k); let m = m0, H = G; if (W){const w = P.wield, n = V.unit(V.mix(up,W.up,w)), e = V.mix(x,[W.m[0],W.m[4],W.m[8]],w), ex = V.unit(V.sub(e,V.mul(n,V.dot(e,n)))), ey = V.mul(n,-1); m = Mat.axes(V.mix(o,[W.m[3],W.m[7],W.m[11]],w),ex,ey,V.cross(ex,ey)); H = V.mix(G,W.c,w)} const show = step(P.halberd,.05,.9), at = Mat.mul(Mat.mul(Mat.move(...H),Mat.scale(show)),Mat.move(...V.mul(H,-1))); for (const s of halberd){s.on = show>.02; s.matrix = show<1 ? Mat.mul(at,m) : m}
       state.grip = W ? arms.map((a,i) => V.len(V.sub(a.grip,V.add(W.c,V.mul(W.up,a.s*P.weapon.apart))))) : null;
-      const past = P.past; smear.on = !!W&&P.wield>.95&&past.length>1&&past.every(Boolean); if (smear.on){const ms = past.map(q => wielded(q).m); sheet(smear,(a,v) => {const f = v*(ms.length-1), i = min(ms.length-2,floor(f)), y = lerp(-47,lerp(36,-40,v**.8),a), p = [lerp(30,4,min(1,v*3))*(1-.0004*y*y),y,0]; return V.add(V.mix(Mat.at(ms[i],p),Mat.at(ms[i+1],p),f-i),[0,0,-60])})   /* behind her, so the face stays free */
+      const past = P.past; smear.on = !!W&&P.wield>.95&&past.length>1&&past.every(Boolean); if (smear.on){const ms = past.map(q => wielded(q).m); sheet(smear,(a,v) => {const f = v*(ms.length-1), i = min(ms.length-2,floor(f)), y = lerp(lerp(-24,-47,step(v,0,.16)),lerp(36,-40,v**.8),a), p = [lerp(30,4,min(1,v*3))*(1-.0004*y*y),y,0]; return V.add(V.mix(Mat.at(ms[i],p),Mat.at(ms[i+1],p),f-i),[0,0,-60])})   /* behind her, so the face stays free */
 }}
 
     /* The sides of the veil: over the shoulder, and under a hand on the hip */
@@ -319,7 +321,7 @@ function makeCharacter(){
       tube(p,along([...top,...low],30),along([[1],[2.4],[3.2],[3.4],[3.4],[3.3],[3],[2.4],[1.6],[.5]],30).map(q => q[0]),Mat.dir(chest,[1,0,-s*.35]),.42)});
 
     /* Hair: chains of points that fall, drag behind and stay out of the body */
-    tails.forEach(q => {const n = HANG.length, rest = HANG.map((_,i) => hang(q.s,i,head)), seg = rest.map((p,i) => i ? V.len(V.sub(p,rest[i-1])) : 0); if (!q.nodes) q.nodes = rest.map(p => ({p,o:p}));
+    tails.forEach(q => {const n = HANG.length, rest = HANG.map((_,i) => {const p = hang(q.s,i,head), f = 1.1*max(0,HANG[i][1]-42); return [p[0]-state.fall[0]*f,p[1],p[2]-state.fall[1]*f]}), seg = rest.map((p,i) => i ? V.len(V.sub(p,rest[i-1])) : 0); if (!q.nodes) q.nodes = rest.map(p => ({p,o:p}));
       const goal = rest, moved = turn-jump, fast = step(speed,.45,.85); for (let k=dt;k>1e-6;k-=1/60){const h = min(k,1/60), back = Mat.about([P.x,0,P.z||0],Mat.yaw(-moved*(k-h)/dt)), rest = fast ? goal.map(p => Mat.at(back,p)) : goal;   // a fast turn is walked through in small steps
         q.nodes.forEach((a,i) => {if (i<2){a.o = a.p = rest[i]; return} const f = i/(n-1), wind = P.wind*(1.2+sin(t*1.5-f*3+q.s))*f*f*1.25, vel = V.mul(V.sub(a.p,a.o),1-.055-.03*f-.045*fast), pull = lerp(.17,.018,f**.6)*(1-.55*speed); let p = V.add(a.p,vel); p = V.add(p,V.mul(V.sub(rest[i],p),pull)); p[0] += wind*h*2.4; p[1] += 24*h*h*60*f*.12*(1-.95*fast); a.o = a.p; a.p = p});
         for (let i=3;i<n;i++){const u = q.nodes[i], a = q.nodes[i-1].p, d = V.unit(V.sub(a,q.nodes[i-2].p)), e = V.unit(V.sub(u.p,a)), sharp = step(V.dot(d,e),.92,.6); if (sharp){const go = V.mul(V.sub(V.add(a,V.mul(d,seg[i])),u.p),.55*sharp); u.p = V.add(u.p,go); u.o = V.add(u.o,go)}}   // no sharp kinks
