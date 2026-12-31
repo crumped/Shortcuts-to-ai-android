@@ -33,15 +33,10 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 4. Upper body and headdress: NEXT, second round (first: 28; see Rounds, 28, for what is left)
-
-- Bodice: white middle panel with two points and two red crosses, broad dark red tie with a small bow, red bands and yoke with a zigzag edge; neckline closed (modest).
-- Sleeves: round short puff, thin red band with bow, black frill. Gloves over forearm and back of the hand with a wide pointed end.
-- Headdress: broader ears with a square-pleated frill, flat bow, two flat bands that widen down to the temples instead of the round hair band.
-
-### 5. Long hair
+### 5. Long hair: NEXT, first round
 
 - Back hair in 5 to 7 large locks with pointed ends, a clear light band, moving in the wind; no black slab beside the waist from the front; no loose pixels under the hem.
+- The two locks in front of the shoulders cover the yoke and most of the bodice: move them to the outer edge of the shoulder bands, ending in a curl beside the waist. From the front this shows more than anything else that is left there.
 - The two loose strands broad and flat like ribbons, thinner to the point, instead of wires; two shorter ones curl in front of the shoulders.
 
 ### 6. Attack and scene
@@ -54,6 +49,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 - Phase 1, skirt, bow and red: closed after 2 rounds (22, 23), the judge no longer names it as the weakest. Left: see Rounds, 23.
 - Phase 2, legs and boots: closed after 2 rounds (24, 25). Left: see Rounds, 24 and 25.
 - Phase 3, halberd and stance: closed after 2 rounds (26, 27). Left: see Rounds, 27.
+- Phase 4, upper body and headdress: closed after 2 rounds (28, 29). Left: see Rounds, 29.
 - Face and fringe: best so far, see `FACE.md`. Do not read it without need.
 
 ## Notes for every phase
@@ -93,3 +89,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 - Correction after the judging, checked but not judged again: glove and frill shorter so the elbow shows, crosses nearly square, tie longer, head bands narrower.
 - Left in phase 4 (tries 0/5 each unless noted): tie still a broad blob, its chevron hardly shows (`stand` 2; tries 1/5: longer point); red and dark threads at the far glove and before the waist (`stand` 2 at 50 and 90; the bow at the wrist, make it 2 px or leave it out on the far arm); head band from the side a wedge that does not reach the bow (`stand` 2 at 90; tries 1/5: narrower); a loose red edge of the far band at 50 and in `dance` 3.4; loose skin pixels beside the far hand (`dance` 3.4); ear frill thin from the front; the hair in front of the shoulders hides the yoke (phase 5).
 - For phase 5, seen on the way: loose strands are wires, long hair from behind one flat slab, light band there a thin broken line.
+- 31 December, round 29, phase 4 second round: ears turned 33 degrees, so they have width from the side; longer frill; head bands of even width laid along a line on the hair; long tie with chevron, white panel to two points, larger crosses, glove flared at the elbow, waist zigzag close to the skirt. Won, whole figure 7 against 6.5: obvious from the side, but from the front the judge had to search, so the step was too small there. Bodice 6.5 (5.5), sleeves 6.5 (6.5), gloves 6.5 (5.5), headdress front 7.5 (7), side 7 (3.5), 50, 90 and 180 degrees 6.5, 6, 6.5 (6, 4.5, 6.5), turn 6.5 (5.5).
+- Correction after the judging, checked but not judged again: tie broader and one red, points of the panel longer, ears turned back from 40 to 33 degrees.
+- Left in phase 4, only if a later round touches it (tries 0/5 each unless noted): bodice short and crowded beside the wide skirt, the judge's weakest part (`stand` 2; lower the waist 3 to 4 units, skirt less wide at the top); far ear thin and without frill at 50 (`stand` 2, `dance` 3.4; tries 1/5: turned back 7 degrees; give it its own frill); white panel at 50 a thin crooked strip (`stand` 2); a few dark spikes at the far waist at 50 and the wrist at 90 (`stand` 2; tries 1/5: zigzag closer to the skirt).
+- For phase 5, seen by the judge: in `turn` 4.47 a loose strand runs over cheek and shoulder as a hard line; move it 10 to 15 px back at this angle (tries 0/5). Second weakest part from the side: skirt and back bow one red mass (phase 1, listed there).

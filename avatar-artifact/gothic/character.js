@@ -92,16 +92,16 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
 } else if (kind==${KIND.body}){ bool front = z>0.; float a = abs(x), hem = 158.5-7.*abs(fract(u/12.+.5)*2.-1.); if (y>hem) discard; if (back) {mat = RED; t = .0;} else if (y<61.2) {mat = SKIN; t = l<.3 ? .22 : .42;}
   else if (y<63.+.5*sin(u*.35)) {mat = RED; t = fract(u/18.)<.3 ? .4 : .7;}                                                                        // wavy red edge of the high black collar
   else { t = cloth(l); float q = 0.;
-    if (y<98.4||front&&a<3.6&&y<101.5-1.*abs(a-1.8)){ if (y<65.6) t = .2;
-      else if (front){ float k = (y-66.)/19., tie = y<76.5 ? 1.8+4.6*k : 4.4*(1.-(y-76.5)/11.5), w = 2.9+.0085*(y-91.)*(y-91.), c = min(abs(y-89.7),abs(y-96.2)), zig = 80.6-1.3*a*.12+1.5*abs(fract(a/4.6)*2.-1.);
-        if (y<88.2&&a<tie+.5) {float ch = y+a*.8; if (a>tie) t = .0; else if (ch>80.8&&ch<82.6) t = .0; else {mat = RED; t = ch>82. ? .6 : x<0. ? .45 : .4;}}      // broad tie to a point, with a black chevron
+    if (y<98.4||front&&a<5.6&&y<106.6-1.9*abs(a-2.8)){ if (y<65.6) t = .2;
+      else if (front){ float k = (y-66.)/19., tie = y<79. ? 1.7+.3*(y-66.) : 5.6*(1.-(y-79.)/8.2), w = 3.1+.0135*(y-90.)*(y-90.), c = min(abs(y-89.4),abs(y-96.4)), zig = 80.6-1.3*a*.12+1.5*abs(fract(a/4.6)*2.-1.);
+        if (y<87.4&&a<tie+.8) {float ch = y-79.+a*.75; if (a>tie) t = .0; else if (ch>0.&&ch<1.7) t = .0; else {mat = RED; t = ch>1. ? .4 : x<0. ? .4 : .2;}}      // broad tie to a point, with a black chevron
         else if (y<zig&&(y>75.6||a>6.8+.09*(y-66.)&&a<12.4)) {mat = RED; t = y>75.6&&y<76.4&&a<12.4 ? .4 : l>-.1 ? .7 : .4;}                         // two bands over the shoulders to a yoke with a zigzag edge
         else if (y<75.7&&a<12.4) t = .2;                                                                                                          // the openings beside the tie are closed with dark cloth
-        else if (y>82.&&c<2.9&&abs(a-c*1.35)<.85&&a<4.6) {mat = RED; t = .7;}                                                                         // two red crosses
+        else if (y>82.&&c<3.&&abs(a-c*1.4)<1.05&&a<4.8) {mat = RED; t = .7;}                                                                         // two red crosses
         else if (y>80.&&a<w) {mat = WHITE; t = a<.3 ? 0. : x>w-1. ? 0. : 1.;}                                                                      // white panel
-        else if (y>80.&&a<w+.55) t = .0;
+        else if (y>80.&&a<w+.8) t = .0;
         else if (y>=zig&&y<zig+1.6) t = .2;
-        else if (y>82.&&abs(a-7.6+.1*(y-90.))<.35) t = .1;                                                                                        // seam
+        else if (y>82.&&abs(a-6.9-.012*(y-90.)*(y-90.))<.4) t = .1; else if (y>82.&&a<6.9+.012*(y-90.)*(y-90.)) t = .6;                                                                                        // seam
         else q = fold(vec2(a,y),vec2(13.,83.),vec2(8.6,94.),2.6); }
       else if (y<81.6+1.5*abs(fract(u/22.)*2.-1.)&&y>75.6) {mat = RED; t = .4;}
     }
@@ -115,7 +115,7 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
 } else if (kind==${KIND.sleeve}){ float a = mod(u+20.,72.)-36.; if (v<.86){ t = l>.35 ? .6 : l>-.25 ? .4 : .2; if (v>.12&&(abs(a)<13.*smoothstep(.45,.86,v)||abs(a-20.)<6.*smoothstep(.5,.1,v))) t = .2; }     // round puff, gathered at both ends
   else {mat = RED; t = l>-.1 ? .7 : .4;} if (back) t *= .4;
 } else if (kind==${KIND.cuff}){ if (seed<.5) {float f = fract(u/60.); if (v>.9+.1*sin(f*6.283)) discard; t = back ? .0 : f<.3 ? .2 : f<.75 ? .6 : .4; if (v<.15) t = .1;}   // black frill under the band
-  else {float f = abs(fract(u/90.+.25)*2.-1.); if (v<.34*(1.-f)) discard; t = back ? .0 : l>.3 ? .6 : l>-.25 ? .4 : .2; if (!back&&v<.34*(1.-f)+.035) t = .7;}                          // glove, wide and pointed at the elbow side
+  else {float f = abs(fract(u/120.+.25)*2.-1.); if (v<.3*(1.-f)) discard; t = back ? .0 : l>.3 ? .6 : l>-.25 ? .4 : .2; if (!back&&v<.3*(1.-f)+.05) t = .7;}                          // glove, wide and pointed at the elbow side
 } else if (kind==${KIND.band}){ mat = RED; t = back ? .2 : seed>.5 ? (v<.12 ? .4 : v>.8 ? .4 : .7) : v<.16 ? .4 : u<.1||u>.9 ? .4 : .7;       // flat ribbon on the head
 } else if (kind==${KIND.arm} || kind==${KIND.hand}){ mat = SKIN; t = l<-.2 ? .42 : l<.15 ? .62 : l<.4 ? .8 : 1.; if (kind==${KIND.hand}&&abs(seed)<.5&&z<.35&&y<4.8-.9*abs(x)*.5) {mat = DRESS; t = l>.2 ? .6 : .4;}   // the glove covers the back of the hand
   if (kind==${KIND.hand}&&abs(seed)>.5&&abs(seed)<4.5&&v>.2&&abs(n.z)<.88){float c = cos(radians(u))*sign(seed); if (c<-.45&&abs(seed)<3.5||c>.45&&abs(seed)>1.5) t = .1;}                                  // the line between two fingers
@@ -173,11 +173,12 @@ function makeCharacter(){
   const place_ = (list,m) => list.forEach(o => {o.matrix = m}), pin = (list,m) => {place_(list,m); list.forEach(o => {o.pin = m}); bows.push(list)};
   pin(tie(2.15,0,1),Mat.mul(Mat.move(0,14.6,8.2),Mat.pitch(-20)));
   for (const s of [-1,1]){
-    const band = put(new Shape(16,7,KIND.band),1); sheet(band,(a,v) => {const y = lerp(16.2,37,v), mid = 12+56*v**.8, half = 7+3.5*v; return onHair(s*(mid+(a-.5)*2*half),y-(a-.5)*5*v,1)},-s); band.fixed = true;   // flat bands, wider down to the temples
-    /* the ear is a broad triangle, turned so that it also has width from the side: its outer edge lies further back */
-    const A = [cos(26*rad),0,-s*sin(26*rad)], EAR = [[s*11.2,26,1.5],[s*12.6,16,1],[s*15.4,7,0],[s*18.6,-2.5,-1],[s*22,-13,-2.4]], WIDE = [[11],[10.6],[8],[4.6],[.2]], ear = put(new Shape(20,17,KIND.edge,s),1); tube(ear,along(EAR,20),along(WIDE,20).map(q => q[0]),A.map(v => v*s),along([[5],[4.6],[3.6],[2.2],[.2]],20).map(q => q[0])); ear.fixed = true; ear.seed = 1;
+    const band = put(new Shape(16,7,KIND.band),1); {const at = v => [6+62*v**.85,lerp(14.9,37.5,v)], P3 = v => onHair(...at(v),1);
+      sheet(band,(a,v) => {const c = P3(v), T = V.unit(V.sub(P3(v+.03),P3(max(0,v-.03)))), N = V.unit([c[0],(c[1]-30)*.8,c[2]]), W = V.unit(V.cross(N,T)), p = V.add(c,V.mul(W,(a-.5)*2*lerp(2.6,4.6,v))), g = max(15.2,p[1]); return onHair(s*atan2(p[0],p[2])/rad,g,1.1)},s)} band.fixed = true;   // flat bands, wider down to the temples
+    /* the ear is a broad triangle, turned by 33 degrees so that it also has width from the side: its outer edge lies further back */
+    const A = [cos(33*rad),0,-s*sin(33*rad)], EAR = [[s*11.2,26,1.5],[s*12.6,16,1],[s*15.4,7,0],[s*18.6,-2.5,-1],[s*22,-13,-2.4]], WIDE = [[12],[11.8],[9],[5.2],[.2]], ear = put(new Shape(20,17,KIND.edge,s),1); tube(ear,along(EAR,20),along(WIDE,20).map(q => q[0]),A.map(v => v*s),along([[5],[4.6],[3.6],[2.2],[.2]],20).map(q => q[0])); ear.fixed = true; ear.seed = 1;
     const mid = curve(EAR.map((p,i) => [i,...p])), wide = curve(WIDE.map((p,i) => [i,...p])), frill = put(new Shape(4,81,KIND.frill,10),1);
-    sheet(frill,(a,v) => {const k = 3.75-3.6*a, c = mid(k), w = wide(k)[0]; return V.add(c,V.add(V.mul(A,s*(w-.8+5.6*v*(.6+.4*sin(PI*min(1,a*1.6))))),[0,-1.6*v,0]))},s); frill.fixed = true;
+    sheet(frill,(a,v) => {const k = 3.75-3.6*a, c = mid(k), w = wide(k)[0]; return V.add(c,V.add(V.mul(A,s*(w-.8+7.4*v*(.6+.4*sin(PI*min(1,a*1.6))))),[0,-1.6*v,0]))},s); frill.fixed = true;
     pin(tie(1.05,5,1),Mat.mul(Mat.move(s*17.6,27.5,4.4),Mat.mul(Mat.yaw(s*35),Mat.roll(s*-55))))}
   const earrings = [-1,1].map(s => [[-1.45,-1.45],[1.45,-1.45],[-1.45,1.45],[1.45,1.45]].map(([a,b]) => put(ball(KIND.gold,[a,4.2+b*1.1,0],[1.65,1.65,1.1]))));
   const hood = put(loft(KIND.hood,HOOD,{n:44,m:65})), body = put(loft(KIND.body,BODY,{n:64,m:97,e:.92,push:p => {const k = step(p[1],108,150)*.06*cos(12*atan2(p[0],p[2])); p[0] *= 1+k; p[2] *= 1+k}}));
@@ -208,7 +209,7 @@ function makeCharacter(){
     const [x,y,len] = FINGERS[j], fan = (1.4-j)*.21*o, out = [[x*.85,y-1.6,0],[x,y,0]]; let p = out[1], a = 0; [[.46,.75],[.3,1.15],[.24,.8]].forEach(([l,b]) => {a += b*c*(1+.13*(j-1)); const q = l*len; p = [p[0]+sin(fan)*cos(min(a,1.5))*q,p[1]+cos(fan)*cos(a)*q,p[2]+sin(a)*q]; out.push(p)}); return out.map(p => [p[0]*s,p[1],p[2]])};
   const FINGER_R = along([[1],[1],[.98],[.9],[.45]],12).map(q => q[0]), THUMB_R = along([[1.3],[1.25],[1],[.45]],12).map(q => q[0]);
   const panels = [-1,1].map(s => ({s,p:put(new Shape(16,13,KIND.panel,s+1))})), HAND = 1.2;
-  const arms = [-1,1].map(s => ({s,frill:put(new Shape(5,33,KIND.cuff,0)),glove:put(new Shape(14,25,KIND.cuff,1)),bow:tie(.8,4),wrist:tie(.7,4),sleeve:put(new Shape(20,17,KIND.sleeve,s>0 ? 1 : 0)),fore:put(new Shape(20,11,KIND.arm)),fingers:Array.from({length:5},(_,j) => put(new Shape(12,9,KIND.hand,s*(j+1)))),palm:put(palmShape()),cuff:null}));
+  const arms = [-1,1].map(s => ({s,frill:put(new Shape(5,33,KIND.cuff,0)),glove:put(new Shape(14,25,KIND.cuff,1)),bow:tie(1,0),wrist:tie(.95,0),sleeve:put(new Shape(20,17,KIND.sleeve,s>0 ? 1 : 0)),fore:put(new Shape(20,11,KIND.arm)),fingers:Array.from({length:5},(_,j) => put(new Shape(12,9,KIND.hand,s*(j+1)))),palm:put(palmShape()),cuff:null}));
   /* The boot, in the space of the foot: y down, z to the toe, the floor at FLOOR. rows: [y, half width, front, back], one ring for each. lean: heel higher than toe */
   const collar = tie(.85,4);
   const FLOOR = 11.6, TILT = .27, lean = (y,z) => -4.2*(1-step(z,-2,9))*step(y,-5,6.4);
@@ -263,7 +264,7 @@ function makeCharacter(){
       sheet(cloth,(a,v) => clear(swing(at(a,v),v),lerp(91.5,130,v),1.12*step(v,.3,.7)),-s);
       const a0 = k ? 0 : .56; sheet(frill,(a,v) => {const A = lerp(a0,1,a), p = at(A,1), D = V.unit(V.sub(at(min(1,A+.05),1),at(max(0,A-.05),1))), n = V.unit(V.sub([0,1,0],V.mul(D,D[1]))), r = V.unit([p[0],0,p[2]*1.3]), w = 3*v+1.9*v*sin(2*PI*a*waves), e = 1.1*v*cos(2*PI*a*waves); /* hangs square to the edge, in waves */ return clear(swing(p.map((c,i) => c+n[i]*(8.6*v-.8)+r[i]*w+D[i]*e),1),130,1.2)},-s)});
     under.forEach(({s,cloth}) => sheet(cloth,(a,v) => {const deg = lerp(26,182,a), y = lerp(96,150,v), k = sin(v*PI/2)**.7, c = cos(deg*rad); return clear(swing([s*lerp(10,29,k)*sin(deg*rad),y,lerp(9,c>0 ? 22.5 : 27,k)*c],v),y,1.1*step(v,.3,.7))},-s));
-    sheet(peplum,(a,v) => {const deg = lerp(16,344,a), front = max(0,cos(deg*rad)), y = 89+v*(9.5+5*front*front); return swing(round_(deg,y,1,2.2+1.6*v),.1*v)},-1);
+    sheet(peplum,(a,v) => {const deg = lerp(16,344,a), front = max(0,cos(deg*rad)), y = 89+v*(9.5+5*front*front); return swing(round_(deg,y,1,1.7+.5*v),.1*v)},-1);
     bow.forEach(({s,low,up,end}) => {const turn = Mat.mul(pelvis,Mat.yaw(skirtTurn*.6)), loop = (K,T,B,k,deep) => (a,v) => {const e = 1-abs(2*a-1), f = a<.5 ? 1 : -1, p = V.mix([s*K[0],K[1]+(v-.5)*k,K[2]],V.mix(T,B,v).map((c,i) => i ? c : s*c),e); return Mat.at(turn,[p[0]*(1+.12*speed*e),p[1]-5*speed*e+.5*e*sin(t*1.7+s),p[2]+f*deep*sin(PI*e**1.5)])};
       sheet(low,loop([4,108,-35],[50,117,-25],[42,156,-29],10,7),-s); sheet(up,loop([3,95,-17],[25,76,-15],[26,95,-16],7,5),-s);
       const pts = along([[s*10,114,-37],[s*20,127,-37],[s*30,143,-35],[s*38,163,-32],[s*44,186,-28]],18).map((p,i) => {const f = i/17; return Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*1.4*f)),[p[0]*(1+.25*speed*f)+f*f*(1.5*sin(t*1.7+s)+P.wind),p[1]-16*speed*f,p[2]*(1+.2*speed*f)])}); tube(end,pts,along([[5],[7],[8.4],[9.4],[10.4]],18).map(q => q[0]),Mat.dir(pelvis,[1,0,-s*.85]),.1)});
@@ -278,8 +279,8 @@ function makeCharacter(){
       tube(a.sleeve,along([V.add(shoulder,Mat.dir(chest,[-s*4,-1,0])),V.add(arm(.06),V.mul(lift,.8)),V.add(arm(.24),V.mul(lift,1.6)),V.add(arm(.44),V.mul(lift,.6)),arm(.57),arm(.61),arm(.66)],20),along([[4.8],[7.6],[8.8],[8.2],[4.7],[4.1],[4.1]],20).map(q => q[0]),across);
       tube(a.frill,along([arm(.63),arm(.71),arm(.81)],5),along([[4],[5.4],[6.4]],5).map(q => q[0]),across);
       tube(a.fore,along([arm(.6),arm(.85),V.mix(arm(.97),fa(.05),.5),fa(.3),fa(.6),fa(.95),V.add(wrist,V.mul(d,1.4))],20),along([[3.2],[3.1],[2.9],[2.9],[2.5],[1.9],[1.6]],20).map(q => q[0]),side);
-      tube(a.glove,along([fa(.36),fa(.56),fa(.8),fa(1.03)],14),along([[4.9],[3.9],[3],[2.6]],14).map(q => q[0]),side);
-      {const face = (p,dir,out,axis,m) => {const z = V.unit(V.sub(dir,V.mul(axis,V.dot(dir,axis)))); return Mat.axes(V.add(p,V.mul(z,out)),V.cross(axis,z),axis,z)}, o = Mat.dir(chest,[s*.75,0,.65]); place_(a.bow,face(arm(.61),o,4,up)); place_(a.wrist,face(fa(.72),o,3.2,d))}
+      tube(a.glove,along([fa(.36),fa(.56),fa(.8),fa(1.03)],14),along([[6.3],[4.3],[3],[2.6]],14).map(q => q[0]),side);
+      {const face = (p,dir,out,axis,m) => {const z = V.unit(V.sub(dir,V.mul(axis,V.dot(dir,axis)))); return Mat.axes(V.add(p,V.mul(z,out)),V.cross(axis,z),axis,z)}, o = Mat.dir(chest,[s*.75,0,.65]); place_(a.bow,face(arm(.61),o,4,up)); place_(a.wrist,face(fa(.72),o,2.5,d))}
       const dirTo = v => V.unit(Mat.dir(chest,[s*v[0],v[1],v[2]])), ay = q.along ? dirTo(q.along) : d; let az = q.palm ? dirTo(q.palm) : V.cross(side,ay); az = V.unit(V.sub(az,V.mul(ay,V.dot(az,ay)))); const ax = V.cross(ay,az), H = Mat.axes(wrist,ax,ay,az), o = q.spread??.5, c = q.curl??.25; a.palm.matrix = Mat.mul(H,Mat.scale(HAND));
       a.fingers.forEach((f,j) => tube(f,along(fingerLine(j,s,o,c,q.grip||0),12).map(p => Mat.at(H,V.mul(p,HAND))),j===4 ? THUMB_R : FINGER_R,ax));
       a.now = [shoulder,elbow,wrist]; a.grip = Mat.at(H,[0,6.4,3.1])});
