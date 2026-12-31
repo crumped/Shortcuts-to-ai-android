@@ -210,5 +210,21 @@
     "alt": "After: the same views"
    }
   ]
+ },
+ {
+  "title": "Round 14: gothic avatar, expressions and far eye",
+  "when": "31 December 2026",
+  "score": 6.8,
+  "text": "The expressions are now easier to tell apart. Smile is a wide open mouth with a pink tongue and one fang, surprised has a wide flat mouth, sleepy a heavy, nearly flat lid and a closed mouth, and the tear in sad has an edge and sits on the near eye when she turns. The dark ring of the far eye is closed when she is turned halfway, and from the side the nose has a finer tip. The judge, who saw your pictures and did not know which version was new, preferred it narrowly, 6.8 against 6.3. It also found three things worse than before: brows and lashes ran together in sad and surprised, and fierce looked too cheerful. Those were corrected after the judging, and the fringe was cut straight without the two notches. The picture shows this last state, which was not judged again. Still weak: the far eye is narrow and dark in the Body view, the views from the side, and fierce half from the side.",
+  "pictures": [
+   {
+    "file": "g6-before.png",
+    "alt": "Before: calm, smile, fierce, sad, sleepy, surprised, half from the side, from the side"
+   },
+   {
+    "file": "g6-after.png",
+    "alt": "After: the same views"
+   }
+  ]
  }
 ]
