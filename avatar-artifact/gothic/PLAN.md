@@ -33,17 +33,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 1. Skirt, bow and red: second round NEXT (what is left: see Rounds, 22)
-
-The largest area and most of the outline. Code: `FOLDS`, `puff` (outline of the outer skirt), `peplum`, `bow` with its `loop`s, `BODY` below y 98 (narrow skirt), paint of `drape`, `frill`, `loop`, `ribbon`.
-- Red: crimson of `REFERENCE.md` (light red #b02748, base #ac1c3d, dark #6a1228, shadow #400c1b) instead of the bright red, everywhere.
-- Outer black skirt, open in front, **gathered up at both sides** into two puffs with 3 to 4 large hard folds each, red pleated frill on its edge. The edge is high in front and at the sides, lower behind, not a level ring.
-- Under it a narrower skirt: red panels, black pointed panel with two buttons in the middle, lowest edge a zigzag in dark red. As long as now (owner's rule: modest).
-- Red zigzag at the waist instead of the even belt; waist narrower.
-- **Bow behind her wider than the hips**, big flat loops with folds, seen from the front on both sides; two tails to the shins, broad, slanting, each with two points.
-- Bar: the outline of the skirt alone, all black, looks like the sheet from the front and the side.
-
-### 2. Legs and boots
+### 2. Legs and boots: NEXT, first round
 
 Code: `legs` (radii of `l.tights`, `l.shaft`, `l.foot`, `l.sole`, `l.heel`).
 - Legs: slim, clear taper from thigh to a **narrow ankle** (about half the calf), light curve of the calf, knee only hinted, one long light instead of patches. Full dark tights.
@@ -75,6 +65,7 @@ Code: `halberd` shapes, move `halberd` in `moves.js`. The page opens with this m
 
 ### Closed
 
+- Phase 1, skirt, bow and red: closed after 2 rounds (22, 23), the judge no longer names it as the weakest. Left: see Rounds, 23.
 - Face and fringe: best so far, see `FACE.md`. Do not read it without need.
 
 ## Notes for every phase
@@ -89,5 +80,8 @@ Code: `halberd` shapes, move `halberd` in `moves.js`. The page opens with this m
 - 30 and 31 December, 13 rounds on the face: see `FACE.md`. Lesson: from 5.3 to about 7.3, most of it in the first two rounds with the pictures; after that the scores went up and down with the judge, and in the Body view nothing changed.
 - 31 December, round 22, phase 1 rebuilt whole: outer skirt from four separate folds a side, frill, narrow skirt, zigzag at the waist, bow of flat loops, tails, crimson. Won clearly at first glance, whole figure 6 against 3.5.
 - Correction after the judging, not judged again: front edges tucked under (they stood off like loose rags), widest at half height, deeper behind.
-- **Phase 1 needs its second round**: skirt from the side (goal about 2.7 face widths deep, frill in large waves like the sheet), folds from the front still like an umbrella (2 or 3 large ones, ends turned under), bow from the side a flat plate, one tail a thin spike in `turn` 4.47.
 - Seen on the way, for phase 4: the upper body is now the weakest part after the skirt from the side.
+- 31 December, round 23, phase 1 second round: skirt edge with hard corners (`EDGE`), gathered high at the hips, frill in large waves, a red skirt under it (`under`), bow loops with depth, broader tails. Won clearly at first glance, whole figure 7 against 6; skirt 7 front, 6.5 side, back and turn (before 5, 4, 6, 5).
+- Correction after the judging, checked but not judged again: front opened wider so the red points start near the waist, fewer and broader folds.
+- Left in phase 1, only if a later round touches it (tries 0/5 each): frill, under skirt and bow melt into one red mass from the side (`stand` 2 at 90; darker under skirt); far front panel is a thin strip with loose pixels (`stand` 2 at 50); upper bow loops are small red triangles beside the hair from behind, a red fleck in `turn` 4.47 and 5.09 (show 15 px or hide them); far frill a dark ragged flap in `turn` 4.47; near tail still a thin spike there (tries 1/5: turned 40 degrees outwards, not enough).
+- For phase 4, the judge's weakest part now: chest a small red blob instead of a broad yoke with a long pointed tie, white lacing instead of red crosses on white, sleeves without a clear puff, head band a thin arc.

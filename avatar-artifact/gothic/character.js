@@ -113,12 +113,15 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
   if (kind==${KIND.hand}&&abs(seed)>.5&&abs(seed)<4.5&&v>.2&&abs(n.z)<.88){float c = cos(radians(u))*sign(seed); if (c<-.45&&abs(seed)<3.5||c>.45&&abs(seed)>1.5) t = .1;}                                  // the line between two fingers
 } else if (kind==${KIND.ribbon}){ mat = RED; float a = cos(radians(u)); if (v>1.-.17*(1.-abs(a))) discard; t = v<.2 ? .2 : a*seed>.25+.3*sin(v*5.) ? .6 : .4; if (a*seed<-.55) t = .2;       // tails of the bow, two points each
 } else if (kind==${KIND.loop}){ mat = RED; float e = 1.-abs(2.*u-1.); if (back) t = .2; else { t = v>1.45-e ? .4 : .6; if (v<.16*e) t = .8; if (e<.75&&(abs(v-.35)<.09*(.75-e)||abs(v-.68)<.08*(.75-e))) t = .2; }   // loops of the bow: a flat ribbon folded once
-} else if (kind==${KIND.drape}){ /* one large hard fold of the outer skirt. u: across, the edge at 1 lies over the next fold */
-  if (back) {mat = RED; t = .2;} else { t = l<-.05 ? .2 : .6; if (v<.1) t = .2; if (u<.3*smoothstep(.1,.9,v)&&seed>.5) t = .2;   // shadow of the fold before
-    float w = (v-.28)/.72; if (seed<.5) {if (w>0.&&u>.62-.34*w&&u<.62-.06*w) t = .2; if (v>.6&&u>.86-.1*(v-.6)&&u<.94-.1*(v-.6)) t = .4;}
-    else if (seed<1.5) {if (w>0.&&u>.7-.14*w&&u<.7+.1*w) t = .2;} else if (seed<2.5) {if (w>0.&&u>.56-.1*w&&u<.56+.16*w) t = .2;} else {if (w>0.&&(abs(u-.4)<.07*w||abs(u-.72+.06*w)<.08*w)) t = .2;}
-    if (u>.965&&v>.12) t = .0; }
-} else if (kind==${KIND.frill}){ mat = RED; float f = fract(u*seed); if (v>.8+.2*sin(f*3.1416)) discard; t = v<.14 ? .1 : back ? .2 : f<.3 ? .2 : f<.42 ? .4 : .62;
+} else if (kind==${KIND.drape}){ /* the outer skirt, three large folds a side (seed 0 to 2) and the red skirt under it (seed 3). u: across, v: down */
+  if (seed>2.5) {mat = RED; float p = abs(fract(u*4.)*2.-1.); if (v>1.-.2*p) discard; t = back ? .0 : v<.42+.1*p ? .2 : v>.6&&fract(u*4.)>.7 ? .7 : .4;}
+  else if (back) {mat = RED; t = .2;}
+  else { t = .6; float w = clamp((v-.22)/.78,0.,1.);
+    if (seed<.5) {t = u<.36 ? .6 : u<.56+.12*w ? .2 : .6; if (u>.36+.1*(1.-v)&&u<.4&&v<.3) t = .6; if (v>.15&&abs(u-.35)<.016) t = .78;}   // a flat panel to a hard corner, behind it a deep fold, then the gathered side
+    else if (seed<1.5) {if (u<.3-.1*v||u>.86) t = .2; else if (w>0.&&u>.62-.05*w&&u<.62+.1*w) t = .2;}
+    else {if (u<.1+.1*v) t = .2; if (w>0.&&(u>.4-.06*w&&u<.4+.1*w||u>.74-.03*w&&u<.74+.1*w)) t = .2;}
+    if (v<.09) t = .2; }
+} else if (kind==${KIND.frill}){ mat = RED; float f = fract(u*seed+.25); if (v>.86+.14*sin(f*6.283)) discard; t = v<.12 ? .1 : back ? .2 : f<.12 ? .2 : f<.66 ? .7 : .4; if (!back&&abs(f-.6)<.05&&v>.3) t = .1;
 } else if (kind==${KIND.peplum}){ float f = abs(fract(u*21.)*2.-1.); if (v>1.-.36*f) discard; t = cloth(l); if (v>.44) {mat = RED; t = v>.92-.36*f ? .4 : .62;}
 } else if (kind==${KIND.edge}){ float a = cos(radians(u))*seed; t = l>.3 ? .5 : .32; if (a>.62-.1*sin(v*60.)){mat = RED; t = fract(v*9.)<.3 ? .3 : .68;} else if (abs(a-.1)<.1&&v<.8) t = .15; if (n.z<-.2) t -= .1;       // ears of the headdress
 } else if (kind==${KIND.steel}){ mat = STEEL; float a = cos(radians(u)); t = a>.72 ? 1. : a>.55 ? .3 : soft(l,.35,.75);
@@ -153,8 +156,9 @@ function makeCharacter(){
     for (let i=0;i<8;i++){const k = i/7, r = 2.5-1.1*k; put(ball(KIND.bow,[s*(20+3.6*k-.8*k*k),23-30*k,.8-2*k],[r,r*1.15,1.2]),1)} put(ball(KIND.bow,[s*3.6,15.6,8.6],[3.2,2.3,1.8]),1)}
   const earrings = [-1,1].map(s => [[-1.45,-1.45],[1.45,-1.45],[-1.45,1.45],[1.45,1.45]].map(([a,b]) => put(ball(KIND.gold,[a,4.2+b*1.1,0],[1.65,1.65,1.1]))));
   const hood = put(loft(KIND.hood,HOOD,{n:44,m:65})), body = put(loft(KIND.body,BODY,{n:64,m:97,e:.92,push:p => {const k = step(p[1],108,150)*.06*cos(12*atan2(p[0],p[2])); p[0] *= 1+k; p[2] *= 1+k}}));
-  /* The outer skirt: four large folds on each side, [from, to (degrees from the front), hem at both ends, pleats of the frill]. High at the side, where it is gathered up; low in front and behind */
-  const FOLDS = [[22,60,142,126,0],[53,97,140,117,6],[91,134,117,137,6],[127,184,127,140,7]], folds = [-1,1].flatMap(s => FOLDS.map((f,k) => ({s,f,k,cloth:put(new Shape(12,11,KIND.drape,k)),frill:f[4] ? put(new Shape(4,f[4]*6+1,KIND.frill,f[4])) : null})));
+  /* The outer skirt: three large folds on each side, [from, to (degrees from the front), waves of the frill]. EDGE, with hard corners: [degrees, height of the edge, how far it stands off]; gathered up high at the side, low in front and behind */
+  const FOLDS = [[25,72,3],[66,114,4],[104,184,5]], EDGE = [[8,122,.9],[36,144,1.04],[47,131,1.02],[57,135,1.08],[77,113,1.17],[88,105,1.2],[96,107,1.2],[108,125,1.18],[118,135,1.16],[136,137,1.12],[160,139,1.04],[184,139,1]], HEM = deg => {let i = 1; while (i<EDGE.length-1&&deg>EDGE[i][0]) i++; const A = EDGE[i-1], B = EDGE[i], q = (deg-A[0])/(B[0]-A[0]); return [lerp(A[1],B[1],q),lerp(A[2],B[2],q)]};
+  const folds = [-1,1].flatMap(s => FOLDS.map((f,k) => ({s,f,k,cloth:put(new Shape(11,26,KIND.drape,k)),frill:put(new Shape(4,f[2]*10+1,KIND.frill,f[2]))}))), under = [-1,1].map(s => ({s,cloth:put(new Shape(8,33,KIND.drape,3))}));
   const peplum = put(new Shape(5,49,KIND.peplum)), puff = curve([[90,9.4,8.6,8.6],[93,12.5,10,11],[96.5,20,13.6,15.4],[101,26.4,17.6,20.6],[108,33.2,21.6,27],[117,37,23.6,32],[128,37.4,23.6,33.6],[142,34,21.8,33]]);
   const bow = [-1,1].map(s => ({s,low:put(new Shape(9,21,KIND.loop)),up:put(new Shape(7,17,KIND.loop)),end:put(new Shape(18,13,KIND.ribbon,s))}));
   const flatShape = (kind,rows,thick) => {const n = 24, f = curve(rows), pts = [], w = []; for (let i=0;i<n;i++){const y = lerp(rows[0][0],rows.at(-1)[0],i/(n-1)), [l,r] = f(y); pts.push([(l+r)/2,y,0]); w.push(max(.1,(r-l)/2))} const s = tube(new Shape(n,13,kind),pts,w,[1,0,0],w.map(v => min(thick,v))); s.fixed = true; return put(s)};
@@ -211,13 +215,15 @@ function makeCharacter(){
     /* Cloth round the hips. swing: how far a point follows the lag and the wind, 0 at the waist, 1 at the hem */
     const swing = (p,f) => Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*f)),[p[0]*(1+.26*speed*f),p[1]-6*speed*f,p[2]*(1+.34*speed*f)+f*P.skirt+.6*f*sin(t*1.8+p[0]*.2)]);
     const round_ = (deg,y,s,grow=0) => {const [w,a,b] = puff(y), c = cos(deg*rad); return [s*(w+grow)*sin(deg*rad),y,(c>0 ? a+grow : b+grow)*c]};
-    folds.forEach(({s,k,f:[from,to,h0,h1,pleats],cloth,frill}) => {const at = (a,v) => {const hem = lerp(h0,h1,a), y = lerp(91.5,hem,v), deg = lerp(from,to,a); return round_(deg,y,s,(!k ? lerp(-1.6,3.4,a**1.3) : a<.34 ? -3.6+1.8*a : a<.52 ? lerp(-3,1.8,(a-.34)/.18) : lerp(1.8,3.6,(a-.52)/.48))*step(v,.05,.75))};
+    const fall = (deg,v,s,grow=0) => {const [hem,off] = HEM(deg), c = cos(deg*rad), k = v**.8, out = (a,b) => lerp(a,b*off,k)+grow*k; return [s*out(9.4,33.5)*sin(deg*rad),91.5+(hem-91.5)*v**1.35,(c>0 ? out(8.6,23.6) : out(8.6,33))*c]};
+    folds.forEach(({s,k,f:[from,to,waves],cloth,frill}) => {const at = (a,v) => fall(lerp(from-(k ? 0 : 9*(1-v)**2),to,a),v,s,k==1 ? -1.6 : (k ? 1-a : a)*1.6+(k ? 0 : a<.36 ? 2.6*a/.36 : a<.56 ? 2.6-4.6*(a-.36)/.2 : -2+3*(a-.56)/.44));
       sheet(cloth,(a,v) => clear(swing(at(a,v),v),lerp(91.5,130,v),1.12*step(v,.3,.7)),-s);
-      if (frill) sheet(frill,(a,v) => {const p = at(a,1), r = V.unit([p[0],0,p[2]*1.3]), w = 1.7*v*sin(2*PI*a*pleats); return clear(swing([p[0]+r[0]*(4.4*v+w),p[1]+6.6*v-.8,p[2]+r[2]*(4.4*v+w)],1),130,1.2)},-s)});
-    sheet(peplum,(a,v) => {const deg = lerp(16,344,a), front = max(0,cos(deg*rad)), y = 89+v*(9.5+5*front*front); return swing(round_(deg,y,1,1.2+.6*v),.1*v)},-1);
+      const a0 = k ? 0 : .56; sheet(frill,(a,v) => {const A = lerp(a0,1,a), p = at(A,1), D = V.unit(V.sub(at(min(1,A+.05),1),at(max(0,A-.05),1))), n = V.unit(V.sub([0,1,0],V.mul(D,D[1]))), r = V.unit([p[0],0,p[2]*1.3]), w = 3*v+1.9*v*sin(2*PI*a*waves), e = 1.1*v*cos(2*PI*a*waves); /* hangs square to the edge, in waves */ return clear(swing(p.map((c,i) => c+n[i]*(8.6*v-.8)+r[i]*w+D[i]*e),1),130,1.2)},-s)});
+    under.forEach(({s,cloth}) => sheet(cloth,(a,v) => {const deg = lerp(26,182,a), y = lerp(96,150,v), k = sin(v*PI/2)**.7, c = cos(deg*rad); return clear(swing([s*lerp(10,29,k)*sin(deg*rad),y,lerp(9,c>0 ? 22.5 : 27,k)*c],v),y,1.1*step(v,.3,.7))},-s));
+    sheet(peplum,(a,v) => {const deg = lerp(16,344,a), front = max(0,cos(deg*rad)), y = 89+v*(9.5+5*front*front); return swing(round_(deg,y,1,2.2+1.6*v),.1*v)},-1);
     bow.forEach(({s,low,up,end}) => {const turn = Mat.mul(pelvis,Mat.yaw(skirtTurn*.6)), loop = (K,T,B,k,deep) => (a,v) => {const e = 1-abs(2*a-1), f = a<.5 ? 1 : -1, p = V.mix([s*K[0],K[1]+(v-.5)*k,K[2]],V.mix(T,B,v).map((c,i) => i ? c : s*c),e); return Mat.at(turn,[p[0]*(1+.12*speed*e),p[1]-5*speed*e+.5*e*sin(t*1.7+s),p[2]+f*deep*sin(PI*e**1.5)])};
-      sheet(low,loop([4,105,-22],[49,111,-19],[41,151,-30],9,5),-s); sheet(up,loop([3,97,-17],[21,82,-13],[23,97,-14],5,3),-s);
-      const pts = along([[s*10,112,-35],[s*21,124,-35],[s*32,140,-34],[s*41,160,-31],[s*47,182,-28]],18).map((p,i) => {const f = i/17; return Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*1.4*f)),[p[0]*(1+.25*speed*f)+f*f*(1.5*sin(t*1.7+s)+P.wind),p[1]-16*speed*f,p[2]*(1+.2*speed*f)])}); tube(end,pts,along([[4],[5.4],[6.6],[7.4],[8]],18).map(q => q[0]),Mat.dir(pelvis,[1,0,-s*.4]),.1)});
+      sheet(low,loop([4,108,-35],[50,117,-25],[42,156,-29],10,7),-s); sheet(up,loop([3,95,-17],[25,76,-15],[26,95,-16],7,5),-s);
+      const pts = along([[s*10,114,-37],[s*20,127,-37],[s*30,143,-35],[s*38,163,-32],[s*44,186,-28]],18).map((p,i) => {const f = i/17; return Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*1.4*f)),[p[0]*(1+.25*speed*f)+f*f*(1.5*sin(t*1.7+s)+P.wind),p[1]-16*speed*f,p[2]*(1+.2*speed*f)])}); tube(end,pts,along([[5],[7],[8.4],[9.4],[10.4]],18).map(q => q[0]),Mat.dir(pelvis,[1,0,-s*.85]),.1)});
     if (0) chains.forEach((c,i) => {const pts = along([[-10-i*2,107,11],[-15.5,113+i*4,11.4+i],[-19.5,117+i*6,7],[-21.4,112+i*2,0]],16).map(p => Mat.at(pelvis,[p[0],squash(p[1])+.5*sin(t*2.3+i),p[2]])); tube(c,pts,pts.map(() => .62),[0,0,1])});
 
     arms.forEach((a,i) => {const s = a.s, q = P.arm[i], shoulder = Mat.at(chest,[s*15.4,69-b*1.3-(q.shrug||0),-1]), goal = Mat.at(chest,[s*q.at[0],q.at[1]-b*(q.follow??.6),q.at[2]]), [elbow,wrist] = joint(shoulder,goal,UP,FORE,Mat.dir(chest,[s*q.pole[0],q.pole[1],q.pole[2]])), d = V.unit(V.sub(wrist,elbow));
