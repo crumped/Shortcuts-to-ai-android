@@ -33,9 +33,9 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 2. Legs and boots: NEXT, first round
+### 2. Legs and boots: NEXT, second and last round (first: round 24)
 
-Code: `legs` (radii of `l.tights`, `l.shaft`, `l.foot`, `l.sole`, `l.heel`).
+Code: `legs`; boot from rings by hand (`boot`, `platform`, `heel`, `cuff`, `l.laces`), colour ramp `boot` in engine.js. Do the open points under Rounds, 24. Then close the phase.
 - Legs: slim, clear taper from thigh to a **narrow ankle** (about half the calf), light curve of the calf, knee only hinted, one long light instead of patches. Full dark tights.
 - Boots new, by `REFERENCE.md` and `boots.png`: ankle boot, cuff standing off the leg with a V notch in front, long blunt toe on a platform, slim block heel with an arch, crossed ribbon with two loose ends, dark crimson.
 - Bar: the outline from the side alone says "high heeled ankle boot"; both boots stay apart when side by side.
@@ -85,3 +85,7 @@ Code: `halberd` shapes, move `halberd` in `moves.js`. The page opens with this m
 - Correction after the judging, checked but not judged again: front opened wider so the red points start near the waist, fewer and broader folds.
 - Left in phase 1, only if a later round touches it (tries 0/5 each): frill, under skirt and bow melt into one red mass from the side (`stand` 2 at 90; darker under skirt); far front panel is a thin strip with loose pixels (`stand` 2 at 50); upper bow loops are small red triangles beside the hair from behind, a red fleck in `turn` 4.47 and 5.09 (show 15 px or hide them); far frill a dark ragged flap in `turn` 4.47; near tail still a thin spike there (tries 1/5: turned 40 degrees outwards, not enough).
 - For phase 4, the judge's weakest part now: chest a small red blob instead of a broad yoke with a long pointed tie, white lacing instead of red crosses on white, sleeves without a clear puff, head band a thin arc.
+- 31 December, round 24, phase 2 first round: slim tapering legs with one long light; boots new (V notch, crossed ribbon, platform, arch, heel, own crimson). Won clearly at first glance, whole figure 7 against 6; legs 7 (4), boots front 6 (3), side 6 (4), back 5 (4), apart side by side 5 (4).
+- Correction after the judging, checked but not judged again: dark thigh band removed (read as a stocking top, against the owner's rule), ankle and heel narrower, cuff higher behind, the far boot one step darker where both overlap.
+- Left in phase 2 (tries 0/5 each): from the front the upper flares like a tent and the platform is a box (`stand` 2; foot 2:1 long to wide, rounder toe); heel from behind plain (`stand` 2 at 180; show the darker sole on both sides); far boot still largely hidden at 90; the far boot turns dark in one step when she turns or dances (switch at 13 units apart), look for a visible blink; loose dark pixels beside the cuff points (`halberd` 2, `dance` 3.4).
+- For phase 4, again the judge's weakest part: bodice with white laces on black instead of a white panel with red crosses. Ears are thin sticks from the side.
