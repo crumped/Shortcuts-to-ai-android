@@ -19,7 +19,7 @@ W = width of the face at the eyes.
 ## Face, side
 
 - Forehead under the fringe, small dip at the eye, short nose with a slightly raised point, lips only just in front of the line from nose to chin, small chin, clean long jaw to the ear.
-- The eye is a narrow upright oval, close to the front edge, lash pointing forward. The fringe hangs in front of the forehead as a thick block; behind it a wide side lock ends in a **slanting cut** at the height of the mouth, its point to the back. The ear shows behind that lock.
+- The eye is a narrow upright oval, close to the front edge, lash pointing forward. The fringe hangs in front of the forehead as a thick block; behind it a wide side lock ends in a **slanting cut** at the height of the mouth, its lowest point at the front by the cheek, rising to the back. The ear shows behind that lock.
 
 ## Hair
 
