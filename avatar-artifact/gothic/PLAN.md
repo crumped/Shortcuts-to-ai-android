@@ -33,25 +33,16 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 6. Quality of what is there: NEXT
+### 7. More attack, and scene: NEXT
 
-The owner, 31 December: "The face is flat looking from the side. The smile needs rework too. The slash is incorrect if you look at the right hand. The quality needs improvement, prioritize it." So no new move and no scene until this phase is closed.
-Done in the owner's chat the same day: line of the face from the side by the sheet (`PROFILE`, now how far out at each height), wider eye with skin before it, side lock further back; new laugh for `smile`; `slash` with both hands on the shaft, in front of her all the time.
-
-One round each, in this order. **Look at every move in steps of 0.1 s, whole and zoomed on the hands (`"-62,20,124,110" 1.5 2`), before you change anything**, and write down each fault that an owner would see; then mend all of them for that part:
-1. DONE in round 33, what is left stands under Rounds. Hands and arms in every move: hands that go through the body, skirt or weapon, hidden or missing hands, stiff fingers (`clap`, `dance`, `spin`, `turn`, `pray`), elbows that bend the wrong way.
-2. DONE in round 34, what is left stands under Rounds. Her side and half-turned views in motion: `turn`, `spin`, `dance`, `follow`: face, side lock and headdress must hold together; compare with the side heads of `sheet.png`.
-3. DONE in round 35, what is left stands under Rounds. `slash` and `halberd`: weight and timing (heavier wind-up, body leads and weapon follows, feet do not slide), smear shape, hair and ribbons late.
-4. **NEXT.** Hair and cloth in motion: no sharp corners, no loose pixels, nothing cuts through anything.
-Bar: the judge is asked only "what is wrong here?" for the frames of each move and finds nothing that is anatomically or physically wrong. New check, before every commit: `node tools/check-grip.js` (both hands on the shaft, shaft never through the trunk).
-
-### 7. More attack, and scene
+First `twirl`.
 
 - `twirl`, then `land`, one per round: a clear preparation, one or two drawings of blur, a stop of 2 to 4 drawings, slow recovery; checked like phase 6.
 - Scene: dark ground with a red moon, crimson light along her edge away from the main light, embers, dust under the feet. Black hair and dress need a lighter edge there. Phones must stay fast.
 
 ### Closed
 
+- Phase 6, quality of what is there (hands, side views, attack, hair and cloth): closed after one round for each part (33 to 36). The bar (a judge finds nothing physically wrong) is not reached; left: see Rounds, 33 to 36. From this phase stays: look at a move in steps of 0.1 s, whole and zoomed, before changing anything, and run `node tools/check-grip.js` (both hands on the shaft, shaft never through the trunk) before every commit.
 - Phase 1, skirt, bow and red: closed after 2 rounds (22, 23), the judge no longer names it as the weakest. Left: see Rounds, 23.
 - Phase 2, legs and boots: closed after 2 rounds (24, 25). Left: see Rounds, 24 and 25.
 - Phase 3, halberd and stance: closed after 2 rounds (26, 27). Left: see Rounds, 27.
@@ -125,3 +116,7 @@ Bar: the judge is asked only "what is wrong here?" for the frames of each move a
 - Correction after the judging, checked but not judged again: front foot 7 units back, body lower, rebound 9 degrees, hair and ribbons fall slower, the grip a little sideways so the weapon stays in the picture.
 - Left in part 3 (tries 0/5 each unless noted): stop still without resistance, blade edge about 15 units above the sole and close to the front shin (`slash` 1.44 to 2; tries 2/5: hands slide, foot back, deeper; the rest needs dust or a crack in the ground, phase 7); shaft over the face for a drawing or two (`slash` 1.38 and 2.35; tries 1/5: faster there; the arms do not reach further left); blade close before skirt and legs (2.2 to 2.5); wind-up tips the shaft back only 15 to 20 degrees and the blade hides an ear (0.85 to 1.2; the right picture edge is the limit); hands close together at the chest (1.4); raised boot looks cut off flat below (1.2).
 - For part 4, seen here: the right ribbon folds into a dark knot beside the ear (`slash` 1.48 to 2.05) and bends in a corner (2.2); it falls in 0.15 s (tries 1/5: slower spring); the outer back bow stands off as a square red slab (1.66 to 2.05, phase 1).
+- 31 December, round 36, phase 6 part 4, hair and cloth in motion: ribbons rebuilt (each point follows the head by its own late spring for turn and place, kept off the trunk where the trunk really is; the old chain was pushed off an axis under her feet, that made the hoops and the knot), late tips of the mane (`tipTurn`), round bow loops, tails never edge-on (`broad`), far front panels go behind the near ones from the side (`tuck`), hair stays out of the skirt (`over`). Won at first glance: obvious in the attack, clear in turns, searched for standing; whole figure 7.5 against 6.5; ribbons in the attack 7.5 (3), in turns 6.5 (5), mane 7 (6.5), skirt 7 (6.5), bow and tails 7 (4), standing views 7.5 (6).
+- Correction after the judging, checked but not judged again: ribbons softer and with more arc in a turn, mane narrower at speed with slimmer ends.
+- Left in part 4 (tries 0/5 each unless noted): mane at speed still a heavy mass with a smooth outer edge, the judge's weakest part (`turn` 4, `spin` 2.2; tries 1/5: narrower; split the lower third into 3 or 4 locks); near ribbon nearly a straight rod over the mane (`turn` 4 and 4.1; tries 1/5: more arc); left ribbon vanishes behind the arm and comes out as a hooked spike (`turn` 4.7); right ribbon ends at the mane, 30 to 40% should show over it (`turn` 4.2 and 4.9); ribbon falls from flying to hanging in 0.2 s, 0.4 wanted (`slash` 1.5 to 1.7; tries 1/5: softer spring); left ribbon hangs like a plumb line, 4 to 6 px of sway and a taper (`slash` 1.7 and 1.9); slivers under 2 px at the front edge of the skirt (`spin` 2.6, `turn` 5.2; tries 1/5: `tuck`); dark locks still show through the frill (`slash` 1.7, tries 1/5: `over`); red shreds of the far frill (`turn` 4.5); still pose changes 1.5% of its pixels between two drawings.
+- Solved in round 36: jug handles, knot and corner of the ribbon in `slash`, square slab of the back bow, thin strip of the bow tail in `turn` 4.1.
