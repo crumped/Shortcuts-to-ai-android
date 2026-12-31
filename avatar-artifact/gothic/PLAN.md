@@ -33,9 +33,21 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 6. Attack and scene: NEXT, the move `twirl`
+### 6. Quality of what is there: NEXT
 
-- Move `slash`: done (round 32). Now `twirl`, then `land`, one per round: a clear preparation, one or two drawings of blur, a stop of 2 to 4 drawings, slow recovery.
+The owner, 31 December: "The face is flat looking from the side. The smile needs rework too. The slash is incorrect if you look at the right hand. The quality needs improvement, prioritize it." So no new move and no scene until this phase is closed.
+Done in the owner's chat the same day: line of the face from the side by the sheet (`PROFILE`, now how far out at each height), wider eye with skin before it, side lock further back; new laugh for `smile`; `slash` with both hands on the shaft, in front of her all the time.
+
+One round each, in this order. **Look at every move in steps of 0.1 s, whole and zoomed on the hands (`"-62,20,124,110" 1.5 2`), before you change anything**, and write down each fault that an owner would see; then mend all of them for that part:
+1. Hands and arms in every move: hands that go through the body, skirt or weapon, hidden or missing hands, stiff fingers (`clap`, `dance`, `spin`, `turn`, `pray`), elbows that bend the wrong way.
+2. Her side and half-turned views in motion: `turn`, `spin`, `dance`, `follow`: face, side lock and headdress must hold together; compare with the side heads of `sheet.png`.
+3. `slash` and `halberd`: weight and timing (heavier wind-up, body leads and weapon follows, feet do not slide), smear shape, hair and ribbons late.
+4. Hair and cloth in motion: no sharp corners, no loose pixels, nothing cuts through anything.
+Bar: the judge is asked only "what is wrong here?" for the frames of each move and finds nothing that is anatomically or physically wrong. New check, before every commit: `node tools/check-grip.js` (both hands on the shaft, shaft never through the trunk).
+
+### 7. More attack, and scene
+
+- `twirl`, then `land`, one per round: a clear preparation, one or two drawings of blur, a stop of 2 to 4 drawings, slow recovery; checked like phase 6.
 - Scene: dark ground with a red moon, crimson light along her edge away from the main light, embers, dust under the feet. Black hair and dress need a lighter edge there. Phones must stay fast.
 
 ### Closed
@@ -100,3 +112,4 @@ From far away the face is fine. What gives her away as a simple doll is below th
 - Correction after the judging, checked but not judged again: axe higher in the wind-up, feet wider, smear shorter and behind her, front foot away from the blade, way back further from the face. Stills of the other moves are the same pixel for pixel. `check-next.js` tests `slash` too; its head may move 18 per drawing (13 measured) instead of 9, because she lunges.
 - Left in `slash` (tries 0/5 each unless noted): stop without impact, edge about 30 units above the floor (1.65 s; tries 1/5: lower, but then the front leg hid the blade and a hand came off the shaft; dust or a mark on the floor with the scene); blade over the face at 1.31 and about 2.8 s (tries 1/5: path further left at 2.6 s; turn the head away or lift the blade above the ears); hold perhaps one or two drawings too long (1.45 to 1.7 s); front forearm a pale stub in the wind-up (1.15 s; elbow higher); shaft end hidden behind the hair at the stop; from behind the blade is hidden at the stop; mouth more open and wilder than the calm smirk of the picture; a loose ribbon has a hard corner at 1.65 s.
 - Changes `halberd` to `slash`, `stand` to `slash` and back looked at drawing by drawing: clean. The speed on a phone is not known.
+- 31 December, owner's chat: side view of the face, laugh and `slash` rebuilt after the owner's criticism. In the old `slash` the shaft ran through the trunk (1.3 from its middle) and hid her right hand; now 14 at least. All checks pass; not judged by a separate judge. Left: in the drawing at 1.34 s the blade hides half her face.
