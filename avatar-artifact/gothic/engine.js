@@ -36,7 +36,7 @@ function loft(kind, rows, {n=40,m=49,e=.86,push,seed}={}){const s = new Shape(n,
 /* Moves every point of a loft: warp(p) => place */
 function warp(s, f){const {n,m,rest} = s; for (let i=0;i<n;i++) for (let j=0;j<m;j++){const k = i*m+j, p = f(rest[k],i), q = k*11; s.data[q] = p[0]; s.data[q+1] = p[1]; s.data[q+2] = p[2]} s.fixed = false; s.close(s.mid.map((p,i) => f(p,i)))}
 /* A tube along points. rad(i) thickness, side: a direction that stays across the tube, flat: thickness along the third axis, as a share of thick or one number per ring */
-function tube(s, pts, thick, side, flat=1){const {n,m} = s; for (let i=0;i<n;i++){const a = pts[max(0,i-1)], b = pts[min(n-1,i+1)], d = V.unit(V.sub(b,a)); let A = V.sub(side,V.mul(d,V.dot(side,d))); A = V.unit(V.len(A)<.05 ? V.cross(d,[0,0,1]) : A); const B = V.cross(d,A), r = max(.03,thick[i]);
+function tube(s, pts, thick, side, flat=1){const {n,m} = s; for (let i=0;i<n;i++){const a = pts[max(0,i-1)], b = pts[min(n-1,i+1)], d = V.unit(V.sub(b,a)), sd = side[0].length ? side[i] : side; let A = V.sub(sd,V.mul(d,V.dot(sd,d))); A = V.unit(V.len(A)<.05 ? V.cross(d,[0,0,1]) : A); const B = V.cross(d,A), r = max(.03,thick[i]);
     for (let j=0;j<m;j++){const t = 2*PI*j/(m-1), c = cos(t)*r, e = sin(t)*(flat.length ? flat[i] : r*flat), p = pts[i], q = [p[0]+A[0]*c+B[0]*e,p[1]+A[1]*c+B[1]*e,p[2]+A[2]*c+B[2]*e]; s.set(i,j,q,[c,i/(n-1),e],t/rad,i/(n-1))}} return s.close(pts)}
 /* An open piece of cloth. at(a, v) => place, a: across, v: down, both 0 to 1. side 1 or -1: which way it faces, so left and right can be mirrored */
 function sheet(s, at, side=1){const {n,m,data:d} = s; for (let i=0;i<n;i++) for (let j=0;j<m;j++){const a = j/(m-1), v = i/(n-1), p = at(a,v); s.set(i,j,p,p,a,v)}

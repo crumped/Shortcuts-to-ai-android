@@ -181,8 +181,8 @@ function makeCharacter(){
     sheet(frill,(a,v) => {const k = 3.75-3.6*a, c = mid(k), w = wide(k)[0]; return V.add(c,V.add(V.mul(A,s*(w-.8+7.4*v*(.6+.4*sin(PI*min(1,a*1.6))))),[0,-1.6*v,0]))},s); frill.fixed = true;
     pin(tie(1.05,5,1),Mat.mul(Mat.move(s*17.6,27.5,4.4),Mat.mul(Mat.yaw(s*35),Mat.roll(s*-55))))}
   const earrings = [-1,1].map(s => [[-1.45,-1.45],[1.45,-1.45],[-1.45,1.45],[1.45,1.45]].map(([a,b]) => put(ball(KIND.gold,[a,4.2+b*1.1,0],[1.65,1.65,1.1]))));
-  /* Long hair: seven locks over the end of the hood. [angle from the middle of the back, end, half width] */
-  const LOCKS = [[-72,143,8],[72,150,8],[-50,168,8],[50,160,8],[-25,176,8.8],[25,182,8.8],[0,166,9.4]].map(([deg,end,w],i) => ({deg,end,w,i,s:put(new Shape(26,13,KIND.lock,i%3/2))})), hairAt = curve(HOOD);
+  /* Long hair: seven locks over the end of the hood. [angle from the middle of the back, end, half width, how far the end swings outwards] */
+  const LOCKS = [[-72,170,9,15],[72,177,9,16],[-50,188,9.6,11],[50,181,9.6,11],[-25,186,10,7],[25,190,10,7],[0,178,10.4,0]].map(([deg,end,w,far],i) => ({deg,end,w,far,i,s:put(new Shape(26,13,KIND.lock,i%3/2))})), hairAt = curve(HOOD);
   const hood = put(loft(KIND.hood,HOOD,{n:44,m:65})), body = put(loft(KIND.body,BODY,{n:64,m:97,e:.92,push:p => {const k = step(p[1],108,150)*.06*cos(12*atan2(p[0],p[2])); p[0] *= 1+k; p[2] *= 1+k}}));
   /* The outer skirt: three large folds on each side, [from, to (degrees from the front), waves of the frill]. EDGE, with hard corners: [degrees, height of the edge, how far it stands off]; gathered up high at the side, low in front and behind */
   const FOLDS = [[25,72,3],[66,114,4],[104,184,5]], EDGE = [[8,122,.9],[36,144,1.04],[47,131,1.02],[57,135,1.08],[77,113,1.17],[88,105,1.2],[96,107,1.2],[108,125,1.18],[118,135,1.16],[136,137,1.12],[160,139,1.04],[184,139,1]], HEM = deg => {let i = 1; while (i<EDGE.length-1&&deg>EDGE[i][0]) i++; const A = EDGE[i-1], B = EDGE[i], q = (deg-A[0])/(B[0]-A[0]); return [lerp(A[1],B[1],q),lerp(A[2],B[2],q)]};
@@ -230,7 +230,7 @@ function makeCharacter(){
   const joint = (a, c, l1, l2, pole) => {const v = V.sub(c,a), d = clamp(V.len(v),abs(l1-l2)+.5,l1+l2-.05), u = V.unit(v), k = (l1*l1+d*d-l2*l2)/(2*d), h = sqrt(max(0,l1*l1-k*k)), p = V.unit(V.sub(pole,V.mul(u,V.dot(pole,u)))); return [V.add(a,V.add(V.mul(u,k),V.mul(p,h))),V.add(a,V.mul(u,d))]};
   const UP = 26, FORE = 25.5, THIGH = 52.2, SHIN = 52.2, state = {yaw:null,lag:0,lagV:0,skirt:0,skirtV:0}; let bones = {};
   /* Hair at rest, in the space of the head: distance from the middle and height */
-  const HANG = [[16,33],[20,38],[25,47],[30.5,60],[35.5,75],[40,91],[44,109],[46.5,127],[47,146],[43,163]], THICK = [1.6,2.6,3,3,2.9,2.8,2.7,2.5,2.3,2];
+  const HANG = [[16,33],[20,38],[25,47],[30.5,60],[35.5,75],[40,91],[44,109],[46.5,127],[47,146],[43,163]], THICK = [2,3.1,3.8,4,4,3.9,3.8,3.6,3.3,3];
   const hang = (s,i,H) => Mat.at(H,[s*HANG[i][0],HANG[i][1],-7-i*2.1]);
 
   /* Places everything for a pose. dt: time since the last call, for hair and cloth; 0 puts them at rest */
@@ -259,8 +259,8 @@ function makeCharacter(){
       const r = Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*low)),[p[0]*(1+.3*speed*low),p[1]-5*speed*low,p[2]*(1+.4*speed*low)+low*P.skirt+.6*low*sin(t*1.8+p[0]*.2)]); return clear(V.mix(a,r,low),p[1],step(o[1],104,126))});
     const trail = o => {const y = o[1], p = [o[0],squash(y),o[2]], k = step(y,50,72), low = step(y,62,106), q = [p[0]*(1+.7*speed*low)+clamp(P.wind,-6,6)*.7*low*(1+.25*sin(t*1.5)),y-17*speed*low-b*1.2*k,p[2]*(1+.5*speed*low)-low*(1+1.1*sin(t*1.6+p[0]*.11))]; return V.mix(Mat.at(skull,p),Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*low)),q),k)};
     warp(hood,trail);
-    LOCKS.forEach(({deg,end,w,i,s}) => {const P1 = [], R = []; for (let q=0;q<26;q++){const v = q/25, y = lerp(54,end,v), f = step(v,.2,1)*v, [hw,ha,hb] = hairAt(min(y,130)), th = (180+deg*(1+.12*f))*rad, wave = sin(t*1.6-v*4.5+i*1.3), g = -4.4+8*step(v,0,.34)+(i%2 ? .8 : 0)+(i<4 ? 2.6 : 0)*step(v,.2,.62), o = ringPoint(hw+g,ha+g,hb+g,y,th,.86);
-        o[0] += deg*.16*f+(clamp(P.wind,-6,6)*1.5+2.6*wave)*f; o[2] -= f*(5+1.6*sin(t*1.3-v*3+i)); P1.push(trail(o)); R.push(max(.45,w*(1+.45*speed*step(v,.2,.6))*lerp(.5,1,step(v,0,.28))*(1-clamp((v-.4)/.6)**1.8)))}
+    LOCKS.forEach(({deg,end,w,far,i,s}) => {const P1 = [], R = []; for (let q=0;q<26;q++){const v = q/25, y = lerp(54,end,v), f = step(v,.2,1)*v, [hw,ha,hb] = hairAt(min(y,130)), th = (180+deg*(1+.12*f))*rad, wave = sin(t*1.6-v*4.5+i*1.3), g = -4.4+8*step(v,0,.34)+(i%2 ? .8 : 0)+(i<4 ? 2.6 : 0)*step(v,.2,.62), o = ringPoint(hw+g,ha+g,hb+g,y,th,.86);
+        o[0] += -Math.sign(deg)*far*(1-.45*speed)*step(v,.12,.8)*v**.6+(clamp(P.wind,-6,6)*1.5+2.6*wave)*f; o[2] -= f*(5+1.6*sin(t*1.3-v*3+i)); P1.push(trail(o)); R.push(max(.45,w*(1+.65*speed*step(v,.2,.55)*(1-.8*step(v,.6,.9)))*lerp(.5,1,step(v,0,.28))*(1-clamp((v-.5)/.5)**2.1)))}
       const c = cos(deg*rad), e = sin(deg*rad); tube(s,P1,R,Mat.dir(Mat.mul(chest,Mat.yaw(veilTurn)),[c,0,e]),.3)});
     /* Cloth round the hips. swing: how far a point follows the lag and the wind, 0 at the waist, 1 at the hem */
     const swing = (p,f) => Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*f)),[p[0]*(1+.26*speed*f),p[1]-6*speed*f,p[2]*(1+.34*speed*f)+f*P.skirt+.6*f*sin(t*1.8+p[0]*.2)]);
@@ -295,9 +295,9 @@ function makeCharacter(){
 
     /* The sides of the veil: over the shoulder when the arm hangs, outside it when the elbow goes out, behind it when the arm is spread */
     panels.forEach(({s,p},i) => {const e = Mat.unat(chest,arms[i].now[1]), a = atan2(s*e[0]-15,e[1]-69)/rad, back = step(a,34,56), wide = back*(1-step(a,62,84)), blow = clamp(P.wind,-6,6)*s, z = v => lerp(v,-7+wide*5,back), sway = sin(t*1.5+i);
-      const low = [[18.4,60,2],[17.6,68,10.4],[18.6,77,12.4],[19.4,85,12],[16.6,91.5,11.8],[12.6,91.6,12],[11.4,88,12]].map(([x,y,z],k) => {const f = min(1,(k+1)/5); return Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*f*.5)),[s*(x+6*speed*f)+sway*.5*f+clamp(P.wind,-6,6)*.4*f*f,y-8*speed*f,z])});
+      const low = [[18.4,60,2],[17.6,68,10.4],[18.6,77,12.4],[20.2,85,12],[17.6,92.5,12.4],[12.4,92.8,13],[9.6,87.5,13.4]].map(([x,y,z],k) => {const f = min(1,(k+1)/5); return Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*f*.5)),[s*(x+6*speed*f)+sway*.5*f+clamp(P.wind,-6,6)*.4*f*f,y-8*speed*f,z-9*speed*f*f])});
       const top = [[14.6,21,-2],[18.4,33,-7],[19.6,48,-9.5]].map(([x,y,z]) => Mat.at(skull,[s*x,y,z-4*speed]));
-      tube(p,along([...top,...low],30),along([[1],[2.2],[2.8],[2.8],[2.7],[2.5],[2.1],[1.7],[1.1],[.3]],30).map(q => q[0]),Mat.dir(chest,[1,0,-s*.35]),.42)});
+      tube(p,along([...top,...low],30),along([[1],[2.4],[3.2],[3.4],[3.4],[3.3],[3],[2.4],[1.6],[.5]],30).map(q => q[0]),Mat.dir(chest,[1,0,-s*.35]),.42)});
 
     /* Hair: chains of points that fall, drag behind and stay out of the body */
     tails.forEach(q => {const n = HANG.length, rest = HANG.map((_,i) => hang(q.s,i,head)), seg = rest.map((p,i) => i ? V.len(V.sub(p,rest[i-1])) : 0); if (!q.nodes) q.nodes = rest.map(p => ({p,o:p}));
@@ -311,7 +311,7 @@ function makeCharacter(){
       const T = pts.map((p,i) => V.unit(V.sub(pts[min(n-1,i+1)],pts[max(0,i-1)])));
       q.locks.forEach((s,j) => {const [ox,oz,th,len] = BUNDLE[j], sp = [], rr = []; for (let i=0;i<n;i++){const p = pts[i], out = V.unit([p[0]-c[0],0,p[2]-c[2]]), across = [-q.s*out[2],0,q.s*out[0]], w = V.cross(across,T[i]), away = V.unit(V.dot(w,out)<0 ? V.mul(w,-1) : w), open = step(i,0,3.2), fan = step(i,4.5,9), W = THICK[i]*(1-.2*speed), sway = i*.12*sin(t*2+j*1.7+i*.5);
           sp.push(V.add(p,V.add(V.mul(across,ox*W*open*(.72+.5*fan)+sway),V.mul(away,oz*W*open*(.62+.3*fan)+fan*2.6*j+sway*.6)))); rr.push([W*(1-(1-th)*open)])}
-        const f = curve(sp.map((p,i) => [i,...p])), g = curve(rr.map((p,i) => [i,...p])), P2 = [], R2 = []; for (let i=0;i<30;i++){const u = i/29; P2.push(f(u*len*(n-1))); R2.push(max(.6,g(u*len*(n-1))[0]*(1-clamp((u-.7)/.3)**2)))} const ox2 = pts[4][0]-c[0], oz2 = pts[4][2]-c[2]; tube(s,P2,R2,[ox2-q.s*oz2,0,oz2+q.s*ox2],.6)})});
+        const f = curve(sp.map((p,i) => [i,...p])), g = curve(rr.map((p,i) => [i,...p])), P2 = [], R2 = []; for (let i=0;i<30;i++){const u = i/29; P2.push(f(u*len*(n-1))); R2.push(max(.6,g(u*len*(n-1))[0]*(1-clamp((u-.66)/.34)**1.8)))} tube(s,P2,R2,P2.map((_,i) => {const d = V.unit(V.sub(P2[min(29,i+1)],P2[max(0,i-1)])), x = V.cross(d,[0,0,1]); return V.len(x)<.15 ? [1,0,0] : x}),.5)})});
     const big = P.ring; ring.on = big>.05; ring.matrix = Mat.mul(Mat.move(0,P.y*.6+70*(1-big),-17*(1-abs(sin(P.ringYaw*rad)))),Mat.mul(Mat.yaw(P.ringYaw),[big,0,0,0, 0,big,0,0, 0,0,big,0]));
     bones = {arms:arms.map(a => a.now),legs:legs.map(l => l.now),spine:[Mat.at(pelvis,[0,104,0]),Mat.at(chest,[0,92.3,0]),Mat.at(chest,[0,60,-2]),Mat.at(skull,[0,18,-2])],tails:tails.map(q => q.nodes.map(a => a.p)),frames:{root:ground,pelvis,chest,head:skull}};
   }

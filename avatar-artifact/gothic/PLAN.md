@@ -33,11 +33,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 5. Long hair: NEXT, second and last round
-
-First round done (30). What is left is under Rounds, 30: loose ribbons first, then more hair seen from the front, then the front locks. If nothing there shows in the Body view, close the phase and go on with 6.
-
-### 6. Attack and scene
+### 6. Attack and scene: NEXT, first the move `slash`
 
 - Move `slash`: long wind-up, one or two drawings of blur, stop of 2 to 4 drawings, slow recovery. Then `twirl` and `land`, one per round.
 - Scene: dark ground with a red moon, crimson light along her edge away from the main light, embers, dust under the feet. Black hair and dress need a lighter edge there. Phones must stay fast.
@@ -48,6 +44,7 @@ First round done (30). What is left is under Rounds, 30: loose ribbons first, th
 - Phase 2, legs and boots: closed after 2 rounds (24, 25). Left: see Rounds, 24 and 25.
 - Phase 3, halberd and stance: closed after 2 rounds (26, 27). Left: see Rounds, 27.
 - Phase 4, upper body and headdress: closed after 2 rounds (28, 29). Left: see Rounds, 29.
+- Phase 5, long hair: closed after 2 rounds (30, 31). Left: see Rounds, 31.
 - Face and fringe: best so far, see `FACE.md`. Do not read it without need.
 
 ## Notes for every phase
@@ -95,3 +92,7 @@ First round done (30). What is left is under Rounds, 30: loose ribbons first, th
 - Correction after the judging, checked but not judged again: ribbon ends thicker, shoulder step of the hair softer, front locks taper, locks wider at speed so no skirt shows between them.
 - Left in phase 5 (tries 0/5 each unless noted): ribbon ends still needles standing off in `turn` 4.47 and 5.17 and `dance` 3.4 (tries 1/5: thicker ends; the flat side turns away, so turn the ribbon to the viewer or make its end round); little hair beside the waist from the front, a lone spike between the legs (`stand` 2; outer locks 10 to 15 px further out, middle lock shorter or broader); mane from behind still bulges a little like a barrel (`stand` 2 at 180, tries 1/5: later, smaller step; let the ends stay as wide as the hips); curls of the front locks blunt and over the red side bow (`stand` 2, tries 1/5: taper).
 - Seen on the way: one or two red specks of the upper bow loops still show through the hair (`stand` 2 at 180, tries 1/5: locks further out; hide the loops when seen from behind); in `turn` 4.47 a front lock still runs over cheek and shoulder and its curl floats as a hook (tries 1/5: path moved outwards; drag it back with the speed). Drawing one pose costs about 1 to 2 ms more than before here; only the owner can tell on a phone.
+- 31 December, round 31, phase 5 second round: the locks swing outwards (`far` in `LOCKS`; the old term `deg*.16` pulled them inwards, that was the barrel), ribbons broader and always flat to the viewer (`tube` takes one side vector per ring now), front locks drag back with the speed. Won, obvious with the halberd and at 180 degrees, slight at 50 and 90; whole figure 7.5 against 6.5; behind 7.5 (6), from the front 7.5 (5.5), ribbons 7 (6), front locks 6 (6), 50/90/180 degrees 7 (6), turn 7 (6).
+- Correction after the judging, checked but not judged again: middle locks longer, outer ones 5 units further in, finer points on locks and ribbons, front locks wider with more curl.
+- Left in phase 5, only if a later round touches it (tries 0/5 each unless noted): hair covers most of the left bow loop from behind (`stand` 2 at 180; the judge's weakest part is this lower back; tries 1/5: outer locks further in; make the bow wider instead, phase 1); a thin ribbon end at the left edge in `turn` 5.17 and at the right in 4.47 (tries 2/5: thicker, flat to the viewer; the last two nodes fly off, hold them closer); locks join into one broad wing in `turn` 4.25 and `spin` 2.4 (tries 1/5: narrower ends); front locks still read as strings on the dark bodice (`stand` 2; tries 2/5: wider; lighter edge); skirt shows between the locks in `spin` 2.4.
+- Seen on the way: a still pose changes 1.6% of its pixels between two drawings (1.1% before round 31), probably the locks that now show beside the skirt; watch it moving (tries 0/5).
