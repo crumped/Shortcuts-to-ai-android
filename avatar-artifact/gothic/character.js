@@ -136,10 +136,10 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
   if (f>.1&&k>-.035&&k<.05&&abs(a-.2+3.*k)<.17*(1.-abs(k-.005)/.045)) t = .2;                                                                        // the knee: one slanting mark
   if (f<-.4&&abs(k-.12*a)<.007&&abs(a)<.5) t = .2;                                                                                        // crease behind it
 } else if (kind==${KIND.foot}){ mat = BOOT; if (back) t = .15; else {                                                                               // upper of the boot
-  t = l>-.12 ? .6 : .4; if (z>-1.&&y>-4.5&&y<2.+.35*z&&x>1.5-.6*(y+4.)) t = .4; if (z>7.&&x>2.2+.3*(z-12.)) t = .4;                                  // shadow behind the ribbon and on the outer side of the toe
+  t = l>-.12 ? .6 : .4; if (z>3.2+.7*abs(y+1.)&&y<2.+.35*z&&x>1.5-.6*(y+4.)) t = .4; if (z>7.&&x>2.2+.3*(z-12.)) t = .4;                                  // shadow behind the ribbon and on the outer side of the toe
   if (z>8.&&z<14.5&&y<5.&&abs(x+2.4)<1.2-.25*abs(z-11.)) t = .8; if (y<-9.&&abs(z+1.-.25*(y+14.))<.9&&x<0.) t = .8;
-  if (y>5.75) t = .0; if (z<-4.&&abs(x)<.4) t = .2; if (seed>.5) t = max(0.,t-.2); }   // seed 1: the far boot, one step darker
-} else if (kind==${KIND.sole}){ mat = BOOT; t = l>.1&&!back ? .6 : .4; if (fract(seed)>.2&&v<.12) t = 0.; if (seed>.9) t = max(0.,t-.2);
+  if (y>5.75) t = .0; if (z<-4.&&abs(x)<.4) t = .2; if (seed>1.02-v) t = max(0.,t-.2); }   // seed 0 to 1: the shadow of the near boot climbs up the far one
+} else if (kind==${KIND.sole}){ mat = BOOT; t = l>.1&&!back ? .6 : .4; if (seed>1.5){ t = l>-.1 ? .6 : .4; if (v<.13) t = 0.; } else if (z<6.) t = .2; if (mod(seed,2.)>.5) t = max(0.,t-.2);     // seed from 2: the heel
 } else if (kind==${KIND.lace}){ mat = BOOT; t = l>-.2 ? 1. : .8; if (seed>.5) t -= .2;
 }
 `;
@@ -180,13 +180,13 @@ function makeCharacter(){
   const panels = [-1,1].map(s => ({s,p:put(new Shape(16,13,KIND.panel,s+1))})), HAND = 1.06;
   const arms = [-1,1].map(s => ({s,sleeve:put(new Shape(20,17,KIND.sleeve,s>0 ? 1 : 0)),fore:put(new Shape(8,11,KIND.arm)),fingers:Array.from({length:5},(_,j) => put(new Shape(12,9,KIND.hand,s*(j+1)))),palm:put(palmShape()),cuff:null}));
   /* The boot, in the space of the foot: y down, z to the toe, the floor at FLOOR. rows: [y, half width, front, back], one ring for each. lean: heel higher than toe */
-  const FLOOR = 11.6, lean = (y,z) => -4.2*(1-step(z,-2,9))*step(y,-5,6.4);
+  const FLOOR = 11.6, TILT = .27, lean = (y,z) => -4.2*(1-step(z,-2,9))*step(y,-5,6.4);
   const rings = (kind,rows,m,e,push,seed) => {const s = new Shape(rows.length,m,kind,seed); s.rest = []; s.mid = rows.map(([y,,a,b]) => [0,y,(a-b)/2]); rows.forEach(([y,w,a,b],i) => {for (let j=0;j<m;j++){const th = -PI+2*PI*j/(m-1), p = push(ringPoint(w,a,b,y,th,e),th); s.rest.push(p); s.set(i,j,p,p,th/rad,i/(rows.length-1))}}); return s};
-  const narrow = p => {p[0] *= (.8+.2*step(p[2],-4,8))*(1-.2*step(p[2],10,18)); return p};
-  const cuff = curve([[0,6.2],[16,2.4],[34,-1.8],[62,.4],[100,-.6],[150,-3],[180,-3.8]]);                                                            // V notch between two points in front, higher behind
-  const boot = () => rings(KIND.foot,along([[-20,5.9,6.2,7.2],[-14,4.7,4.8,5.6],[-7.5,3.7,4,4.3],[-3.4,3.9,5.7,4.7],[-.4,4.3,9,5.4],[2,4.7,12.8,5.8],[3.6,5,15.8,6],[5.2,5.2,17,6],[6.8,5.2,17.1,5.8]],22),41,.8,(p,th) => {const y = p[1], k = 1-step(y,-20,-9), h = cuff(abs(th)/rad)[0]; narrow(p); p[1] += lean(y,p[2])+h*k; if (h<0) {p[0] *= 1-.03*h*k; p[2] *= 1-.03*h*k} return p});
+  const narrow = p => {p[0] *= (.8+.16*step(p[2],-4,6))*(1-.16*step(p[2],9,18)); return p};
+  const cuff = curve([[0,7.4],[24,3.2],[66,-2.6],[100,-2.4],[150,-3.6],[180,-4.2]]);                                                            // V notch between two points in front, higher behind
+  const boot = () => rings(KIND.foot,along([[-20,5.9,6.2,7.2],[-14,4.7,4.8,5.6],[-8,3.5,4.2,3.8],[-3.4,3.8,5.4,4.4],[-.4,4.3,9,5.4],[2,4.7,12.8,5.8],[3.6,5,15.8,6],[5.2,5.2,17,6],[6.8,5.2,17.1,5.8]],22),41,.8,(p,th) => {const y = p[1], k = 1-step(y,-20,-9), h = cuff(abs(th)/rad)[0]; narrow(p); p[1] += lean(y,p[2])+h*k; if (h<0) {p[0] *= 1-.03*h*k; p[2] *= 1-.03*h*k} return p});
   const platform = () => rings(KIND.sole,[[6.6,5.7,17.3,-.4],[7,5.9,17.6,-1.6],[9,5.7,17.5,-3.4],[11,5.3,17.1,-5],[FLOOR,5,16.7,-5.4],[FLOOR,.05,8,-7.9]],25,.8,p => {if (p[1]<8) p[1] += lean(6.4,p[2]); return narrow(p)});
-  const heel = () => rings(KIND.sole,[[1.6,4.3,1.6,6.2],[4.2,3.7,-.6,6.2],[7.5,2.9,-1.6,5.8],[11.2,2.7,-1.6,5.8],[FLOOR,2.6,-1.7,5.7],[FLOOR,.05,-3.6,3.7]],17,.7,p => p,.5);
+  const heel = () => rings(KIND.sole,[[1.6,4.3,1.6,6.2],[4.2,3.7,-.6,6.2],[7.5,2.9,-1.6,5.8],[11.2,2.7,-1.6,5.8],[FLOOR,2.6,-1.7,5.7],[FLOOR,.05,-3.6,3.7]],17,.7,p => p,2);
   const legs = [-1,1].map(s => ({s,tights:put(new Shape(30,17,KIND.tights)),foot:put(boot()),sole:put(platform()),heel:put(heel()),laces:[put(new Shape(9,5,KIND.lace)),put(new Shape(9,5,KIND.lace))]}));
   const ring = put(new Shape(97,13,KIND.ring)); {const p = [], R = 86; for (let i=0;i<97;i++){const a = 2*PI*i/96; p.push([R*sin(a),70-R*cos(a),0])} tube(ring,p,p.map(() => 5.6),[0,0,1]); ring.fixed = true}
   /* outlines are drawn between groups, so parts of one thing share a number */
@@ -212,11 +212,12 @@ function makeCharacter(){
     legs.forEach((l,i) => {const s = l.s, f = P.foot[i], hip = Mat.at(pelvis,[s*10.4,117,0]), space = f.local ? ground : Mat.id, turn = f.local ? P.yaw : 0, goal = Mat.at(space,f.at), pole = Mat.dir(Mat.yaw(P.yaw+(P.knee||0)+s*9),[0,0,1]), [knee,ankle] = joint(hip,goal,THIGH,SHIN,pole);
       const pts = along([hip,V.mix(hip,knee,.3),V.mix(hip,knee,.72),knee,V.add(V.add(V.mix(knee,ankle,.34),V.mul(pole,-1.8)),V.mul(Mat.dir(Mat.yaw(P.yaw),[1,0,0]),s*1.3)),V.mix(knee,ankle,.7),ankle],30), r = along([[9.6],[8.9],[6.6],[4.9],[5.9],[3.6],[2]],30).map(q => q[0]), side = Mat.dir(Mat.yaw(P.yaw),[1,0,0]); tube(l.tights,pts,r,side); 
       const F = Mat.mul(Mat.move(...ankle),Mat.mul(Mat.yaw((f.yaw||0)+turn+s*6),Mat.pitch(f.pitch||0))), d = V.unit(V.sub(ankle,knee)), fore = Mat.dir(F,[0,0,1]), front = V.unit(V.sub(fore,V.mul(d,V.dot(fore,d)))), S = Mat.axes(ankle,V.cross(d,front),d,front);
-      const bend = p => V.mix(Mat.at(S,p),Mat.at(F,p),step(p[1],-10,-2)), rigid = p => Mat.at(F,p), across = Mat.dir(F,[1,0,0]);                       // the shaft follows the shin, the rest the foot
+      /* the feet are seen a little from above: what points to the viewer sinks, what points away rises. So the foot has length from the front, and the heel stands free from behind */
+      const above = (p,k) => [p[0],p[1]+TILT*k*(p[2]-ankle[2]),p[2]], bend = p => {const k = step(p[1],-10,-2); return above(V.mix(Mat.at(S,p),Mat.at(F,p),k),k)}, rigid = p => above(Mat.at(F,p),1), across = Mat.dir(F,[1,0,0]);                       // the shaft follows the shin, the rest the foot
       warp(l.foot,bend); warp(l.sole,rigid); warp(l.heel,rigid);
-      l.laces.forEach((q,i) => {const k = i ? 1 : -1; tube(q,along([[-3.8*k,-10,1.4],[-2.6*k,-8,4.3],[0,-5,7+i*.5],[3.2*k,-2,7.4],[5.6*k,1,7],[7.6*k,5+i,7.6]],9).map(bend),[.8,.95,1,1,1,1.05,1.15,1.3,1.3],across,.5)});
+      l.laces.forEach((q,i) => {const k = i ? 1 : -1; tube(q,along([[-3.8*k,-10,1.4],[-2.6*k,-8,3.5],[0,-5.4,5.2+i*.5],[2.9*k,-3.2,6.4],[4.7*k,-1.2,5.4],[6.4*k,1.6+i,5]],9).map(bend),[.7,.8,.85,.85,.85,.9,1,1.1,1.1],across,.5)});
       l.now = [hip,knee,ankle]});
-    legs.forEach((l,i) => {const a = l.now[2], b = legs[1-i].now[2], far = a[2]<b[2]-7&&abs(a[0]-b[0])<13 ? 1 : 0; l.foot.seed = l.sole.seed = far; l.heel.seed = far+.5; for (const q of l.laces) q.seed = far});
+    legs.forEach((l,i) => {const a = l.now[2], b = legs[1-i].now[2], far = (1-step(abs(a[0]-b[0]),13,20))*step(b[2]-a[2],3,9); l.foot.seed = l.sole.seed = far; l.heel.seed = far*.99+2; for (const q of l.laces) q.seed = far});
 
     /* Body: pelvis below, chest above, a soft bend between. The skirt swings after the hips and opens when she spins */
     const clear = (out,y,share) => {for (const {now:[h,k]} of legs){const q = clamp((out[1]-h[1])/(k[1]-h[1]||1),-.12), cx = lerp(h[0],k[0],q), cz = lerp(h[2],k[2],q), dx = out[0]-cx, dz = out[2]-cz, d = hypot(dx,dz)||1, least = (12.3-1.6*q)*share; if (d<least){const m = Mat.at(pelvis,[0,y,0]), ux = out[0]-m[0], uz = out[2]-m[2], u = hypot(ux,uz)||1; out[0] += ux/u*(least-d); out[2] += uz/u*(least-d)}} return out};

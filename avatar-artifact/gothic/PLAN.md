@@ -33,14 +33,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 2. Legs and boots: NEXT, second and last round (first: round 24)
-
-Code: `legs`; boot from rings by hand (`boot`, `platform`, `heel`, `cuff`, `l.laces`), colour ramp `boot` in engine.js. Do the open points under Rounds, 24. Then close the phase.
-- Legs: slim, clear taper from thigh to a **narrow ankle** (about half the calf), light curve of the calf, knee only hinted, one long light instead of patches. Full dark tights.
-- Boots new, by `REFERENCE.md` and `boots.png`: ankle boot, cuff standing off the leg with a V notch in front, long blunt toe on a platform, slim block heel with an arch, crossed ribbon with two loose ends, dark crimson.
-- Bar: the outline from the side alone says "high heeled ankle boot"; both boots stay apart when side by side.
-
-### 3. Halberd and stance
+### 3. Halberd and stance: NEXT, first round
 
 Code: `halberd` shapes, move `halberd` in `moves.js`. The page opens with this move, so it is the first thing the owner sees.
 - Weapon: huge; black blade with a broad bright bevel, engraved red line, hooked spike behind, long point on top; dark purple shaft (#421d36, #210f1b) as thick as two fingers, with knobs and a wrapped grip.
@@ -66,6 +59,7 @@ Code: `halberd` shapes, move `halberd` in `moves.js`. The page opens with this m
 ### Closed
 
 - Phase 1, skirt, bow and red: closed after 2 rounds (22, 23), the judge no longer names it as the weakest. Left: see Rounds, 23.
+- Phase 2, legs and boots: closed after 2 rounds (24, 25). Left: see Rounds, 24 and 25.
 - Face and fringe: best so far, see `FACE.md`. Do not read it without need.
 
 ## Notes for every phase
@@ -89,3 +83,7 @@ Code: `halberd` shapes, move `halberd` in `moves.js`. The page opens with this m
 - Correction after the judging, checked but not judged again: dark thigh band removed (read as a stocking top, against the owner's rule), ankle and heel narrower, cuff higher behind, the far boot one step darker where both overlap.
 - Left in phase 2 (tries 0/5 each): from the front the upper flares like a tent and the platform is a box (`stand` 2; foot 2:1 long to wide, rounder toe); heel from behind plain (`stand` 2 at 180; show the darker sole on both sides); far boot still largely hidden at 90; the far boot turns dark in one step when she turns or dances (switch at 13 units apart), look for a visible blink; loose dark pixels beside the cuff points (`halberd` 2, `dance` 3.4).
 - For phase 4, again the judge's weakest part: bodice with white laces on black instead of a white panel with red crosses. Ears are thin sticks from the side.
+- 31 December, round 25, phase 2 second round: the feet are seen a little from above (`TILT` in `place`: what points to the viewer sinks), so the toe is round and long from the front and the heel stands free from behind; one foot further forward in `stand` and `halberd`; thinner ribbon; the shadow of the near boot climbs up the far one instead of a switch. Won clearly at first glance, whole figure 7.5 against 6.5; boots front 7.5 (4), side 7.5 (6), back 7 (4), apart 6 (5).
+- Correction after the judging, checked but not judged again: TILT .36 to .27 (the lowest edge moved about 10 px in the turn), ankle narrower, V notch deeper, far boot darkens earlier.
+- Left in phase 2 (tries 0/5 each unless noted): boots merge into one red mass at 45 to 50 degrees and in `turn` 3.98 and 4.47 (tries 1/5: darkening earlier leaves the overlap; feet further apart); the lowest edge still moves a little in the turn, watch it moving; heel of the turned out foot ends above the toe at 90 (`stand` 2; lengthen it 2 units); shins stiff and thick; a tiny ribbon loop stands off the ankle at 90; soles from behind in `spin` 2.4 are two plain squares.
+- For phase 3: keep the feet of the new pose at least 12 units apart in depth, that is what separates the boots from the side.
