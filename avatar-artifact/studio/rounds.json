@@ -306,5 +306,21 @@
     "alt": "After: the same views"
    }
   ]
+ },
+ {
+  "title": "Round 20: gothic avatar, clean far eye when turned",
+  "when": "31 December 2026",
+  "score": 7.3,
+  "text": "When she turns to 60 degrees and further, the eye on the far side now has a closed dark edge and a light, and her nose stays visible. The jaw runs in a clean curve on the other side too, the loose dark pixels on the neck are gone, and the fang from the front is one solid tooth. The first try lost against the old version, 7.0 against 7.3, because it also made brows and mouths thinner. The second kept those as they were and won, 7.3 against 6.8. Both judges saw your pictures and did not know which version was new; the picture shows exactly what the second one judged. Still weak: from 60 degrees on the far eye is only a narrow slot, the snarl from the side shows no tooth, and one brow looks broken with larger pixels.",
+  "pictures": [
+   {
+    "file": "g12-before.png",
+    "alt": "Before: calm, fierce, calm turned 50 degrees, 50 to the other side, 60 and 66, fierce at 50 to the other side and 60"
+   },
+   {
+    "file": "g12-after.png",
+    "alt": "After: the same views"
+   }
+  ]
  }
 ]
