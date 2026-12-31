@@ -15,7 +15,7 @@ for v in "X $a" "Y $b"; do set -- $v
   wait
 done
 # the whole figure, for the first glance
-for v in "X $a" "Y $b"; do set -- $v; draw $2 "$R/judge/$1_whole.png" "${WHOLE:-stand:2,dance:3.4},stand:2@50,stand:2@90,stand:2@180" 5 "-85,-34,170,264" 1.5 & done; wait
+for v in "X $a" "Y $b"; do set -- $v; draw $2 "$R/judge/$1_whole.png" "${WHOLE:-stand:2,dance:3.4},stand:2@50,stand:2@90,stand:2@180" 5 "-110,-34,220,264" 1.5 & done; wait
 L="stand:2,stand:2@45,stand:2@90,stand:2@180,dance:3.4,spin:2,turn:4.65"
 draw "$R/old" "$R/before.png" "$L" 7 "-85,-2,170,232" 1 & draw "$T/../$A" "$R/after.png" "$L" 7 "-85,-2,170,232" 1 & wait
 if command -v convert >/dev/null; then for f in before after; do convert "$R/$f.png" -dither None -colors 220 "PNG8:$R/$f.png"; done; fi; ls "$R/judge" "$R"

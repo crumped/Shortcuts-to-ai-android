@@ -124,8 +124,13 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
 } else if (kind==${KIND.frill}){ mat = RED; float f = fract(u*seed+.25); if (v>.86+.14*sin(f*6.283)) discard; t = v<.12 ? .1 : back ? .2 : f<.12 ? .2 : f<.66 ? .7 : .4; if (!back&&abs(f-.6)<.05&&v>.3) t = .1;
 } else if (kind==${KIND.peplum}){ float f = abs(fract(u*21.)*2.-1.); if (v>1.-.36*f) discard; t = cloth(l); if (v>.44) {mat = RED; t = v>.92-.36*f ? .4 : .62;}
 } else if (kind==${KIND.edge}){ float a = cos(radians(u))*seed; t = l>.3 ? .5 : .32; if (a>.62-.1*sin(v*60.)){mat = RED; t = fract(v*9.)<.3 ? .3 : .68;} else if (abs(a-.1)<.1&&v<.8) t = .15; if (n.z<-.2) t -= .1;       // ears of the headdress
-} else if (kind==${KIND.steel}){ mat = STEEL; float a = cos(radians(u)); t = a>.72 ? 1. : a>.55 ? .3 : soft(l,.35,.75);
-} else if (kind==${KIND.pole}){ t = l>.2 ? .6 : .2; if (abs(v-.2)<.012||abs(v-.24)<.012||v>.97) {mat = GOLD; t = .6;}
+} else if (kind==${KIND.steel}){ mat = STEEL; /* the head of the halberd: 0 the blade, 1 the hook, 2 the point */
+  if (seed<.5){ float e = 43.-.0105*(y-3.)*(y-3.)-x, w = 7.5-.06*abs(y-3.);                                                                     // e: distance from the cutting edge
+    if (e<w){t = e<1.6 ? 1. : fract((y+x*.6)/19.)<.3 ? .8 : .6; } else if (e<w+1.1) t = .0; else {t = y<3.-.1*x ? .4 : .2; float c = abs(e-w-4.2);
+      if (c<.75&&abs(y-4.)<24.||abs(y-4.)+abs(x-11.)*1.1<4.6&&abs(y-4.)+abs(x-11.)*1.1>2.6||abs(y-4.)<.7&&x>15.&&e>w+4.2) {mat = RED; t = .82;}} }
+  else if (seed<1.5) t = y<(-x)*.75-4.5 ? .8 : .4; else t = x<0. ? .8 : abs(x)<.5 ? .2 : .55;
+} else if (kind==${KIND.pole}){ mat = SHAFT; t = l>.25 ? .75 : l>-.2 ? .5 : .25;
+  if (y>90.&&y<126.) {float q = fract((y+sin(radians(u))*2.2)/5.); if (q<.3) t = .0; else {mat = RED; t = l>.2 ? .4 : .2;}}                               // wrapped grip
 } else if (kind==${KIND.panel}){ mat = HAIR; float a = cos(radians(u)), f = -sin(radians(u)); t = l>.3 ? .66 : l>-.1 ? .5 : .3; if (v>.96-.1*abs(sin(u*.09))) discard; if (abs(a-.25+.1*sin(v*5.))<.07||abs(a+.45)<.06) t = .15;     // hair in front of the shoulder
 } else if (kind==${KIND.tail}){ mat = HAIR; /* two loose strands */ t = l>.1 ? .7 : .4; if (v>2.) 
   t = seed+.08*smoothstep(-.2,.6,l)-.13*smoothstep(0.,-.6,l)-.1*smoothstep(.86,1.,v); 
@@ -146,7 +151,7 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
 
 /* The shapes were measured on the first avatar, whose body is too long. squash moves everything below the neck up; the paint keeps the old heights */
 /* The head is drawn at its first size and made smaller; the legs are longer by LIFT: 5.5 heads tall, as in the videos */
-const HEAD_SIZE = .8, LIFT = 8;
+const HEAD_SIZE = .8, LIFT = 8, HEAD_AT = 68;
 const squash = y => y>60 ? 60+(y-60)*.85 : y;
 function makeCharacter(){
   const parts = [], onHead = [], put = (s, head) => {parts.push(s); if (head) onHead.push(s); return s};
@@ -164,7 +169,14 @@ function makeCharacter(){
   const peplum = put(new Shape(5,49,KIND.peplum)), puff = curve([[90,9.4,8.6,8.6],[93,12.5,10,11],[96.5,20,13.6,15.4],[101,26.4,17.6,20.6],[108,33.2,21.6,27],[117,37,23.6,32],[128,37.4,23.6,33.6],[142,34,21.8,33]]);
   const bow = [-1,1].map(s => ({s,low:put(new Shape(9,21,KIND.loop)),up:put(new Shape(7,17,KIND.loop)),end:put(new Shape(18,13,KIND.ribbon,s))}));
   const flatShape = (kind,rows,thick) => {const n = 24, f = curve(rows), pts = [], w = []; for (let i=0;i<n;i++){const y = lerp(rows[0][0],rows.at(-1)[0],i/(n-1)), [l,r] = f(y); pts.push([(l+r)/2,y,0]); w.push(max(.1,(r-l)/2))} const s = tube(new Shape(n,13,kind),pts,w,[1,0,0],w.map(v => min(thick,v))); s.fixed = true; return put(s)};
-  const halberd = [flatShape(KIND.pole,[[-14,-1.3,1.3],[90,-1.3,1.3],[212,-1.3,1.3]],1.3),flatShape(KIND.steel,[[-33,-.1,.1],[-24,-2.6,2.6],[-14,-1.4,1.4]],1),flatShape(KIND.steel,[[-15,19,19.6],[-10,11,23],[-4,3.6,25.4],[2,.5,26.4],[10,.5,26.4],[16,3.6,25.4],[22,11,23],[27,19,19.6]],1.2),flatShape(KIND.steel,[[-1,-1.5,0],[3,-5,0],[6,-16,0],[9,-5,0],[13,-1.5,0]],1.1)];
+  /* The halberd in its own space: the shaft runs down y, the middle of the head is 0, the cutting edge points to x. The paint uses the same curves: bladeOut is the cutting edge */
+  const bladeOut = y => 43-.0105*(y-3)*(y-3), bladeIn = y => y<-7 ? lerp(1,bladeOut(-29),clamp((-7-y)/22)**.72) : y>8 ? lerp(1,bladeOut(39),clamp((y-8)/31)**.62) : 1;
+  const plate = (kind,y0,y1,left,right,thick,seed,n=40) => {const s = new Shape(n,13,kind,seed), mid = []; for (let i=0;i<n;i++){const y = lerp(y0,y1,i/(n-1)), l = left(y), r = right(y), w = max(.06,(r-l)/2), c = (l+r)/2; mid.push([c,y,0]); for (let j=0;j<13;j++){const a = 2*PI*j/12, p = [c+w*cos(a),y,min(thick,w)*sin(a)]; s.set(i,j,p,p,a/rad,i/(n-1))}} s.fixed = true; return put(s.close(mid))};
+  const rod = (list,n) => {const f = curve(list), r = y => f(y)[0]; return plate(KIND.pole,list[0][0],list.at(-1)[0],y => -r(y),r,9,0,n)};
+  const via = list => {const f = curve(list); return y => f(y)[0]};
+  const halberd = [
+    rod([[-15,1.9],[-12,3.6],[-9,3.2],[9,3.2],[12,3.8],[15,2]],28), rod([[14,2],[40,2],[43.4,2.2],[45,3.9],[47,4.2],[49,3.9],[50.6,2.2],[54,2],[86,2],[132,2],[135,2.2],[136.6,3.6],[138,3.6],[139.6,2.2],[146,2],[154,1.9],[155.6,3.4],[158,3.2],[160,2],[170,.1]],120),
+    plate(KIND.steel,-29,39,bladeIn,bladeOut,1.6,0,64), plate(KIND.steel,-9,17,via([[-9,-1.5],[-5,-9],[0,-15],[5,-19.5],[10,-22.5],[17,-25]]),via([[-9,-1],[0,-1],[4,-3],[8,-11],[12,-18.5],[17,-24.9]]),1.4,1,30), plate(KIND.steel,-50,-13,via([[-50,-.1],[-40,-2.2],[-28,-4.6],[-23,-5.6],[-20,-2],[-13,-1.8]]),via([[-50,.1],[-40,2.2],[-28,4.6],[-23,5.6],[-20,2],[-13,1.8]]),1.3,2,40)];
   const chains = [0,1].map(() => put(new Shape(16,5,KIND.chain)));
   /* Hair tails: a bundle of locks each: [round the head, away from the head, thickness, length, tone]. The last one is a stray strand */
   const BUNDLE = [[0,-.1,.58,.84,.56],[0,.6,.46,.9,.86],[-.6,.2,.46,.93,.76],[.6,.2,.46,.86,.7],[.1,-.75,.4,.84,.42],[0,1.02,.33,.96,.96],[.55,.78,.31,1,.84],[-.55,.82,.3,.92,.72],[.9,-.1,.3,.96,.7],[-.9,-.1,.3,.91,.5],[.35,-.55,.27,1,.6],[-.4,-.95,.25,.89,.46],[.2,.36,.26,.98,.66],[-.15,.95,.3,.84,.84],[.3,1.2,.07,.93,.8]];
@@ -247,7 +259,9 @@ function makeCharacter(){
       tube(a.sleeve,along(mid.map((p,k) => V.add(p,[0,0,0])),20),along(W.map(v => [v]),20).map(q => q[0]),side,along(T.map(v => [v]),20).map(q => q[0])); tube(a.fore,along([V.mix(elbow,wrist,.5),wrist,V.add(wrist,V.mul(d,1.4))],8),[2.6,2.5,2.4,2.2,2,1.9,1.9,1.6],side);
       const dirTo = v => V.unit(Mat.dir(chest,[s*v[0],v[1],v[2]])), ay = q.along ? dirTo(q.along) : d; let az = q.palm ? dirTo(q.palm) : V.cross(side,ay); az = V.unit(V.sub(az,V.mul(ay,V.dot(az,ay)))); const ax = V.cross(ay,az), H = Mat.axes(wrist,ax,ay,az), o = q.spread??.5, c = q.curl??.25; a.palm.matrix = Mat.mul(H,Mat.scale(HAND));
       a.fingers.forEach((f,j) => tube(f,along(fingerLine(j,s,o,c,q.grip||0),12).map(p => Mat.at(H,V.mul(p,HAND))),j===4 ? THUMB_R : FINGER_R,ax));
-      a.now = [shoulder,elbow,wrist]; if (i) {const g = Mat.at(H,[0,6.2,2.6]); for (const s of halberd){s.on = P.halberd>.5; s.matrix = Mat.mul(Mat.move(g[0],P.y,g[2]),Mat.roll(P.halberdLean||0))}}});
+      a.now = [shoulder,elbow,wrist]; a.grip = Mat.at(H,[0,6.4,3.1])});
+    /* The halberd. carry 1: over the shoulders, through the left hand and behind the neck, edge up. carry 0: upright in the right hand, end on the ground */
+    {const k = P.carry, A = arms[0].grip, B = arms[1].grip, neck = Mat.at(chest,[0,57,-15]), up = V.unit(V.mix([0,-1,0],V.unit(V.sub(neck,A)),k)), edge = V.unit(V.mix([1,0,0],Mat.dir(chest,[0,-1,0]),k)), x = V.unit(V.sub(edge,V.mul(up,V.dot(edge,up)))), y = V.mul(up,-1), o = V.mix([B[0],52+P.y,B[2]],V.add(neck,V.mul(up,HEAD_AT)),k), m = Mat.axes(o,x,y,V.cross(x,y)); for (const s of halberd){s.on = P.halberd>.5; s.matrix = m}}
 
     /* The sides of the veil: over the shoulder when the arm hangs, outside it when the elbow goes out, behind it when the arm is spread */
     panels.forEach(({s,p},i) => {const e = Mat.unat(chest,arms[i].now[1]), a = atan2(s*e[0]-15,e[1]-69)/rad, back = step(a,34,56), wide = back*(1-step(a,62,84)), blow = clamp(P.wind,-6,6)*s, z = v => lerp(v,-7+wide*5,back), sway = sin(t*1.5+i);

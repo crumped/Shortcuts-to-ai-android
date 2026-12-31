@@ -33,7 +33,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 3. Halberd and stance: NEXT, first round
+### 3. Halberd and stance: NEXT, second and last round (what is left: Rounds, 26)
 
 Code: `halberd` shapes, move `halberd` in `moves.js`. The page opens with this move, so it is the first thing the owner sees.
 - Weapon: huge; black blade with a broad bright bevel, engraved red line, hooked spike behind, long point on top; dark purple shaft (#421d36, #210f1b) as thick as two fingers, with knobs and a wrapped grip.
@@ -87,3 +87,7 @@ Code: `halberd` shapes, move `halberd` in `moves.js`. The page opens with this m
 - Correction after the judging, checked but not judged again: TILT .36 to .27 (the lowest edge moved about 10 px in the turn), ankle narrower, V notch deeper, far boot darkens earlier.
 - Left in phase 2 (tries 0/5 each unless noted): boots merge into one red mass at 45 to 50 degrees and in `turn` 3.98 and 4.47 (tries 1/5: darkening earlier leaves the overlap; feet further apart); the lowest edge still moves a little in the turn, watch it moving; heel of the turned out foot ends above the toe at 90 (`stand` 2; lengthen it 2 units); shins stiff and thick; a tiny ribbon loop stands off the ankle at 90; soles from behind in `spin` 2.4 are two plain squares.
 - For phase 3: keep the feet of the new pose at least 12 units apart in depth, that is what separates the boots from the side.
+- 31 December, round 26, phase 3 first round: new weapon (`plate`, `rod`; blade curves `bladeIn`, `bladeOut` in the shapes and again in the paint of `steel`: change both), new material `shaft`; `carry` 1 lays it through the left hand and behind the neck, 0 is upright in the right hand (`guard`, the old pose). Won clearly at first glance, whole figure 7.5 against 4; weapon 8 (2), silhouette 8.5 (4), free arm 7.5 (4), stance 6 (4), hand 6.5 (4), 50, 90 and 180 degrees 6, 6, 6.5 (3, 3, 4).
+- Correction after the judging, checked but not judged again: feet from 27 to 21 units apart, one knee bent. In a pose with the hip tilted, lower the body with `y` and raise the feet by as much, or the foot slips.
+- Left in phase 3, all in `halberd` 2 (tries 0/5 each unless noted): legs still stiff, soft hip shift missing (tries 1/5: feet closer; push the hip 3 units further over the standing leg, turn the free knee inwards); hand on the shaft a small pale lump (20% larger, four fingers of 3 px, thumb below); at 50 the blade hides behind the ear (`HEAD_AT` further out, or `neck` less far back); at 180 the shaft stops dead in the hair (strands over its last 15 px, or lay it in front of all hair).
+- Seen on the way: the change from a move without the weapon lets it appear at once, half way (`halberd` over .5); watch it moving. The bow has a dead straight upright edge on the right (`halberd` 2, phase 1). In `guard` the hook covers part of the sleeve (tries 0/5).
