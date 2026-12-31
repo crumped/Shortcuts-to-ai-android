@@ -66,6 +66,7 @@ float strands(float s){float i = floor(s), f = s-i; return mix(hash(i),hash(i+1.
 float soft(float l,float a,float b){return mix(a,b,smoothstep(-.35,.8,l));}
 /* cloth in three flat planes; fold: a wedge from a (wide) to b (a point), -1 on its dark side, 1 on its light side */
 float cloth(float l){return l>.62 ? .6 : l>.0 ? .4 : .2;}
+/* the jaw of a turned face: height of its edge, by the distance from the chin towards the ear */ float under(float k){k = max(k,0.); return 61.-.28*k-.024*k*k;}
 float fold(vec2 p, vec2 a, vec2 b, float w){vec2 d = b-a; float n = length(d), k = dot(p-a,d)/(n*n), s = (d.x*(p.y-a.y)-d.y*(p.x-a.x))/n; if (k<0.||k>1.) return 0.; w *= 1.-k; return s>0.&&s<w ? -1. : s<0.&&s>-w*.55 ? 1. : 0.;}
 float pleat(float a, float w){return a>0.&&a<w ? -1. : a<=0.&&a>-w*.5 ? 1. : 0.;}
 vec2 fringe(float u){return texelFetch(table,ivec2(int(clamp((u+180.)*2.,0.,720.)),0),0).xy;}
