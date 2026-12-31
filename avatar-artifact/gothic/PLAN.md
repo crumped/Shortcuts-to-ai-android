@@ -33,9 +33,9 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 6. Attack and scene: NEXT, first the move `slash`
+### 6. Attack and scene: NEXT, the move `twirl`
 
-- Move `slash`: long wind-up, one or two drawings of blur, stop of 2 to 4 drawings, slow recovery. Then `twirl` and `land`, one per round.
+- Move `slash`: done (round 32). Now `twirl`, then `land`, one per round: a clear preparation, one or two drawings of blur, a stop of 2 to 4 drawings, slow recovery.
 - Scene: dark ground with a red moon, crimson light along her edge away from the main light, embers, dust under the feet. Black hair and dress need a lighter edge there. Phones must stay fast.
 
 ### Closed
@@ -96,3 +96,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 - Correction after the judging, checked but not judged again: middle locks longer, outer ones 5 units further in, finer points on locks and ribbons, front locks wider with more curl.
 - Left in phase 5, only if a later round touches it (tries 0/5 each unless noted): hair covers most of the left bow loop from behind (`stand` 2 at 180; the judge's weakest part is this lower back; tries 1/5: outer locks further in; make the bow wider instead, phase 1); a thin ribbon end at the left edge in `turn` 5.17 and at the right in 4.47 (tries 2/5: thicker, flat to the viewer; the last two nodes fly off, hold them closer); locks join into one broad wing in `turn` 4.25 and `spin` 2.4 (tries 1/5: narrower ends); front locks still read as strings on the dark bodice (`stand` 2; tries 2/5: wider; lighter edge); skirt shows between the locks in `spin` 2.4.
 - Seen on the way: a still pose changes 1.6% of its pixels between two drawings (1.1% before round 31), probably the locks that now show beside the skirt; watch it moving (tries 0/5).
+- 31 December, round 32, phase 6, move `slash` new. Weapon in both hands: `wield` 1 with `weapon` (`swing(angle, at)`: `at` is the middle between the hands in the space of the chest), the hands follow the shaft by themselves (`state.grip`: distance to it, about 1.4 is right, more means out of reach); `past` draws the smear. Won at first glance against only holding the weapon, impressive 7.5 against 5.5, close to the reference 7 against 8 (the carry is the pose of the picture); wind-up 6, blow 7.5, stop 7, way back 6, hands 6.5, stance 7, silhouette 6.5, angles 6. The judge had stills, not movement, and could not be blind to which one attacks.
+- Correction after the judging, checked but not judged again: axe higher in the wind-up, feet wider, smear shorter and behind her, front foot away from the blade, way back further from the face. Stills of the other moves are the same pixel for pixel. `check-next.js` tests `slash` too; its head may move 18 per drawing (13 measured) instead of 9, because she lunges.
+- Left in `slash` (tries 0/5 each unless noted): stop without impact, edge about 30 units above the floor (1.65 s; tries 1/5: lower, but then the front leg hid the blade and a hand came off the shaft; dust or a mark on the floor with the scene); blade over the face at 1.31 and about 2.8 s (tries 1/5: path further left at 2.6 s; turn the head away or lift the blade above the ears); hold perhaps one or two drawings too long (1.45 to 1.7 s); front forearm a pale stub in the wind-up (1.15 s; elbow higher); shaft end hidden behind the hair at the stop; from behind the blade is hidden at the stop; mouth more open and wilder than the calm smirk of the picture; a loose ribbon has a hard corner at 1.65 s.
+- Changes `halberd` to `slash`, `stand` to `slash` and back looked at drawing by drawing: clean. The speed on a phone is not known.

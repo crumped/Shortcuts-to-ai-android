@@ -7,7 +7,12 @@ const SPIN = 5.6, spinYaw = T => {const t = ((T%SPIN)+SPIN)%SPIN; return -720*st
 const HANG_ARM = {at:[47,101,9],pole:[.6,0,-1],along:[.8,.6,.1],palm:[-.3,.6,-.75],spread:.7,curl:.22,grip:0}, HIPS = {at:[18.5,91,9],pole:[1,.05,-.1],along:[-.92,.14,.3],palm:[-.4,.1,-.9],spread:.4,curl:.32,grip:.8,droop:4,follow:0};
 const PRAY = {at:[2.3,86,20.5],pole:[.9,.8,-.2],along:[-.03,-1,.1],palm:[-.97,0,-.26],spread:0,curl:0,grip:0,droop:6};
 const mixPose = (a,b,k) => {if (typeof a==='number'&&typeof b==='number') return lerp(a,b,k); if (Array.isArray(a)&&Array.isArray(b)) return a.map((v,i) => mixPose(v,b[i],k)); if (a&&b&&typeof a==='object'){const o = {...b}; for (const n in a) o[n] = n in b ? mixPose(a[n],b[n],k) : a[n]; return o} return k<.5 ? a : b};
-const pose = (o={}) => ({x:0,y:0,yaw:0,hip:0,hipYaw:0,waist:0,twist:0,bow:0,head:[0,0,0],arm:[HANG_ARM,HANG_ARM],foot:[{local:true,at:[-12,212,0],yaw:-16},{local:true,at:[12,212,0],yaw:16}],knee:0,skirt:0,wind:1,ring:0,ringYaw:0,halberd:0,carry:1,breath:0,gaze:[0,0],...o});
+/* A blow with the halberd in both hands. swing(a): directions of the shaft and the edge at a degrees along the blow, 0 is up to the right of the screen, 90 towards the viewer and up to the left, 180 down to the left */
+const BLOW = [V.unit([.62,-.76,-.2])]; BLOW.push(V.unit(V.sub([-.62,-.35,.7],V.mul(BLOW[0],V.dot([-.62,-.35,.7],BLOW[0])))));
+const swing = (a,at,apart=12) => {const c = cos(a*rad), s = sin(a*rad), [p,q] = BLOW; return {at,apart,up:V.add(V.mul(p,c),V.mul(q,s)),edge:V.add(V.mul(p,-s),V.mul(q,c))}}, READY = swing(-20,[8,82,20]);
+/* Rows [time, values...]: from row to row, soft in and out; hard: rows whose way in starts slowly and stops dead */
+const rows = (t,list,hard=[]) => {let i = 0; while (i<list.length-2&&t>=list[i+1][0]) i++; const a = list[i], b = list[i+1], u = clamp((t-a[0])/(b[0]-a[0])), k = hard.includes(i+1) ? u**1.7 : u*u*(3-2*u); return a.slice(1).map((v,j) => lerp(v,b[j+1],k))};
+const pose = (o={}) => ({x:0,y:0,yaw:0,hip:0,hipYaw:0,waist:0,twist:0,bow:0,head:[0,0,0],arm:[HANG_ARM,HANG_ARM],foot:[{local:true,at:[-12,212,0],yaw:-16},{local:true,at:[12,212,0],yaw:16}],knee:0,skirt:0,wind:1,ring:0,ringYaw:0,halberd:0,carry:1,wield:0,weapon:READY,past:[],breath:0,gaze:[0,0],...o});
 /* Repeating key poses [time, value], soft in and out */
 const keys = (t, period, list) => {t = ((t%period)+period)%period; let a = list.at(-1), b = list[0], t0 = a[0]-period, t1 = b[0]; for (let i=0;i<list.length;i++) if (t>=list[i][0]){a = list[i]; b = list[(i+1)%list.length]; t0 = a[0]; t1 = i+1<list.length ? b[0] : b[0]+period} const u = step(t,t0,t1); return [lerp(a[1],b[1],u),a[1]===b[1] ? 0 : 4*u*(1-u)]};
 /* Arms spread like wings: angle from hanging down, 90 is straight out */
@@ -19,6 +24,14 @@ function lookStep(dt){const a = look.at ? clamp(look.at[0]*.75,-72,72) : 0, n = 
   look.head += (a-look.head)*near; look.nod += (n-look.nod)*near; look.body += (a*.55-look.body)*slow; look.gaze = [clamp((a-look.head)*.09+a*.008,-1.1,1.1),clamp((n-look.nod)*.12+n*.03,-.7,.8)]}
 const TURN = 3.6, TURN_YAW = [[0,-35],[.18,-35],[.32,-46],[.38,-80],[.45,-95],[.52,-135],[.58,-162],[.65,-180],[.78,-210],[.85,-238],[.98,-318],[1.05,-385],[1.11,-430],[1.18,-498],[1.25,-535],[1.38,-568],[1.51,-610],[1.64,-662],[1.77,-712],[1.95,-722],[2.2,-720],[2.7,-720],[3.3,-755],[3.6,-755]];
 const steps = (t, list) => {let i = 0; while (i<list.length-2&&t>=list[i+1][0]) i++; const at = k => list[clamp(k,0,list.length-1)], [a,b,c,d] = [at(i-1),at(i),at(i+1),at(i+2)], u = clamp((t-b[0])/(c[0]-b[0])), h = c[0]-b[0], m1 = i ? (c[1]-a[1])/(c[0]-a[0])*h : 0, m2 = i<list.length-2 ? (d[1]-b[1])/(d[0]-b[0])*h : 0; return (2*u**3-3*u*u+1)*b[1]+(u**3-2*u*u+u)*m1+(3*u*u-2*u**3)*c[1]+(u**3-u*u)*m2};
+const SLASH = 3.4, slashAt = t => {
+  const R = [8,82,20,-14,-10,0,5,-4,1,3,10,2,-5], E = [-5,97,28,-42,-22,19,-6,-3,8,27,40,-8,-5];                       // ready; the end of the blow
+  const [a] = rows(t,[[0,-20],[.2,-20],[.95,-24],[1.24,-28],[1.41,155],[1.48,160],[1.7,158],[2.05,148],[2.55,82],[2.95,-20],[3.4,-20]],[4]);
+  const [px,py,pz,yaw,twist,bow,waist,hip,x,y,hy,hn,ht] = rows(t,[[0,...R],[.2,...R],[.95,12,62,16,40,34,-4,8,5,-4,14,-62,5,6],[1.08,13,60,15,43,36,-5,9,6,-5,15,-66,6,7],[1.46,...E],[1.7,-5,98,28,-43,-23,20,-6,-3,8,28,42,-9,-5],[2.05,-4,93,25,-38,-20,13,-4,-3,3,17,36,-6,-4],[2.55,-22,86,22,-26,-16,4,1,-4,6,8,24,0,-4],[2.95,...R],[3.4,...R]]);
+  const wide = step(t,.35,.75)*(1-step(t,2.7,3.05)), slide = 4*sin(PI*clamp((t-.35)/.4))+4*sin(PI*clamp((t-2.7)/.35)), go = step(t,1.1,1.38)*(1-step(t,2.2,2.75)), lift = sin(PI*clamp((t-1.1)/.28))*7+sin(PI*clamp((t-2.2)/.55))*5, back = step(t,.3,.9)*(1-step(t,1.2,1.42)), jolt = t>1.41&&t<1.62 ? sin((t-1.41)*95)*(1.62-t)*6 : 0;
+  return pose({halberd:1,wield:1,weapon:swing(a,[px,py,pz]),yaw,twist,bow,waist,hip,x:x+jolt,y,head:[hy,hn,ht],gaze:[-.3,0],wind:1-3*step(t,1.3,1.5)*(1-step(t,1.9,2.6)),
+    arm:[{...HANG_ARM,pole:[.7,.9,-.2],curl:1.05,spread:0,grip:.2,droop:6},{...HANG_ARM,pole:[.9,.8,-.1],curl:1.05,spread:0,grip:.2,droop:6}],
+    foot:[{at:[lerp(-14-8*wide,-27,go),212-lift,lerp(5,17,go)],yaw:lerp(-22,-52,go)+14*back,pitch:-lift*1.2},{at:[lerp(17+12*wide,36,go),212-slide-6*go-5*sin(PI*go),-6-8*go],yaw:lerp(20,-18,go)+16*back,pitch:16*go}]})};
 const MOVES = {
   stand: {at:T => pose({head:[-5+3*sin(T*.5),.8*sin(T*.7),5+1.2*sin(T*.41)],hip:4+.8*sin(T*.6),waist:-7-1.2*sin(T*.6),yaw:8,x:-2,foot:[{local:true,at:[-9,212,7],yaw:-12},{local:true,at:[13,212,-7],yaw:22}]})},
   /* The halberd over the shoulders, one hand on it, the other arm loose, the weight on one leg */
@@ -26,6 +39,8 @@ const MOVES = {
     arm:[{at:[37,83,5],pole:[0,1,.3],along:[.2,-1,-.1],palm:[.1,-.15,1],spread:.35,curl:.7,grip:.1,follow:1.3},{at:[49,97+.7*s,8],pole:[.7,.5,-.7],along:[.95,-.02+.05*q,.3],palm:[.05,.95,-.3],spread:1,curl:.14+.05*q,grip:0}],
     foot:[{local:true,at:[-17,203,-6],yaw:-26,pitch:20},{local:true,at:[0,208,7],yaw:10}],knee:18})}},
   guard: {at:T => pose({halberd:1,carry:0,yaw:-6,hip:-3+.6*sin(T*.6),waist:4+.8*sin(T*.6),head:[9+3*sin(T*.5),1,-4+sin(T*.4)],arm:[HIPS,{at:[38,80,12],pole:[.5,1,-.6],along:[.93,-.1,.34],palm:[-.34,0,.93],spread:0,curl:1.05,grip:.2,follow:.3}],foot:[{local:true,at:[-13,212,-5],yaw:-20},{local:true,at:[9,212,6],yaw:12}]})},
+  /* Long wind-up over the shoulder, a step and the blow in an eighth of a second, a dead stop, slow way back */
+  slash: {face:'fierce', at:T => {const t = ((T%SLASH)+SLASH)%SLASH, p = slashAt(t); if (t>1.31&&t<1.48){const end = min(t,1.42), from = max(1.24,end-.1)+(t>1.42 ? (t-1.42)*1.2 : 0); p.past = Array.from({length:9},(_,i) => slashAt(lerp(end,min(from,end-.004),i/8)))} return p}},
   follow: {at:T => {const s = look.body/40; return pose({yaw:look.body*.8,twist:look.body*.2,head:[look.head-look.body,look.nod,2*s],hip:-1.4*s,waist:1.5*s,x:2*s,gaze:look.gaze,arm:[HANG_ARM,HANG_ARM]})}},
   clap: {face:'smile', at:T => {const o = keys(T/1.25*10,10,[[0,0],[1.4,0],[4.6,1],[6.6,1],[9.4,0]])[0], s = sin(PI*T/1.25), hand = {at:[2.3+9*o,86-7*o,20.5-1*o],pole:[1,.75,-.25],along:[.02+.2*o,-1,.12],palm:[-.97+.82*o,0,-.26+1.2*o],spread:.05+.2*o,curl:.1+.14*o,grip:0,droop:6.2};
     return pose({x:2*s,yaw:24*s,hip:-2*s,waist:3*s,bow:-2*(1-o),head:[4*s,3-6*o,3*s],arm:[hand,hand],foot:[{at:[-10+1.5*s,212,0],yaw:-12+12*s},{at:[10+1.5*s,212,0],yaw:12+12*s}],sing:o>.75 ? 2 : o>.25 ? 1 : 0})}},
