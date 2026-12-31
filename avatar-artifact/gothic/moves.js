@@ -22,10 +22,10 @@ const steps = (t, list) => {let i = 0; while (i<list.length-2&&t>=list[i+1][0]) 
 const MOVES = {
   stand: {at:T => pose({head:[-5+3*sin(T*.5),.8*sin(T*.7),5+1.2*sin(T*.41)],hip:4+.8*sin(T*.6),waist:-7-1.2*sin(T*.6),yaw:8,x:-2,foot:[{local:true,at:[-9,212,7],yaw:-12},{local:true,at:[13,212,-7],yaw:22}]})},
   /* The halberd over the shoulders, one hand on it, the other arm loose, the weight on one leg */
-  halberd: {at:T => {const s = sin(T*.6), q = sin(T*.5); return pose({halberd:1,yaw:-5,x:4+.6*s,y:2,hip:-12-.8*s,hipYaw:6,waist:16+1.1*s,twist:-5,head:[7+3*q,6,-10+sin(T*.4)],gaze:[-.1,-.5],
-    arm:[{at:[36,82,1],pole:[1,.8,.1],along:[.16,-1,-.1],palm:[.1,-.15,1],spread:.15,curl:1,grip:.1,follow:1.3},{at:[49,97+.7*s,8],pole:[.7,.5,-.7],along:[.9,.3+.05*q,.3],palm:[-.25,.9,-.35],spread:1,curl:.14+.05*q,grip:0}],
-    foot:[{local:true,at:[-12,210,8],yaw:-22},{local:true,at:[9,210,-6],yaw:10}],knee:9})}},
-  guard: {at:T => pose({halberd:1,carry:0,yaw:-6,hip:-3+.6*sin(T*.6),waist:4+.8*sin(T*.6),head:[9+3*sin(T*.5),1,-4+sin(T*.4)],arm:[HIPS,{at:[33,80,12],pole:[.5,1,-.6],along:[.93,-.1,.34],palm:[-.34,0,.93],spread:0,curl:1.05,grip:.2,follow:.3}],foot:[{local:true,at:[-13,212,-5],yaw:-20},{local:true,at:[9,212,6],yaw:12}]})},
+  halberd: {at:T => {const s = sin(T*.6), q = sin(T*.5); return pose({halberd:1,yaw:-5,x:-.5+.6*s,y:4,hip:-14-.8*s,hipYaw:8,waist:20+1.1*s,twist:-7,head:[7+3*q,6,-12+sin(T*.4)],gaze:[-.1,-.5],
+    arm:[{at:[37,83,5],pole:[0,1,.3],along:[.2,-1,-.1],palm:[.1,-.15,1],spread:.35,curl:.7,grip:.1,follow:1.3},{at:[49,97+.7*s,8],pole:[.7,.5,-.7],along:[.95,-.02+.05*q,.3],palm:[.05,.95,-.3],spread:1,curl:.14+.05*q,grip:0}],
+    foot:[{local:true,at:[-17,203,-6],yaw:-26,pitch:20},{local:true,at:[0,208,7],yaw:10}],knee:18})}},
+  guard: {at:T => pose({halberd:1,carry:0,yaw:-6,hip:-3+.6*sin(T*.6),waist:4+.8*sin(T*.6),head:[9+3*sin(T*.5),1,-4+sin(T*.4)],arm:[HIPS,{at:[38,80,12],pole:[.5,1,-.6],along:[.93,-.1,.34],palm:[-.34,0,.93],spread:0,curl:1.05,grip:.2,follow:.3}],foot:[{local:true,at:[-13,212,-5],yaw:-20},{local:true,at:[9,212,6],yaw:12}]})},
   follow: {at:T => {const s = look.body/40; return pose({yaw:look.body*.8,twist:look.body*.2,head:[look.head-look.body,look.nod,2*s],hip:-1.4*s,waist:1.5*s,x:2*s,gaze:look.gaze,arm:[HANG_ARM,HANG_ARM]})}},
   clap: {face:'smile', at:T => {const o = keys(T/1.25*10,10,[[0,0],[1.4,0],[4.6,1],[6.6,1],[9.4,0]])[0], s = sin(PI*T/1.25), hand = {at:[2.3+9*o,86-7*o,20.5-1*o],pole:[1,.75,-.25],along:[.02+.2*o,-1,.12],palm:[-.97+.82*o,0,-.26+1.2*o],spread:.05+.2*o,curl:.1+.14*o,grip:0,droop:6.2};
     return pose({x:2*s,yaw:24*s,hip:-2*s,waist:3*s,bow:-2*(1-o),head:[4*s,3-6*o,3*s],arm:[hand,hand],foot:[{at:[-10+1.5*s,212,0],yaw:-12+12*s},{at:[10+1.5*s,212,0],yaw:12+12*s}],sing:o>.75 ? 2 : o>.25 ? 1 : 0})}},

@@ -33,14 +33,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 3. Halberd and stance: NEXT, second and last round (what is left: Rounds, 26)
-
-Code: `halberd` shapes, move `halberd` in `moves.js`. The page opens with this move, so it is the first thing the owner sees.
-- Weapon: huge; black blade with a broad bright bevel, engraved red line, hooked spike behind, long point on top; dark purple shaft (#421d36, #210f1b) as thick as two fingers, with knobs and a wrapped grip.
-- New rest pose from `front.png`: shaft across the shoulders behind the neck, one hand over it, the other arm out and down with spread fingers, weight on one leg, hip out, head tilted, looking up from under the fringe. The old pose stays as `guard`.
-- Bar: the pose reads in an all black picture at a quarter of the size and looks dangerous.
-
-### 4. Upper body and headdress
+### 4. Upper body and headdress: NEXT, first round
 
 - Bodice: white middle panel with two points and two red crosses, broad dark red tie with a small bow, red bands and yoke with a zigzag edge; neckline closed (modest).
 - Sleeves: round short puff, thin red band with bow, black frill. Gloves over forearm and back of the hand with a wide pointed end.
@@ -60,6 +53,7 @@ Code: `halberd` shapes, move `halberd` in `moves.js`. The page opens with this m
 
 - Phase 1, skirt, bow and red: closed after 2 rounds (22, 23), the judge no longer names it as the weakest. Left: see Rounds, 23.
 - Phase 2, legs and boots: closed after 2 rounds (24, 25). Left: see Rounds, 24 and 25.
+- Phase 3, halberd and stance: closed after 2 rounds (26, 27). Left: see Rounds, 27.
 - Face and fringe: best so far, see `FACE.md`. Do not read it without need.
 
 ## Notes for every phase
@@ -91,3 +85,7 @@ Code: `halberd` shapes, move `halberd` in `moves.js`. The page opens with this m
 - Correction after the judging, checked but not judged again: feet from 27 to 21 units apart, one knee bent. In a pose with the hip tilted, lower the body with `y` and raise the feet by as much, or the foot slips.
 - Left in phase 3, all in `halberd` 2 (tries 0/5 each unless noted): legs still stiff, soft hip shift missing (tries 1/5: feet closer; push the hip 3 units further over the standing leg, turn the free knee inwards); hand on the shaft a small pale lump (20% larger, four fingers of 3 px, thumb below); at 50 the blade hides behind the ear (`HEAD_AT` further out, or `neck` less far back); at 180 the shaft stops dead in the hair (strands over its last 15 px, or lay it in front of all hair).
 - Seen on the way: the change from a move without the weapon lets it appear at once, half way (`halberd` over .5); watch it moving. The bow has a dead straight upright edge on the right (`halberd` 2, phase 1). In `guard` the hook covers part of the sleeve (tries 0/5).
+- 31 December, round 27, phase 3 second round: weight on the right leg of the screen, the other knee bent and its heel lifted; elbow under the hand, fingers over the shaft; all hands 13% larger (`HAND`); shaft through the hair (`neck` -7.5); the weapon grows out of the hand (`show`), looked at moving. Won clearly at first glance, whole figure 7 against 5.5; weapon 8 (7), silhouette 8 (6.5), stance 6.5 (5), hand 7 (5.5), free arm 6.5 (6.5), 50, 90 and 180 degrees 6.5, 5.5, 7 (5, 6, 6), guard 7 (6.5).
+- Correction after the judging, checked but not judged again: bent leg calmer and closer, grip hand lower and off the chin, free hand level. An arm whose `pole` points along the line from shoulder to hand flips its elbow: keep them well apart.
+- Left in phase 3, only if a later round touches it (tries 0/5 each unless noted): boots overlap again at 90 (`halberd` 2; tries 1/5: 13 units apart in depth) and a one pixel hole shows between the knees there; at 50 a third of the blade still hides behind the ear (tries 1/5: shaft less far back; the narrower ears of phase 4 may solve it); the point is 2 to 3 units from the picture edge, so `HEAD_AT` cannot grow; fingers a little spindly in `clap` 2.4; in `guard` the hook still covers a little of the sleeve (tries 1/5: arm 5 units out).
+- The bow has a dead straight upright edge on the right (`halberd` 2, phase 1; tries 0/5).

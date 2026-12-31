@@ -151,7 +151,7 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
 
 /* The shapes were measured on the first avatar, whose body is too long. squash moves everything below the neck up; the paint keeps the old heights */
 /* The head is drawn at its first size and made smaller; the legs are longer by LIFT: 5.5 heads tall, as in the videos */
-const HEAD_SIZE = .8, LIFT = 8, HEAD_AT = 68;
+const HEAD_SIZE = .8, LIFT = 8, HEAD_AT = 64;
 const squash = y => y>60 ? 60+(y-60)*.85 : y;
 function makeCharacter(){
   const parts = [], onHead = [], put = (s, head) => {parts.push(s); if (head) onHead.push(s); return s};
@@ -189,7 +189,7 @@ function makeCharacter(){
     if (j===4) return [[1.2,.8,.2],[lerp(3+.5*o,3.4,g),lerp(3.4,2.4,g),.5],[lerp(3.7+1.9*o,4.7,g),lerp(6.2,4,g),.9+c*.6],[lerp(3.9+2.7*o,5.5,g),lerp(8.8,5.4,g),1+c*1.8]].map(p => [p[0]*s,p[1],p[2]]);
     const [x,y,len] = FINGERS[j], fan = (1.4-j)*.21*o, out = [[x*.85,y-1.6,0],[x,y,0]]; let p = out[1], a = 0; [[.46,.75],[.3,1.15],[.24,.8]].forEach(([l,b]) => {a += b*c*(1+.13*(j-1)); const q = l*len; p = [p[0]+sin(fan)*cos(min(a,1.5))*q,p[1]+cos(fan)*cos(a)*q,p[2]+sin(a)*q]; out.push(p)}); return out.map(p => [p[0]*s,p[1],p[2]])};
   const FINGER_R = along([[1],[1],[.98],[.9],[.45]],12).map(q => q[0]), THUMB_R = along([[1.3],[1.25],[1],[.45]],12).map(q => q[0]);
-  const panels = [-1,1].map(s => ({s,p:put(new Shape(16,13,KIND.panel,s+1))})), HAND = 1.06;
+  const panels = [-1,1].map(s => ({s,p:put(new Shape(16,13,KIND.panel,s+1))})), HAND = 1.2;
   const arms = [-1,1].map(s => ({s,sleeve:put(new Shape(20,17,KIND.sleeve,s>0 ? 1 : 0)),fore:put(new Shape(8,11,KIND.arm)),fingers:Array.from({length:5},(_,j) => put(new Shape(12,9,KIND.hand,s*(j+1)))),palm:put(palmShape()),cuff:null}));
   /* The boot, in the space of the foot: y down, z to the toe, the floor at FLOOR. rows: [y, half width, front, back], one ring for each. lean: heel higher than toe */
   const FLOOR = 11.6, TILT = .27, lean = (y,z) => -4.2*(1-step(z,-2,9))*step(y,-5,6.4);
@@ -260,8 +260,8 @@ function makeCharacter(){
       const dirTo = v => V.unit(Mat.dir(chest,[s*v[0],v[1],v[2]])), ay = q.along ? dirTo(q.along) : d; let az = q.palm ? dirTo(q.palm) : V.cross(side,ay); az = V.unit(V.sub(az,V.mul(ay,V.dot(az,ay)))); const ax = V.cross(ay,az), H = Mat.axes(wrist,ax,ay,az), o = q.spread??.5, c = q.curl??.25; a.palm.matrix = Mat.mul(H,Mat.scale(HAND));
       a.fingers.forEach((f,j) => tube(f,along(fingerLine(j,s,o,c,q.grip||0),12).map(p => Mat.at(H,V.mul(p,HAND))),j===4 ? THUMB_R : FINGER_R,ax));
       a.now = [shoulder,elbow,wrist]; a.grip = Mat.at(H,[0,6.4,3.1])});
-    /* The halberd. carry 1: over the shoulders, through the left hand and behind the neck, edge up. carry 0: upright in the right hand, end on the ground */
-    {const k = P.carry, A = arms[0].grip, B = arms[1].grip, neck = Mat.at(chest,[0,57,-15]), up = V.unit(V.mix([0,-1,0],V.unit(V.sub(neck,A)),k)), edge = V.unit(V.mix([1,0,0],Mat.dir(chest,[0,-1,0]),k)), x = V.unit(V.sub(edge,V.mul(up,V.dot(edge,up)))), y = V.mul(up,-1), o = V.mix([B[0],52+P.y,B[2]],V.add(neck,V.mul(up,HEAD_AT)),k), m = Mat.axes(o,x,y,V.cross(x,y)); for (const s of halberd){s.on = P.halberd>.5; s.matrix = m}}
+    /* The halberd, which grows out of the hand. carry 1: over the shoulders, through the left hand and behind the neck, edge up. carry 0: upright in the right hand, end on the ground */
+    {const k = P.carry, A = arms[0].grip, B = arms[1].grip, neck = Mat.at(chest,[0,56,-7.5]), up = V.unit(V.mix([0,-1,0],V.unit(V.sub(neck,A)),k)), edge = V.unit(V.mix([1,0,0],Mat.dir(chest,[0,-1,0]),k)), x = V.unit(V.sub(edge,V.mul(up,V.dot(edge,up)))), y = V.mul(up,-1), o = V.mix([B[0],52+P.y,B[2]],V.add(neck,V.mul(up,HEAD_AT)),k), m = Mat.axes(o,x,y,V.cross(x,y)); const show = step(P.halberd,.05,.9), at = Mat.mul(Mat.mul(Mat.move(...V.mix(B,A,k)),Mat.scale(show)),Mat.move(...V.mul(V.mix(B,A,k),-1))); for (const s of halberd){s.on = show>.02; s.matrix = show<1 ? Mat.mul(at,m) : m}}
 
     /* The sides of the veil: over the shoulder when the arm hangs, outside it when the elbow goes out, behind it when the arm is spread */
     panels.forEach(({s,p},i) => {const e = Mat.unat(chest,arms[i].now[1]), a = atan2(s*e[0]-15,e[1]-69)/rad, back = step(a,34,56), wide = back*(1-step(a,62,84)), blow = clamp(P.wind,-6,6)*s, z = v => lerp(v,-7+wide*5,back), sway = sin(t*1.5+i);
