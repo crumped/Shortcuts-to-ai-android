@@ -33,7 +33,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 4. Upper body and headdress: NEXT, first round
+### 4. Upper body and headdress: NEXT, second round (first: 28; see Rounds, 28, for what is left)
 
 - Bodice: white middle panel with two points and two red crosses, broad dark red tie with a small bow, red bands and yoke with a zigzag edge; neckline closed (modest).
 - Sleeves: round short puff, thin red band with bow, black frill. Gloves over forearm and back of the hand with a wide pointed end.
@@ -89,3 +89,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 - Correction after the judging, checked but not judged again: bent leg calmer and closer, grip hand lower and off the chin, free hand level. An arm whose `pole` points along the line from shoulder to hand flips its elbow: keep them well apart.
 - Left in phase 3, only if a later round touches it (tries 0/5 each unless noted): boots overlap again at 90 (`halberd` 2; tries 1/5: 13 units apart in depth) and a one pixel hole shows between the knees there; at 50 a third of the blade still hides behind the ear (tries 1/5: shaft less far back; the narrower ears of phase 4 may solve it); the point is 2 to 3 units from the picture edge, so `HEAD_AT` cannot grow; fingers a little spindly in `clap` 2.4; in `guard` the hook still covers a little of the sleeve (tries 1/5: arm 5 units out).
 - The bow has a dead straight upright edge on the right (`halberd` 2, phase 1; tries 0/5).
+- 31 December, round 28, phase 4 first round: bodice painted new (yoke, bands, tie with chevron, white panel, two crosses), round puff with band and frill (`cuff`), glove over the back of the hand, broad ears with depth and pleated frill, flat bow, ribbon bands (`band`, a sheet laid on the hair), small bows from one builder (`tie`). Won clearly at first glance, whole figure 7 against 5; bodice 7 (3), sleeves 8 (4), gloves 6.5 (3), headdress 8 (4), 50, 90 and 180 degrees 7, 6.5, 7 (5, 4, 6), turn 7 (5).
+- Correction after the judging, checked but not judged again: glove and frill shorter so the elbow shows, crosses nearly square, tie longer, head bands narrower.
+- Left in phase 4 (tries 0/5 each unless noted): tie still a broad blob, its chevron hardly shows (`stand` 2; tries 1/5: longer point); red and dark threads at the far glove and before the waist (`stand` 2 at 50 and 90; the bow at the wrist, make it 2 px or leave it out on the far arm); head band from the side a wedge that does not reach the bow (`stand` 2 at 90; tries 1/5: narrower); a loose red edge of the far band at 50 and in `dance` 3.4; loose skin pixels beside the far hand (`dance` 3.4); ear frill thin from the front; the hair in front of the shoulders hides the yoke (phase 5).
+- For phase 5, seen on the way: loose strands are wires, long hair from behind one flat slab, light band there a thin broken line.
