@@ -226,5 +226,21 @@
     "alt": "After: the same views"
    }
   ]
+ },
+ {
+  "title": "Round 15: gothic avatar, the view from the side",
+  "when": "31 December 2026",
+  "score": 7.3,
+  "text": "From the side she now has what your sheet shows: the side lock ends in a slanting cut, behind it are an ear, a long clean jaw and the neck. Before, a straight wall of hair hid all of that. The strand over the shoulder now falls behind the ear, and the nose has a smoother slope. The judge, who saw your pictures and did not know which version was new, preferred it clearly, 7.3 against 6.9; the views from an angle went from 5 to 7. It found the ear too big, the chin too square and the fierce mouth cut off at the edge of the face when she is turned halfway. Those three were corrected after the judging; the picture shows this last state, which was not judged again. Still weak: the far eye is narrow in the Body view, brows touch the lashes, the tear reads as a smudge.",
+  "pictures": [
+   {
+    "file": "g7-before.png",
+    "alt": "Before: calm, fierce, a little turned, halfway, fierce halfway, halfway to the other side, from both sides"
+   },
+   {
+    "file": "g7-after.png",
+    "alt": "After: the same views"
+   }
+  ]
  }
 ]
