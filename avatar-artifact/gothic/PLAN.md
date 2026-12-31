@@ -49,27 +49,33 @@ Scores, by a judge who never knew which version was new; in round 1 without the 
 | After round 3, corrected version, judge B | 7 | 7.5 | 7 | 6 | 6 | 6.5 | 6.7 |
 | The same, judge of round 4 | 7 | 7.5 | 7.5 | 5 | 8 | 5.5 | 6.8 |
 | Round 4, as judged | 6 | 8 | 7.5 | 6.5 | 8 | 7 | 7.2 |
+| After round 4, corrected version, judge of round 5 | 6.5 | 7.5 | 7 | 6 | 6.5 | 6.5 | 6.7 |
+| Round 5, as judged | 7.5 | 7 | 7 | 6 | 7 | 7 | 6.9 |
 
 From round 2 on the judge sees the pictures and scores likeness as well as craft, so only the lines from there on can be compared with later rounds. Compare within one judge: both judges of round 3 were stricter than the one of round 2 (the same version got 7.0 and 6.0). The judge's folder: both versions from the front and turned, density 2 and 3, `face.png`, the four heads cut out of `sheet.png` and enlarged, the bar and the parts of `REFERENCE.md`.
 
 How the face paint works now: `slim` lays out the far eye as the viewer sees it, between `bridge` and `rim`; `side` turns the near eye into a wedge from about 62 degrees on; `few` lets the iris fill the far eye when hardly any room is left. The line of the face from the side is the list `PROFILE` (height, how far out). `stand` 2 turns the body 8 degrees and the head some 6 more by itself, so the head is further round in `@50` than the label says, and less far in `@-50`. The angles named below are the labels.
 
+The far eye cannot reach over the centre line of the face (`bridge` = 12.9 S): a smaller `bridge` cuts the nose side of the ring open. The fringe is cut in steps by `lockAt`. Skin behind the jaw line, and the back half of the head below 50, is painted in the shadow tone.
+
 The side lock starts at 50 degrees round the head and moves back to 70 on the near side when she turns (`lock` in the face, the first line of the hair).
 
 Open, in this order. Sizes in drawn pixels at density 3; the face is about 67 wide. Where this and `REFERENCE.md` differ, the pictures win.
-- Far eye at 50 degrees: iris now fills it, about 5 wide, with a dark ring; the ring still runs into the outline of the face. 1 inward, 1 of skin before the outline (tries 0/5).
-- Nose from the side: now one slope with a tip, 4 out. The judge found the first version (5 out) a spike; made shorter and higher after the judging, not judged yet. Look at whether the tip is too round now, and at a slightly hollow bridge (`PROFILE`) (tries 1/5).
-- Chin from the side: lips, notch and chin are drawn in `PROFILE` now. The shadow under the chin was a block 10 high when judged, about 4 after a correction; not judged yet. The lower lip is still nearly upright, and the brow touches the fringe and nearly the lash at 82 (tries 0/5).
-- Nose stroke: at 30 it is two faint loose dots, at 50 a small soft mark; one stroke 2 by 4 in the shadow tone (tries 0/5).
+- Far eye at 50 degrees: when judged, the ring was open on the nose side (a fault of round 5). Closed after the judging, about 1 of skin before the outline now, not judged yet. The judge asks for at least 5 wide: ring 1, iris 3, ring 1. At 44 the ring still has small gaps and loose light pixels at its top (tries 1/5).
+- Far brow at 50: a stump of 3 by 2 at the fringe when judged; drawn longer afterwards, not judged yet; goal 5 by 1 falling to the nose, 1 of skin above it (tries 0/5).
+- Nose from the side: tip higher and finer in round 5, the judge named no fault; look at a slightly hollow bridge and the small knob (`PROFILE`) (tries 1/5).
+- Chin from the side: brought about 2 forward in round 5, no fault named. The lower lip is still nearly upright, and the brow touches the fringe and nearly the lash at 82 (tries 0/5).
 - Face length, front: fringe to chin about 50 on 60 wide, the picture has 0.95 of the width; 4 to 6 longer, chin more pointed. The round 3 chin was already 6 lower, so check it at 50 too (tries 0/5).
 - Mouth in `calm`, front: 16 wide, goal 14 to 15; the rise comes in steps at the right end, spread its 3 over the right half (tries 0/5).
-- Jaw at 30 and 50: a spur of light skin, 4 wide at 30 and 2 at 50, below the end of the side lock; it is smaller now that the hair closes from 76 degrees on. Letting the lock rise towards the back put a thin line of skin between lock and ribbon at 50, dropped. At 50 the lower face is still a little long (tries 1/5).
-- Fringe: the edge is almost a ruler line; 3 or 4 locks 1 to 3 different in length, one or two notches of 1. The round 2 judge gave it 8, both later ones 6 to 6.5 (tries 0/5).
+- Mouth at 30, 50 and -50, density 2: a flat bar of 5 to 6, the half smile is lost; raise the last 1 or 2 at the front corner by 1 (tries 0/5).
+- Left brow in `calm`, density 2: runs into the lash; raise it 1 or cut it to 4 long, one clear row between (tries 0/5).
+- Jaw at 30 and 50: the spur of light skin is gone, a hard shadow now runs along the jaw. At 50 the lower face is still a little long, and its shadow is a wide wedge by the side lock (tries 1/5).
+- Fringe: now steps of 1 to 2 between the locks, preferred by the judge, but the two lifted ones (11 by 2 and 9 by 1) sit over the brows and read as nibbles: end each on a dark line that runs 8 to 12 up, widths like 7, 12, 16. At 82 a loose black tip of 1 at the front corner (tries 0/5).
 - Side lock from the side: a straight wall down to the jaw. In both pictures the lowest point of the slanting cut is at the FRONT, by the cheek, and the cut rises 5 to 6 towards the back, where an ear about 6 by 10 shows (`REFERENCE.md` was corrected). It needs the loose ribbon of hair moved off the ear (tries 0/5).
 - Shadow on the right cheek, front: this judge wants one unbroken hard-edged plane 4 to 5 wide from temple to chin, the one before at most 3 wide. The plane of round 3 was put back after the judging; not judged again (tries 0/5).
 - `surprised`: wide flat open mouth 18 by 6 with a pink tongue instead of the small round one; brows run into the fringe, lash breaks into grey at density 2 (tries 0/5).
 - `sad`: inner ends of the brows run into the fringe; the tear is white on nearly white skin, give it a darker edge of 1; from the side hardly sad (tries 0/5).
-- `sleepy`: eyes nearly open, lower the lid 4 to 5; the round open mouth is like `surprised`, make it flat and slack (tries 0/5).
+- `sleepy`: eyes nearly as open as in `calm`; lower the upper lash 4, flatten it, leave 7 to 8 of the iris; the round open mouth is like `surprised`, make it flat and slack (tries 0/5).
 - `smile`: small and tame; the laughing head of the picture has a wide open mouth with a pink tongue and one fang (tries 0/5).
 - `fierce`: the right corner of the grin breaks into steps, the fang barely reads (make it 2 by 3) (tries 0/5).
 - Iris from the front 18 high, the picture has 20 (tries 0/5).
@@ -125,3 +131,4 @@ Dark scene with a red moon, crimson light along the edge away from the main ligh
 - 30 December, round 2 on topic 1 (fringe, eyes): kept, 7.0 against 5.3, the first scores with the reference pictures. Straight fringe with one light line, tall ringed iris in dark purple and pink, thin brows, one shadow band, side lock further back when turned. All checks pass, 1.0% of the pixels change while she stands still. Not mastered: chin, mouth, far eye and profile are next.
 - 30 December, round 3 on topic 1 (chin, mouth, profile): kept. Judge A preferred it to the version before, 6.8 against 6.0; after a correction (shorter nose, one light skin tone, narrower mouth) judge B preferred the corrected version, 6.7 against 6.1. Pointed chin about 6 pixels lower, straight cheeks, thin mouth line with a pink lower lip, nose a short stroke. All checks pass, 1.0% of the pixels change while she stands still. Not mastered: nose and chin from the side, far eye, side lock are next.
 - 31 December, round 4 on topic 1 (angles): kept, 7.2 against 6.8. New line of the face from the side (nose, lips, notch, chin), far eye at 50 with a filled ringed iris, light skin in one clean tone when turned. After the judging: nose shorter, chin shadow smaller, front cheek plane of round 3 put back. All checks pass, 1.0% of the pixels change while she stands still. Not mastered: angles 6.5, depth 6, mouth and nose 7 are next.
+- 31 December, round 5 on topic 1 (depth, angles): kept, 6.9 against 6.7, a narrow win. Hard shadow along the jaw instead of the light spur, nose with a dark core that stays at density 2, fringe in unequal locks, chin and nose tip redrawn from the side. The judge found the far eye open on the nose side, worse than before; closed after the judging, with a longer far brow, not judged again. All checks pass, 1.0% of the pixels change while she stands still. Not mastered: angles 6, then eyes, expression, fringe, mouth and nose at 7.
