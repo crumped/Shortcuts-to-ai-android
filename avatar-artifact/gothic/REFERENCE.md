@@ -52,4 +52,4 @@ W = width of the face at the eyes.
 
 ## Halberd
 
-- Seen only in part: shaft deep purple #421d36, shadow #210f1b, eight-sided, as thick as two fingers, with a thicker knob. She carries it **across the shoulders, behind the neck**, one hand over it, the other arm loose with spread fingers: head slightly tilted, looking up from under the fringe. This is the pose for topic 4 (a).
+- Seen only in part: shaft deep purple #421d36, shadow #210f1b, eight-sided, as thick as two fingers, with a thicker knob. She carries it **across the shoulders, behind the neck**, one hand over it, the other arm loose with spread fingers: head slightly tilted, looking up from under the fringe. This is the pose for phase 3.
