@@ -218,7 +218,7 @@ function makeCharacter(){
   const fingerLine = (j, s, o, c, g) => {
     if (j===4) return [[1.2,.8,.2],[lerp(3+.5*o,3.4,g),lerp(3.4,2.4,g),.5],[lerp(3.7+1.9*o,4.7,g),lerp(6.2,4,g),.9+c*.6],[lerp(3.9+2.7*o,5.5,g),lerp(8.8,5.4,g),1+c*1.8]].map(p => [p[0]*s,p[1],p[2]]);
     const [x,y,len] = FINGERS[j], fan = (1.4-j)*.21*o, out = [[x*.85,y-1.6,0],[x,y,0]]; let p = out[1], a = 0; [[.46,.75],[.3,1.15],[.24,.8]].forEach(([l,b]) => {a += b*c*(1+.13*(j-1)); const q = l*len; p = [p[0]+sin(fan)*cos(min(a,1.5))*q,p[1]+cos(fan)*cos(a)*q,p[2]+sin(a)*q]; out.push(p)}); return out.map(p => [p[0]*s,p[1],p[2]])};
-  const FINGER_R = along([[1],[1],[.98],[.9],[.45]],12).map(q => q[0]), THUMB_R = along([[1.3],[1.25],[1],[.45]],12).map(q => q[0]);
+  const FINGER_R = along([[1],[1],[1],[.95],[.62]],12).map(q => q[0]), THUMB_R = along([[1.3],[1.25],[1],[.45]],12).map(q => q[0]);
   const panels = [-1,1].map(s => ({s,p:put(new Shape(30,13,KIND.panel,s+1))})), HAND = 1.2;
   const arms = [-1,1].map(s => ({s,frill:put(new Shape(5,33,KIND.cuff,0)),glove:put(new Shape(14,25,KIND.cuff,1)),bow:tie(1,0),wrist:tie(.95,0),sleeve:put(new Shape(20,17,KIND.sleeve,s>0 ? 1 : 0)),fore:put(new Shape(20,11,KIND.arm)),fingers:Array.from({length:5},(_,j) => put(new Shape(12,9,KIND.hand,s*(j+1)))),palm:put(palmShape()),cuff:null}));
   /* The boot, in the space of the foot: y down, z to the toe, the floor at FLOOR. rows: [y, half width, front, back], one ring for each. lean: heel higher than toe */
@@ -299,7 +299,7 @@ function makeCharacter(){
       tube(a.sleeve,along([V.add(shoulder,Mat.dir(chest,[-s*4,-1,0])),V.add(arm(.06),V.mul(lift,.8)),V.add(arm(.24),V.mul(lift,1.6)),V.add(arm(.44),V.mul(lift,.6)),arm(.57),arm(.61),arm(.66)],20),along([[4.8],[7.6],[8.8],[8.2],[4.7],[4.1],[4.1]],20).map(q => q[0]),across);
       tube(a.frill,along([arm(.63),arm(.71),arm(.81)],5),along([[4],[5.4],[6.4]],5).map(q => q[0]),across);
       tube(a.fore,along([arm(.6),arm(.85),V.mix(arm(.97),fa(.05),.5),fa(.3),fa(.6),fa(.95),V.add(wrist,V.mul(d,1.4))],20),along([[3.2],[3.1],[2.9],[2.9],[2.5],[1.9],[1.6]],20).map(q => q[0]),side);
-      tube(a.glove,along([fa(.36),fa(.56),fa(.8),fa(1.03)],14),along([[6.3],[4.3],[3],[2.6]],14).map(q => q[0]),side);
+      tube(a.glove,along([fa(.36),fa(.56),fa(.8),fa(1.03)],14),along([[5],[4],[3],[2.6]],14).map(q => q[0]),side);
       {const face = (p,dir,out,axis,m) => {const z = V.unit(V.sub(dir,V.mul(axis,V.dot(dir,axis)))); return Mat.axes(V.add(p,V.mul(z,out)),V.cross(axis,z),axis,z)}, o = Mat.dir(chest,[s*.75,0,.65]); place_(a.bow,face(arm(.61),o,4,up)); place_(a.wrist,face(fa(.72),o,2.5,d))}
       const dirTo = v => V.unit(Mat.dir(chest,[s*v[0],v[1],v[2]])), ay0 = q.along ? dirTo(q.along) : d, ay = hold ? V.unit(V.mix(ay0,hold.ay,P.wield)) : ay0; let az = q.palm ? dirTo(q.palm) : V.cross(side,ay0); if (hold) az = V.mix(az,hold.az,P.wield); az = V.unit(V.sub(az,V.mul(ay,V.dot(az,ay)))); const ax = V.cross(ay,az), H = Mat.axes(wrist,ax,ay,az), o = q.spread??.5, c = q.curl??.25; a.palm.matrix = Mat.mul(H,Mat.scale(HAND));
       a.fingers.forEach((f,j) => tube(f,along(fingerLine(j,s,o,c,q.grip||0),12).map(p => Mat.at(H,V.mul(p,HAND))),j===4 ? THUMB_R : FINGER_R,ax));
@@ -310,9 +310,9 @@ function makeCharacter(){
       const past = P.past; smear.on = !!W&&P.wield>.95&&past.length>1&&past.every(Boolean); if (smear.on){const ms = past.map(q => wielded(q).m); sheet(smear,(a,v) => {const f = v*(ms.length-1), i = min(ms.length-2,floor(f)), y = lerp(-47,lerp(36,-40,v**.8),a), p = [lerp(30,4,min(1,v*3))*(1-.0004*y*y),y,0]; return V.add(V.mix(Mat.at(ms[i],p),Mat.at(ms[i+1],p),f-i),[0,0,-60])})   /* behind her, so the face stays free */
 }}
 
-    /* The sides of the veil: over the shoulder when the arm hangs, outside it when the elbow goes out, behind it when the arm is spread */
-    panels.forEach(({s,p},i) => {const e = Mat.unat(chest,arms[i].now[1]), a = atan2(s*e[0]-15,e[1]-69)/rad, back = step(a,34,56), wide = back*(1-step(a,62,84)), blow = clamp(P.wind,-6,6)*s, z = v => lerp(v,-7+wide*5,back), sway = sin(t*1.5+i);
-      const low = [[18.4,60,2],[17.6,68,10.4],[18.6,77,12.4],[20.2,85,12],[17.6,92.5,12.4],[12.4,92.8,13],[9.6,87.5,13.4]].map(([x,y,z],k) => {const f = min(1,(k+1)/5); return Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*f*.5)),[s*(x+6*speed*f)+sway*.5*f+clamp(P.wind,-6,6)*.4*f*f,y-8*speed*f,z-9*speed*f*f])});
+    /* The sides of the veil: over the shoulder, and under a hand on the hip */
+    panels.forEach(({s,p},i) => {const sway = sin(t*1.5+i), w = Mat.unat(chest,arms[i].now[2]), under = step(s*w[0],36,29)*step(w[1],76,84)*step(w[1],100,94)*step(w[2],-4,2);   // under: a hand on the hip lies over the lock
+      const low = [[18.4,60,2],[17.6,68,10.4],[18.6,77,12.4],[20.2,85,12],[17.6,92.5,12.4],[12.4,92.8,13],[9.6,87.5,13.4]].map(([x,y,z],k) => {const f = min(1,(k+1)/5), u = under*step(y,66,82); return Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*f*.5)),[s*(x-1.5*u+6*speed*f)+sway*.5*f+clamp(P.wind,-6,6)*.4*f*f,y-8*speed*f,z-5.5*u-9*speed*f*f])});
       const top = [[14.6,21,-2],[18.4,33,-7],[19.6,48,-9.5]].map(([x,y,z]) => Mat.at(skull,[s*x,y,z-4*speed]));
       tube(p,along([...top,...low],30),along([[1],[2.4],[3.2],[3.4],[3.4],[3.3],[3],[2.4],[1.6],[.5]],30).map(q => q[0]),Mat.dir(chest,[1,0,-s*.35]),.42)});
 
