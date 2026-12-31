@@ -242,5 +242,21 @@
     "alt": "After: the same views"
    }
   ]
+ },
+ {
+  "title": "Round 16: gothic avatar, clean details in the face",
+  "when": "31 December 2026",
+  "score": 7.5,
+  "text": "In the Body view the face is now drawn cleaner. The nose is one clean stroke instead of a blurred patch and stays so at every angle, the light in the eyes is a crisp upright block, the brows are thinner and stand clear of the lashes, and the tear is blue instead of a white smudge. The judge, who saw your pictures and did not know which version was new, preferred it, 7.5 against 7.0. After the judging her skin became warmer and closer to your picture, the fangs got a clean shape, and surprised lost its brows, which stuck to the fringe. The picture shows this last state, which was not judged again. Still weak: at 50 degrees the far eye is narrow and touches the edge of the face, the fierce mouth there is cramped, and calm is only mildly amused.",
+  "pictures": [
+   {
+    "file": "g8-before.png",
+    "alt": "Before: calm, smile, sad, fierce, a little turned, halfway, halfway to the other side, from the side"
+   },
+   {
+    "file": "g8-after.png",
+    "alt": "After: the same views"
+   }
+  ]
  }
 ]
