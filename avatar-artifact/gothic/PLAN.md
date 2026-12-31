@@ -33,11 +33,9 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 5. Long hair: NEXT, first round
+### 5. Long hair: NEXT, second and last round
 
-- Back hair in 5 to 7 large locks with pointed ends, a clear light band, moving in the wind; no black slab beside the waist from the front; no loose pixels under the hem.
-- The two locks in front of the shoulders cover the yoke and most of the bodice: move them to the outer edge of the shoulder bands, ending in a curl beside the waist. From the front this shows more than anything else that is left there.
-- The two loose strands broad and flat like ribbons, thinner to the point, instead of wires; two shorter ones curl in front of the shoulders.
+First round done (30). What is left is under Rounds, 30: loose ribbons first, then more hair seen from the front, then the front locks. If nothing there shows in the Body view, close the phase and go on with 6.
 
 ### 6. Attack and scene
 
@@ -93,3 +91,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 - Correction after the judging, checked but not judged again: tie broader and one red, points of the panel longer, ears turned back from 40 to 33 degrees.
 - Left in phase 4, only if a later round touches it (tries 0/5 each unless noted): bodice short and crowded beside the wide skirt, the judge's weakest part (`stand` 2; lower the waist 3 to 4 units, skirt less wide at the top); far ear thin and without frill at 50 (`stand` 2, `dance` 3.4; tries 1/5: turned back 7 degrees; give it its own frill); white panel at 50 a thin crooked strip (`stand` 2); a few dark spikes at the far waist at 50 and the wrist at 90 (`stand` 2; tries 1/5: zigzag closer to the skirt).
 - For phase 5, seen by the judge: in `turn` 4.47 a loose strand runs over cheek and shoulder as a hard line; move it 10 to 15 px back at this angle (tries 0/5). Second weakest part from the side: skirt and back bow one red mass (phase 1, listed there).
+- 31 December, round 30, phase 5 first round: seven pointed locks over a shorter hood (`LOCKS`, material `lock`, `trail` moves both), one light band behind, front locks outside the red bands with a curl at the waist (`panels`), one broad ribbon a side (`HANG`, `THICK`). Won clearly from all sides, from the front on a second look; whole figure 7.5 against 5.5; behind 8 (4), front locks 7 (5), ribbons 6 (4), light 7 (4), 50, 90 and 180 degrees 7, 8, 8 (4, 4, 4), turn 7.5 (4).
+- Correction after the judging, checked but not judged again: ribbon ends thicker, shoulder step of the hair softer, front locks taper, locks wider at speed so no skirt shows between them.
+- Left in phase 5 (tries 0/5 each unless noted): ribbon ends still needles standing off in `turn` 4.47 and 5.17 and `dance` 3.4 (tries 1/5: thicker ends; the flat side turns away, so turn the ribbon to the viewer or make its end round); little hair beside the waist from the front, a lone spike between the legs (`stand` 2; outer locks 10 to 15 px further out, middle lock shorter or broader); mane from behind still bulges a little like a barrel (`stand` 2 at 180, tries 1/5: later, smaller step; let the ends stay as wide as the hips); curls of the front locks blunt and over the red side bow (`stand` 2, tries 1/5: taper).
+- Seen on the way: one or two red specks of the upper bow loops still show through the hair (`stand` 2 at 180, tries 1/5: locks further out; hide the loops when seen from behind); in `turn` 4.47 a front lock still runs over cheek and shoulder and its curl floats as a hook (tries 1/5: path moved outwards; drag it back with the speed). Drawing one pose costs about 1 to 2 ms more than before here; only the owner can tell on a phone.
