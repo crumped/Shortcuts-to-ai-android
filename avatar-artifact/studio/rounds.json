@@ -258,5 +258,21 @@
     "alt": "After: the same views"
    }
   ]
+ },
+ {
+  "title": "Round 17: gothic avatar, two whole eyes when turned",
+  "when": "31 December 2026",
+  "score": 7.2,
+  "text": "Turned halfway, her far eye used to be a thin strip cut off by the edge of the face. Now her face stays towards you a little longer while the body turns on, and then swings into the side view, as in drawn animation. From 40 to 60 degrees she shows two whole eyes and the mouth sits inside the cheek. The judge, who saw your pictures and did not know which version was new, preferred it, 7.2 against 6.8; the views from an angle went from 5 to 7. The calm smile also rises a little more at one corner. After the judging the far eye at 60 degrees was opened further, loose dots beside it were removed and the corner of the fierce mouth was joined up. The picture shows this last state, which was not judged again. Still weak: the fierce mouth reads as a hole when she is turned, the brows nearly touch the fringe, and the eye from the side is blocky.",
+  "pictures": [
+   {
+    "file": "g9-before.png",
+    "alt": "Before: calm, fierce, turned 40 and 50 degrees, fierce at 50, 50 to the other side, 60, from the side"
+   },
+   {
+    "file": "g9-after.png",
+    "alt": "After: the same views"
+   }
+  ]
  }
 ]
