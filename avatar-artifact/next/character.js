@@ -8,12 +8,14 @@ const PROFILE = [[41.5,13],[44,12.8],[45.8,12.85],[47.4,13.5],[49.2,14.55],[50.7
 const headAt = curve(HEAD), profile = y => {for (let i=1;i<PROFILE.length;i++){const [a,p] = PROFILE[i-1], [b,q] = PROFILE[i]; if (y>=a&&y<b) return p+(q-p)*(y-a)/(b-a)-headAt(y)[1]} return 0};
 /* As in drawn animation, the face stays in the three-quarter view a little longer while the body turns on, then swings quickly into the profile: angle to the viewer in, correction out. Between 34 and 88 degrees only */
 const faceHold = yaw => {const a = ((yaw+180)%360+360)%360-180, b = abs(a); return -Math.sign(a)*13*step(b,34,62)*(1-step(b,70,92))};
-const HAIR = [[15,0,1,1],[16.4,7,7,8],[20,12.4,12.2,13.6],[27,15.4,14.8,17],[35,16.2,15.6,17.6],[43,16,15.2,17],[50,15,14.4,15],[57,13.4,12.6,12]];
-const HOOD = [[12.4,0,0,3],[13.6,8.4,7,11],[17,14.2,12,17],[23,17.8,15,20],[31,18.9,15.8,21.4],[42,19,15.8,21.4],[52,19.6,15,20.6],[62,23.4,13,19],[70,25.6,11,17.4],[80,26.6,8,17],[92,27.4,6,18],[106,28.6,6,20]];
+/* Looking up, the head tips back less than it would, or the chin flattens and the face turns into a box; the eyes do the rest */
+const nodHold = a => a<0 ? -a*.62*step(-a,3,12) : 0;
+const HAIR = [[15,0,1,1],[16.4,5.6,6,7.4],[20,11.2,11.4,13],[27,15.2,14.2,17],[35,16.2,14.8,17.6],[43,16,14.4,17],[50,15,14.4,15],[57,13.4,12.6,12]];
+const HOOD = [[12.4,0,0,3],[13.6,6.6,6,10],[17,12.8,11.2,16.4],[23,17.8,15,20],[31,18.9,15.8,21.4],[42,19,15.8,21.4],[52,19.6,15,20.6],[62,23.4,13,19],[70,25.6,11,17.4],[80,26.6,8,17],[92,27.4,6,18],[106,28.6,6,20]];
 const BODY = [[59.4,4.6,3.2,5.4],[63,5,3.4,5.8],[65.4,9,4.2,6.6],[67.4,13.4,5.4,7.6],[70,16.4,7.2,8.4],[74,16.6,9.6,9.2],[79,15.6,11.4,9.2],[84,13,10.4,8.8],[90,10.2,8.6,8.2],[97,10,8.2,8.2],[104,13.8,9.4,11],[110,17.6,10.8,14],[119,21.2,12.4,16.8],[127,22.8,13.6,17.8],[136,24.2,14.8,18.6],[145,25.6,16,19.6],[152,26.6,16.8,20.4]];
 /* Fringe: [from, to, angle of the tip, height of the tip] */
-const LOCKS = [[-20,10,-7,44.4],[-42,-20,-33,41.6],[10,44,27,41.8],[-61,-42,-52,43.4],[44,62,54,43.2],[-86,-58,-70,56],[58,86,70,56]];
-const fringeAt = u => {let y = 38.8, w = 0; for (const [a,b,t,h] of LOCKS) if (u>a&&u<b){const k = 1-(u<t ? (t-u)/(t-a) : (u-t)/(b-t)), q = 38.8+(h-38.8)*k**.85; if (q>y){y = q; w = (u-(a+b)/2)/(b-a)*2}} return [abs(u)>=84 ? 60 : y,w]};
+const LOCKS = [[-20,10,-7,41.3],[-42,-20,-33,39.6],[10,44,27,40.2],[-61,-42,-52,43.4],[44,62,54,42],[-86,-58,-70,56],[58,86,70,56]];
+const fringeAt = u => {const base = 36.8-2.2*exp(-(((u-10)/5)**2)); let y = base, w = 0; for (const [a,b,t,h] of LOCKS) if (u>a&&u<b){const k = 1-(u<t ? (t-u)/(t-a) : (u-t)/(b-t)), q = base+(h-base)*k**.85; if (q>y){y = q; w = (u-(a+b)/2)/(b-a)*2}} return [abs(u)>=84 ? 60 : y,w]};
 const hoodAt = curve([[10,11],[17,10.4],[24,6.4],[34,4],[46,2.6],[56,2.6],[64,-1],[70,-3.6],[110,-4]]);
 const TABLE = new Float32Array(721*4); for (let i=0;i<721;i++){TABLE.set(fringeAt(i/2-180),i*2); TABLE[(721+i)*2] = hoodAt(10+i/5)[0]}
 
@@ -26,11 +28,11 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
   /* shadows drawn by hand: the fringe throws one clean band down to the lashes; the side locks shade the cheeks */
   float lock = fringe(ang-3.).x; if (s*aside<0.&&abs(ang)<53.+21.*smoothstep(.55,.95,abs(aside))) lock = min(lock,40.6); if (y<lock+3.4) t = min(t,.42); float cheek = 11.6-(s>0. ? 2.6+.35*max(0.,y-49.) : 0.)*(1.-smoothstep(.3,.6,abs(aside)))+1.75*smoothstep(.55,.95,-s*aside)-(s>0. ? .8 : 0.)*(1.-smoothstep(.3,.6,abs(aside))); if (a0>cheek) t = min(t,.6);
   /* aside: turn to the viewer, -1 to 1. On the far side of a turned face the eye moves in and gets narrower */
-  float far = smoothstep(.2,.75,s*aside), ex = 6.3-2.5*far, fit = 1.-.22*far, d = (a0-ex)/fit, e = y-45.7, open = 1.-blink;
+  float far = smoothstep(.2,.75,s*aside), ex = 6.3-2.5*far, fit = 1.-.22*far, d = (a0-ex)/fit/1.08, e = (y-45.7)/1.08, open = 1.-blink;
   /* From 30 degrees on the far eye is laid out as the viewer sees it, between the bridge of the nose and the edge of the face; from 62 degrees on the near eye becomes a wedge, open to the front */
   float S = min(abs(aside),1.), C = sqrt(1.-S*S), X = x*sign(aside)*C+z*S, rim = 14.*pow(C,1.86)+12.8*S*S-.3*smoothstep(.6,.75,S)+.45*smoothstep(.78,.84,S)*(1.-smoothstep(.9,.915,S)), bridge = 12.9*S+2.4*(1.-smoothstep(.5,.72,S)), slim = smoothstep(.5,.66,s*aside), side = smoothstep(.88,.96,-s*aside), few = slim*(1.-smoothstep(2.85,3.95,rim-bridge));   // few: hardly any room left, the iris fills the far eye
   d = mix(d,rim-bridge<1.3 ? 99. : (X-bridge)/(rim-mix(.85,.5,few)-bridge)*7.-3.2,slim); d = mix(d,(11.15-X)/.8-3.3,side);
-  float sg = aside<0. ? -1. : 1., mx = mix(x,(X-13.*S)*sg/mix(1.,.7,S),smoothstep(.25,.45,S));   // mx: across the mouth, laid out as the viewer sees it once she is turned, so its line never breaks
+  float sg = aside<0. ? -1. : 1., mx = mix(x,(X-(13.-1.2*smoothstep(.4,.8,S))*S)*sg/mix(1.,.6,S),smoothstep(.25,.45,S));   // mx: across the mouth, laid out as the viewer sees it once she is turned, so its line never breaks
   float px = ss*length(vec2(dFdx(R.y),dFdy(R.y))), room = (rim-bridge)/px;   // one finished pixel, and how many of them the far eye has
   float ym = y-1.4, yn = y-.9;                                                                                      // mouth and nose sit lower than the first drawing had them
   float fury = mood==5. ? 1. : mood==0. ? .4 : 0., wide = mood==2. ? .45 : 0., hard = mood==0.||mood==5. ? 1. : mood==1. ? .6 : mood==3. ? .5 : 0.;   // hard: calm and fierce, a heavy, nearly flat lid that falls to the nose
@@ -74,14 +76,14 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
     else if (side<.5&&S<.6&&k>-.55&&k<.5&&ym>=dn&&ym<dn+.5) {mat = PIN; t = 1.;}
     else if (side<.5&&(fury<.5||k>0.)&&abs(k)>=1.&&abs(k)<1.2&&(S<.6||X<bridge)&&abs(ym-52.4-.25*fury+lift+(2.-1.6*fury)*(abs(k)-1.))<.3) mat = LASH; }
   else if (mood==0.&&side<.5){ /* calm: a thin dark line rising to one side, the pink lower lip under it, narrower than the line */
-    float k = mx+.2, my = 54.05-.05*k-.24*max(0.,k)-.13*max(0.,k)*max(0.,k), w = 1.45*(1.-pow(abs(k+.1)/2.3,2.)); if (k>-2.9&&k<3.5&&abs(ym-my)<.28+.1*max(0.,k)) {mat = LASH;} else if (abs(k+.1)<1.45&&ym>my+.35&&ym<my+.5+.6*w) {mat = PIN; t = k>.7 ? 0. : 1.;} }
+    float k = mx+.2, my = 54.05-.05*k-(.24*max(0.,k)+.13*max(0.,k)*max(0.,k))*(1.-.5*smoothstep(.3,.65,S)), w = 1.45*(1.-pow(abs(k+.1)/2.3,2.)); if (k>-2.9&&k<3.5&&abs(ym-my)<.28+.1*max(0.,k)) {mat = LASH;} else if (abs(k+.1)<1.45&&ym>my+.35&&ym<my+.5+.6*w) {mat = PIN; t = k>.7 ? 0. : 1.;} }
   else if (mood==0.){ /* the same from the side: the line falls towards the lips */
     float k = 12.2-X; if (k<2.7&&abs(ym-53.7+.16*k)<.27) {mat = LASH;} else if (k<2.6&&ym>53.7-.16*k&&ym<54.9-.42*k) {mat = PIN; t = 1.;} }
   else { float my = mood==3. ? 53.2+.13*x*x : 53.6+.09*x*x*(x>0. ? -1.9 : -.1)+.05*x; if (side>.5) my = 53.6+(mood==3. ? .25 : -.22)*max(0.,11.8-X); if ((side>.5 ? X>9.8 : a0<2.9+(mood==0.&&x>0. ? .4 : 0.))&&abs(ym-my)<.4){mat = LIP; t = side>.5||a0<1.9||mood==0.&&x<0. ? .5 : 0.;} else if (abs(x)<1.3&&abs(ym-55.6)<.3) t = .8; }  // half a smile: one corner is up
   if (mat==SKIN){ /* nose: one short stroke, drawn; the light on its shape only counts when she is turned */
     if (t!=.2&&t!=.4){float yy = y-49.; /* planes, painted on the face: light from her upper right. A hard shadow from the temple, in under the cheekbone and down to the chin; lit: cheekbone, ridge of the nose, chin */
-      float edge = yy<0. ? 9.9+.06*yy*yy : yy<1.4 ? 9.9 : 9.9-1.5*(yy-1.4)+.085*(yy-1.4)*(yy-1.4), dark = x-edge-2.2*smoothstep(.35,.7,-aside);
-      t = .8; if (dark>0.) t = .6; if (dark>1.3+1.5*smoothstep(.35,.7,-aside)) t = .42; if (x<0.&&a0>12.3-.42*max(0.,yy)) t = .6;
+      float edge = yy<0. ? 9.9+.06*yy*yy : yy<1.4 ? 9.9 : 9.9-1.5*(yy-1.4)+.085*(yy-1.4)*(yy-1.4), dark = x-edge-3.2*smoothstep(.35,.7,-aside);
+      t = .8; if (dark>0.) t = .6; if (dark>1.3+9.*smoothstep(.35,.7,-aside)) t = .42; if (x<0.&&a0>12.3-.42*max(0.,yy)) t = .6;
       if (mood!=1.&&side<.5&&length(vec2((x+7.9)/2.1,(yy-1.7+.5*(x+7.9))/.95))<1.||length(vec2((x+.9)/2.1,(y-58.7)/.95))<1.||abs(x+.25)<.62&&y>46.&&y<50.4) t = 1.;
       if (x>.7&&x<2.9-.3*abs(y-46.)&&y>lock&&y<49.6) t = .6; if (S<.6&&y>51.5&&y<52.2&&x>-.3&&x<1.7) t = .42;                                       // the shaded side of the nose, up into the corner of the eye
       if (mood!=2.&&mood!=1.&&abs(mx)<1.7&&abs(ym-56.)<.42) t = .6;                            // under the lower lip
@@ -90,15 +92,17 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
     if (S>.3&&S<.95) {float jl = under(12.*S-1.6-X); if (y>jl) t = .42; else if (y>jl-1.1) t = min(t,.6);}   // turned: a full, curved jaw with a soft edge, down to a small chin
     if (side>.5) {float ck = z+.55*(y-47.); /* from the side: a half tone under the cheekbone and along the jaw, a shadow under nose and lower lip, so the head is round */
       if (z<jaw+3.2+.2*(y-50.)&&y>49.5) t = min(t,.6); if (z<jaw+1.2&&y>51.) t = .42; if (length(vec2((z-7.6)/1.9,(y-50.1-.45*(z-7.6))/.9))<1.||X>12.2+.5*(y-46.5)&&y>46.5&&y<50.2) t = 1.; if (y>52.6&&y<60.5&&ck<8.2-.12*pow(y-55.5,2.)&&ck>3.) t = min(t,.6); if (y>51.35&&y<52.6&&X>12.6) t = min(t,.6); if (y>57.&&y<57.9&&X>11.1) t = min(t,.6); if (y>49.9&&y<50.9&&X>13.4&&X<13.95) t = .42;}
+    if (tilt>.02) {float under_ = z-jaw-1.-16.*tilt; if (y>50.5&&under_<0.) t = .42; else if (y>50.5&&under_<1.1) t = min(t,.6);}   // tilt: how far she looks up; then the underside of the jaw shows, in shadow, and the face keeps its point
     float nk = x*sg*C+z*S-13.*S-mix(.4*sg,-.4,smoothstep(.2,.7,S))*C; if (S<.93&&abs(yn-50.)<.95&&abs(nk)<.27) {mat = BLUSH; t = 0.;} else if (S<.93&&abs(yn-50.5)<.4&&abs(nk+.5*(S>.25 ? 1. : sg))<.25) t = .42;   // laid out as the viewer sees it, so it stays one stroke at every angle
     if (mood==1.&&length(vec2((a0-8.1)/1.9,(y-50.9)/.85))<1.){mat = BLUSH; t = .5;} else if (y>59.2+.03*x*x) t = min(t,.6);
     if (mood==3.&&s*(aside>.2 ? -1. : 1.)>0.){ float h = e-4.75, q = length(vec2((d-1.2)/(h<0. ? .8*(1.+h/1.3) : .8),h/(h<0. ? 1.3 : .75))); if (h>-1.3&&q<1.) {mat = SHINE; t = d<1.2&&h<.2&&h>-.6 ? 1. : h>.15||d>1.6 ? 0. : .5;} } } }
-} else if (kind==${KIND.ear}){ mat = SKIN; t = abs(z+4.6-.12*(y-46.8)*(y-46.8))<.36&&abs(y-46.8)<2. ? .42 : 1.;   // light rim, dark hollow
+} else if (kind==${KIND.ear}){ mat = SKIN; t = abs(z+4.6-.12*(y-46.8)*(y-46.8))<.36&&abs(y-46.8)<2.||abs(aside)<.4 ? .42 : 1.;   // light rim, dark hollow
 } else if (kind==${KIND.gold}){ mat = GOLD; t = soft(l,.25,1.);
 } else if (kind==${KIND.chain}){ if (fract(v*9.)>.72) discard; mat = GOLD; t = soft(l,.35,1.);
 } else if (kind==${KIND.ring}){ mat = GOLD; t = soft(l,.05,.8)-.22+.62*pow(abs(cos(radians(v*360.-222.))),5.)+.2*step(.86,fract(v*24.))*step(0.,-n.y*sign(cos(radians(v*360.))));
 } else if (kind==${KIND.bow}){ t = cloth(l);
-} else if (kind==${KIND.hair}){ vec2 f = fringe(u); if (u*aside>0.&&abs(u)>(abs(aside)>.4 ? 24. : 46.)) f.x = min(f.x,mix(60.,40.4,smoothstep(.25,.6,abs(aside)))); if (y>=f.x) discard; mat = HAIR; if (back) t = .1; else {
+} else if (kind==${KIND.hair}){ vec2 f = fringe(u+sign(u)*7.*smoothstep(26.,56.,abs(u))*smoothstep(.3,.65,-sign(u)*aside)); if (u*aside<0.&&abs(u)>40.) f.x = max(f.x,fringe(u).x);   // turned, the near side lock comes forward over the empty cheek
+     if (u*aside>0.&&abs(u)>(abs(aside)>.4 ? 24. : 46.)) f.x = min(f.x,mix(60.,40.4,smoothstep(.25,.6,abs(aside)))); if (y>=f.x) discard; mat = HAIR; if (back) t = .1; else {
     /* one large light patch, calm sides, few dark lines that grow from the edge upwards */
     float a = abs(u), k = f.x-y; t = a<46. ? .84 : a<64. ? .67 : .5; if (k<15.-7.*abs(f.y)&&f.y>.12) t -= .17; if (k<9.&&f.y>.6) t -= .17; if (k<1.1) t = min(t,.5);   // each lock has a shaded right half, darker towards its edge
      if (l<-.15) t -= .16; if (z<-2.) t -= .1;
@@ -164,15 +168,18 @@ vec2 b = vec2(x+.016*(y-108.)*(y-108.)*.5,y), c = vec2(x-.016*(y-108.)*(y-108.)*
 
 /* The shapes were measured on the first avatar, whose body is too long. squash moves everything below the neck up; the paint keeps the old heights */
 /* The head is drawn at its first size and made smaller; the legs are longer by LIFT: 5.5 heads tall, as in the videos */
-const HEAD_SIZE = .8, LIFT = 8;
+const HEAD_SIZE = .84, LIFT = 8;
+/* The top of the head is lower than it was measured: everything above the brows moves down, so the eyes sit near 60% of the head. The paint keeps the old heights */
+const CROWN = .85, crown = y => y<42 ? 42-(42-y)*CROWN : y;
+const lowered = s => {for (let k=1;k<s.data.length;k+=11) s.data[k] = crown(s.data[k]); return s};
 const squash = y => y>60 ? 60+(y-60)*.85 : y;
 function makeCharacter(){
-  const coat = [-1,1].map(s => ({s,cloth:null})), pins = [], PIN_AT = Mat.mul(Mat.move(-9.4,27.6,13.4),Mat.mul(Mat.yaw(-34),Mat.roll(-14)));
+  const coat = [-1,1].map(s => ({s,cloth:null})), pins = [], PIN_AT = Mat.mul(Mat.move(-9.4,crown(27.6),13.4),Mat.mul(Mat.yaw(-34),Mat.roll(-14)));
   const parts = [], onHead = [], put = (s, head) => {parts.push(s); if (head) onHead.push(s); return s};
-  const still = new Shape(8,9,KIND.tuft); tube(still,along([[2.6,16,5],[3.6,12.8,5.4],[6,10.2,5.6]],8),along([[1.1],[1.2],[.2]],8).map(q => q[0]),[1,0,0]); still.fixed = true;
-  put(loft(KIND.face,HEAD,{n:84,m:61,push:p => {const [x,y,z] = p; if (z>0) p[2] += profile(y)*exp(-((x/(y<52.2 ? 1.4 : 2.8))**2))-.7*exp(-(((abs(x)-6)/3)**2)-((y-43)/3)**2)}}),1);
-  put(loft(KIND.hair,HAIR,{n:36,m:91}),1); put(still,1);
-  for (const s of [-1,1]){put(ball(KIND.ear,[s*13.9,47.2,-4.9],[1.2,3.4,2.1]),1); put(ball(KIND.bow,[s*18.6,23.6,-7.2],[3.1,6.2,6.2]),1)}
+  const still = new Shape(8,9,KIND.tuft); tube(still,along([[2.6,16,5],[3.6,12.8,5.4],[6,10.2,5.6]].map(([a,b,c]) => [a,b+crown(16)-16,c]),8),along([[1.1],[1.2],[.2]],8).map(q => q[0]),[1,0,0]); still.fixed = true;
+  put(lowered(loft(KIND.face,HEAD,{n:84,m:61,push:p => {const [x,y,z] = p; if (z>0) p[2] += profile(y)*exp(-((x/(y<52.2 ? 1.4 : 2.8))**2))-.7*exp(-(((abs(x)-6)/3)**2)-((y-43)/3)**2)}})),1);
+  put(lowered(loft(KIND.hair,HAIR,{n:36,m:91})),1); put(still,1);
+  for (const s of [-1,1]){put(ball(KIND.ear,[s*13.9,47.2,-4.9],[1.2,3.4,2.1]),1); put(ball(KIND.bow,[s*18.6,crown(23.6),-7.2],[3.1,6.2,6.2]),1)}
   for (const [a,b] of [[[-2.5,-1],[2.5,-1]],[[0,-3.3],[0,4.2]]]){const o = put(new Shape(6,7,KIND.pin),1); tube(o,along([[a[0],a[1],0],[b[0],b[1],0]],6).map(p => Mat.at(PIN_AT,p)),[.85,.85,.85,.85,.85,.85],[0,0,1]); o.fixed = true; pins.push(o)}   // red cross in the fringe
   const earrings = [-1,1].map(s => [[-1.45,-1.45],[1.45,-1.45],[-1.45,1.45],[1.45,1.45]].map(([a,b]) => put(ball(KIND.gold,[a,4.2+b*1.1,0],[1.65,1.65,1.1]))));
   const hood = put(loft(KIND.hood,HOOD,{n:44,m:65})), body = put(loft(KIND.body,BODY,{n:56,m:73,e:.92}));
@@ -210,19 +217,19 @@ function makeCharacter(){
   const LEG = [[10,10,0,0],[10,10.2,.5,.3],[9.1,9.6,.7,.4],[7.9,8.3,.6,.3],[6.7,7,.3,.1],[5.9,6.2,.2,0],[5.6,6,.3,0],[5.2,5.6,-.1,0],[5,5.5,-.8,.3],[4.4,5,-1,.2],[3.2,3.6,-.6,.1],[2.6,2.8,0,0],[1.8,1.8,0,0]];
   const UP = 26, FORE = 25.5, THIGH = 52.2, SHIN = 52.2, state = {fall:[0,0],yaw:null,lag:0,lagV:0,skirt:0,skirtV:0}; let bones = {};
   /* Hair at rest, in the space of the head: distance from the middle and height */
-  const HANG = [[13.6,31,-7],[19.5,28.4,-9],[26.5,32,-11.5],[33.5,41,-15],[40.5,54,-18.5],[47.5,69,-21],[53.5,86,-22.5],[56.5,104,-23],[54,121,-22],[46,136,-20]], THICK = [3,6,8.6,11,13.4,15.6,16.8,16.4,13.6,9];
+  const HANG = [[14.3,31.6,-7],[20,29,-9],[26.9,32.5,-11.5],[33.7,41.4,-15],[40.5,54,-18.5],[47.5,69,-21],[53.5,86,-22.5],[56.5,104,-23],[54,121,-22],[46,136,-20]], THICK = [3,6,8.6,11,13.4,15.6,16.8,16.4,13.6,9];
   const hang = (s,i,H) => Mat.at(H,[s*HANG[i][0],HANG[i][1],HANG[i][2]]);
 
   /* Places everything for a pose. dt: time since the last call, for hair and cloth; 0 puts them at rest */
   function place(P, dt, t){
-    const ground = Mat.mul(Mat.move(P.x,P.y,P.z||0),Mat.yaw(P.yaw)), root = Mat.mul(ground,Mat.move(0,-LIFT,0)), pelvis = Mat.mul(root,Mat.about([0,104,0],Mat.roll(P.hip),Mat.yaw(P.hipYaw))), chest = Mat.mul(pelvis,Mat.about([0,92.3,0],Mat.roll(P.waist),Mat.yaw(P.twist),Mat.pitch(P.bow))), head = Mat.mul(chest,Mat.about([0,60,-2],Mat.yaw(P.head[0]+faceHold(P.yaw+P.twist+P.hipYaw+P.head[0])),Mat.roll(P.head[2]),Mat.pitch(P.head[1]))), skull = Mat.mul(head,Mat.about([0,60,-2],Mat.scale(HEAD_SIZE)));
+    const ground = Mat.mul(Mat.move(P.x,P.y,P.z||0),Mat.yaw(P.yaw)), root = Mat.mul(ground,Mat.move(0,-LIFT,0)), pelvis = Mat.mul(root,Mat.about([0,104,0],Mat.roll(P.hip),Mat.yaw(P.hipYaw))), chest = Mat.mul(pelvis,Mat.about([0,92.3,0],Mat.roll(P.waist),Mat.yaw(P.twist),Mat.pitch(P.bow))), head = Mat.mul(chest,Mat.about([0,60,-2],Mat.yaw(P.head[0]+faceHold(P.yaw+P.twist+P.hipYaw+P.head[0])),Mat.roll(P.head[2]),Mat.pitch(P.head[1]+nodHold(P.head[1]+P.bow)))), skull = Mat.mul(head,Mat.about([0,60,-2],Mat.scale(HEAD_SIZE)));
     const b = P.breath, yaw = P.yaw, hYaw = P.yaw+P.twist+P.hipYaw+P.head[0];
     if (state.yaw===null || !dt){state.yaw = yaw; state.lag = state.skirt = hYaw; state.lagV = state.skirtV = 0; tails.forEach(q => {q.nodes = null}); arms.forEach(a => {a.cuff = null})}
     const turn = yaw-state.yaw, jump = abs(turn)>180 ? round(turn/360)*360 : 0; state.lag += jump; state.skirt += jump; if (jump) tails.forEach(q => q.nodes && q.nodes.forEach(a => {a.a += jump})); state.yaw = yaw; const speed = dt ? clamp(abs(turn-jump)/dt/560) : 0; state.speed = speed;
     for (let q=dt;q>1e-6;q-=1/60){const h = min(q,1/60); state.lagV += ((hYaw*.5+yaw*.5-state.lag)*70-state.lagV*9)*h; state.lag += state.lagV*h; state.skirtV += ((yaw-state.skirt)*150-state.skirtV*14)*h; state.skirt += state.skirtV*h}
     const veilTurn = clamp(state.lag-yaw,-38,38), skirtTurn = clamp(state.skirt-yaw,-16,16);
     for (const s of onHead) s.matrix = skull;
-    earrings.forEach((e,i) => {const at = Mat.at(skull,[(i ? 1 : -1)*15,50,4.4]), m = Mat.mul(Mat.mul(Mat.move(...at),Mat.scale(.72)),Mat.mul(Mat.yaw(hYaw),Mat.roll(clamp(veilTurn*.6,-20,20)+2*sin(t*2+i)))); for (const s of e) s.matrix = m});
+    earrings.forEach((e,i) => {const at = Mat.at(skull,[(i ? 1 : -1)*15,50,4.4]), m = Mat.mul(Mat.mul(Mat.move(...at),Mat.scale(.6)),Mat.mul(Mat.yaw(hYaw),Mat.roll(clamp(veilTurn*.6,-20,20)+2*sin(t*2+i)))); for (const s of e) s.matrix = m});
     legs.forEach((l,i) => {const s = l.s, f = P.foot[i], hip = Mat.at(pelvis,[s*10.4,117,0]), space = f.local ? ground : Mat.id, turn = f.local ? P.yaw : 0, goal = Mat.at(space,f.at), pole = Mat.dir(Mat.yaw(P.yaw+(P.knee||0)+s*9),[0,0,1]), [knee,ankle] = joint(hip,goal,THIGH,SHIN,pole);
       const side = Mat.dir(Mat.yaw(P.yaw),[1,0,0]), leg = along(LEG,37), at = along([0,1,2,3,4,5,6].map(i => [[0,.3,.72,1,1.34,1.7,2][i]]),37).map(q => q[0]);
       tube(l.tights,leg.map(([,,fw,out],i) => V.add(V.add(at[i]<1 ? V.mix(hip,knee,max(0,at[i])) : V.mix(knee,ankle,min(1,at[i]-1)),V.mul(pole,fw)),V.mul(side,s*out))),leg.map(q => q[0]),side,leg.map(q => q[1])); 
@@ -239,7 +246,7 @@ function makeCharacter(){
     /* Body: pelvis below, chest above, a soft bend between. The skirt swings after the hips and opens when she spins */
     warp(body,o => {const p = [o[0],squash(o[1]),o[2]], k = step(o[1],88,107), low = step(o[1],110,143), lift = b*1.5*(1-step(p[1],74,106)), wide = 1+b*.028*step(p[1],64,74)*(1-step(p[1],82,96)); let q = [p[0]*wide,p[1]-lift,p[2]*wide]; const a = V.mix(Mat.at(chest,q),Mat.at(pelvis,q),k); if (!low) return a;
       const r = Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*low)),[p[0]*(1+.3*speed*low),p[1]-5*speed*low,p[2]*(1+.4*speed*low)+low*P.skirt+.6*low*sin(t*1.8+p[0]*.2)]); const out = V.mix(a,r,low); for (const {now:[h,k]} of legs){const q = clamp((out[1]-h[1])/(k[1]-h[1]||1),-.12), cx = lerp(h[0],k[0],q), cz = lerp(h[2],k[2],q), dx = out[0]-cx, dz = out[2]-cz, d = hypot(dx,dz)||1, least = (12.3-1.6*q)*step(o[1],104,126); if (d<least){const m = Mat.at(pelvis,[0,p[1],0]), ux = out[0]-m[0], uz = out[2]-m[2], u = hypot(ux,uz)||1; out[0] += ux/u*(least-d); out[2] += uz/u*(least-d)}} return o[1]<147.5 ? over(out,o[2]<0 ? -1 : 1,step(o[1],94,104)) : out});
-    warp(hood,o => {const y = o[1], p = [o[0],squash(y),o[2]], k = step(y,50,72), low = step(y,62,106), q = [p[0]*(1+.7*speed*low)+clamp(P.wind,-6,6)*.7*low*(1+.25*sin(t*1.5)),y-17*speed*low-b*1.2*k,p[2]*(1+.5*speed*low)-low*(1+1.1*sin(t*1.6+p[0]*.11))]; return V.mix(Mat.at(skull,p),Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*low)),q),k)});
+    warp(hood,o => {const y = o[1], p = [o[0],squash(crown(y)),o[2]], k = step(y,50,72), low = step(y,62,106), q = [p[0]*(1+.7*speed*low)+clamp(P.wind,-6,6)*.7*low*(1+.25*sin(t*1.5)),y-17*speed*low-b*1.2*k,p[2]*(1+.5*speed*low)-low*(1+1.1*sin(t*1.6+p[0]*.11))]; return V.mix(Mat.at(skull,p),Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*low)),q),k)});
     coat.forEach(({s,cloth}) => sheet(cloth,(a,v) => {const deg = lerp(74-10*v,188,a), c_ = cos(deg*rad), f = v**1.2, out = sin(v*PI/2), fold = v*(1.9*sin(a*15+1+s*.5)+1.2*sin(a*26+s*1.3))*step(1-a,0,.12), wave = 1.6*f*sin(t*1.7-v*3+a*4+s);
       const p = [s*(lerp(15.2,33,out)+fold)*sin(deg*rad)*(1+.45*speed*f),squash(103)+v*82-26*speed*f*f,(c_>0 ? 11 : lerp(13,31,out)+fold)*c_*(1+.5*speed*f)-4*f+wave]; p[0] += clamp(P.wind,-6,6)*1.2*f*f+wave*.6;
       const q = Mat.at(Mat.mul(pelvis,Mat.yaw(clamp(state.lag-yaw,-38,38)*f+skirtTurn*(1-f)*v)),p); return v<.6 ? over(q,-1,1-step(v,.35,.6)) : q},-s));
@@ -259,7 +266,7 @@ function makeCharacter(){
     /* The sides of the veil: over the shoulder when the arm hangs, outside it when the elbow goes out, behind it when the arm is spread */
     panels.forEach(({s,p},i) => {const e = Mat.unat(chest,arms[i].now[1]), a = atan2(s*e[0]-15,e[1]-69)/rad, back = step(a,34,56), wide = back*(1-step(a,62,84)), blow = clamp(P.wind,-6,6)*s, z = v => lerp(v,-7+wide*5,back), sway = sin(t*1.5+i);
       const low = [[17.4+back*2+wide*3,60,z(3.4)],[19+back*4+wide*7,69,z(4.6)],[20.4+back*5+wide*10,79+5*(back-wide),z(2)],[22+back*6+wide*12,91+10*(back-wide),z(-3)]].map(([x,y,z],k) => {const f = (k+1)/4, q = Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*f*(1-.7*speed))),[s*x,y,z-13*speed*f]); return V.add(q,[s*clamp(blow*1.6,-3,6)*f*f+sway*.7*f+s*8*speed*f,-12*speed*f,-4*speed*f])});
-      const top = [[12.6,21,0],[17.4,33,-2],[19.4,46,-5]].map(([x,y,z]) => Mat.at(skull,[s*x,y,z-4*speed]));
+      const top = [[12.6,21,0],[17.4,33,-2],[19.4,46,-5]].map(([x,y,z]) => Mat.at(skull,[s*x,crown(y),z-4*speed]));
       tube(p,along([...top,...low],16),along([[1],[2.4],[3.2],[4],[4.8],[5.8],[6.8]],16).map(q => q[0]),Mat.dir(chest,[1,0,-s*.35]),along([[.6],[.8],[.9],[1],[1],[1],[1]],16).map(q => q[0]))});
 
     /* Hair: chains of points that fall, drag behind and stay out of the body */
@@ -279,7 +286,7 @@ function makeCharacter(){
           sp.push(V.add(p,V.add(V.mul(across,ox*W*open*(.6+.34*fan)+sway),V.mul(away,oz*W*open*(.62+.38*fan)+hook*clamp((i/(n-1)/len-.5)/.5,0,1.1)**2.2*(1-.5*speed)+sway*.6)))); rr.push([W*(1-(1-th)*open)*(1-.3*open)])}
         const f = curve(sp.map((p,i) => [i,...p])), g = curve(rr.map((p,i) => [i,...p])), P2 = [], R2 = []; for (let i=0;i<30;i++){const u = i/29; P2.push(f(u*len*(n-1))); R2.push(max(j>6 ? .6 : .95,g(u*len*(n-1))[0]*(1-clamp((u-.5)/.5)**2.4)*(1+.22*sin(PI*clamp((u-.25)/.6)))))} tube(s,P2,R2,[c[2]-pts[4][2],0,pts[4][0]-c[0]],1.2)})});
     const big = P.ring; ring.on = big>.05; ring.matrix = Mat.mul(Mat.move(0,P.y*.6+70*(1-big),-75),Mat.mul(Mat.yaw(P.ringYaw),[big,0,0,0, 0,big,0,0, 0,0,big,0]));
-    bones = {arms:arms.map(a => a.now),legs:legs.map(l => l.now),spine:[Mat.at(pelvis,[0,104,0]),Mat.at(chest,[0,92.3,0]),Mat.at(chest,[0,60,-2]),Mat.at(skull,[0,18,-2])],tails:tails.map(q => q.nodes.map(a => a.p)),frames:{root:ground,pelvis,chest,head:skull}};
+    bones = {arms:arms.map(a => a.now),legs:legs.map(l => l.now),spine:[Mat.at(pelvis,[0,104,0]),Mat.at(chest,[0,92.3,0]),Mat.at(chest,[0,60,-2]),Mat.at(skull,[0,crown(18),-2])],tails:tails.map(q => q.nodes.map(a => a.p)),frames:{root:ground,pelvis,chest,head:skull}};
   }
   /* Feet that turn with the body become places in the scene, so two moves can be mixed */
   const settle = P => {const root = Mat.mul(Mat.move(P.x,P.y,P.z||0),Mat.yaw(P.yaw)); return {...P,foot:P.foot.map(f => f.local ? {...f,local:false,at:Mat.at(root,f.at),yaw:(f.yaw||0)+P.yaw} : f)}};
