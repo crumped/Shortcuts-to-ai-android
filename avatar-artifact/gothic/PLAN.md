@@ -34,7 +34,29 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 10. NEXT: long hair, its outline, second and last round
+### Queue from the owner, 1 January 2027: NEXT, in this order, before everything else
+
+The owner: "I don't like the white dots in the open mouths. 2. The stand should be more natural pose. 3. The follow should move more body so the avatar can better follow the finger." One task a round; the first is small, so that round also does the second. Mark each as done here; only the owner can say it is good.
+
+**A. No white dots in open mouths.** (open)
+- The dots are the fangs (`mat = WHITE` in the mouths of the face paint: `smile` and `fierce`, from the front, turned, from the side). Take them all out, in every mood, `sing` and angle, at density 2 and 3. Do not make them smaller and do not put a row of teeth there instead.
+- The mouth then lives from its shape: dark red inside, pink tongue, for `fierce` a slanted snarl with one corner up and a lower lip. `smile` and `fierce` must still be told apart without labels.
+- Check: no pixel of the colours of WHITE or SHINE below the nose in any mood at 0, 35, 50, -50, 82 and 90 degrees, also in `clap`, `dance`, `slash`, `twirl`, `land`. FACE.md stays closed otherwise; its older advice to draw a fang no longer holds.
+
+**B. `stand`: a natural pose.** (open)
+- Now: both arms held off the body like a doll, hands spread, legs parallel and straight, both feet flat, hardly any movement.
+- Wanted: weight on one leg with the hip out to that side, the other knee loose and its foot a little forward and turned out; shoulders tilted against the hip; arms hang relaxed with bent elbows, each one different (for example one hand light on the skirt or holding the other wrist in front, the other loose), soft fingers; head a little tilted. Sure of herself and calm, not a model on a stage. Clearly another pose than `halberd` and `guard`.
+- Alive: breathing seen in chest and shoulders, every 6 to 10 s a slow shift of the weight to the other leg or a small gesture (a look aside, a hand through a strand of hair), soft in and out, never the same rhythm. Feet do not slide, hands do not go through skirt or hair.
+- `HANG_ARM` is used by other moves too: give `stand` its own arms. Look at 0, 50, 90 and 180 degrees and at the change from and to other moves.
+
+**C. `follow`: the whole body follows the finger.** (open)
+- Now (`lookStep`, `follow` in `moves.js`): only the head turns; the body turns by about half of it, the feet stay, arms hang stiffly, up and down moves the head by 16 degrees at most.
+- Wanted, in this order of time: eyes at once, head 0.1 s later, then chest and shoulders, then hips, at last the feet. Finger far to the side: the chest turns with it, the weight goes to that leg, she leans towards it, and beyond about 45 degrees she takes a real small step to turn, with one foot after the other. Finger high: she stretches, chin and chest up, on tiptoe at the very top. Finger low: she bends forward and goes into the knees. Finger near her: she leans back a little or looks down at it.
+- The arm on the side of the finger reaches out for it a little, the hand towards the finger; the other arm balances. When the finger rests she settles; when it moves fast she is a little late and swings over softly; hair and ribbons late.
+- Finger gone: she waits a moment, looks about, goes back to `stand`. The change must not jump.
+- Checks: finger at the eight edges and corners and in the middle, a slow circle and a quick left-right; feet do not slide except in a step, bones keep their length, nothing leaves the picture, face never turns away from the finger. Works with mouse and touch on a phone (`check-next.js` has the test of the pointer; extend it). For the judge: pictures with the finger drawn in, question "does her whole body go for the finger?"
+
+### 10. After the queue: long hair, its outline, second and last round
 
 Read the owner's notes first. Without an answer: the rest of round 45 below, above all the blunt strand, the red specks and how bow and hair lie on each other at speed (the judge's weakest part). Look at it moving, in steps of 0.05 s. Then close the phase and choose the next from what the judge calls the weakest part.
 
