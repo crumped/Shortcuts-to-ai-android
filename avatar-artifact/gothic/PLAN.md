@@ -34,12 +34,13 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 9. NEXT: skirt and back bow from the side, second and last round
+### 10. NEXT: long hair, its outline, first round
 
-Read the owner's notes first. Without an answer: the bow standing, the judge's weakest part (round 43 below): hardly readable from 90, 135 and 180 degrees, hair strands cut it into red pieces. After that, what round 42 left open.
+Read the owner's notes first. Without an answer: the long hair as one shape, standing from behind (round 44 below: a stiff column) and at speed (round 42 below: sharp shoulder, like a cape). The bow must stay as readable as it is now.
 
 ### Closed
 
+- Phase 9, skirt and back bow from the side: closed after 2 rounds (43, 44). Left: see Rounds, 43 and 44.
 - Phase 8, long hair at speed: closed after 2 rounds (41, 42), the fifth try won. Left: see Rounds, 42.
 - Phase 7, more attack, and scene: closed after 4 rounds (37 to 40). Left: see Rounds, 37 to 40.
 - Phase 6, quality of what is there (hands, side views, attack, hair and cloth): closed after one round for each part (33 to 36). The bar (a judge finds nothing physically wrong) is not reached; left: see Rounds, 33 to 36. From this phase stays: look at a move in steps of 0.1 s, whole and zoomed, before changing anything, and run `node tools/check-grip.js` (both hands on the shaft, shaft never through the trunk) before every commit.
@@ -148,3 +149,8 @@ Read the owner's notes first. Without an answer: the bow standing, the judge's w
 - Correction after the judging, checked but not judged again: loop joined to the waist (it floated in `turn` 4 and `spin` 2.2), upper loops pulled in.
 - Left in skirt and bow (tries 0/5 each unless noted): bow standing not readable (`stand` 2 at 90, 135, 180, at -90 no loop shows; tries 1/5: loop laid on the hair; part the strands about 20 px, or show both loops 15 px beyond the hair); hair strand cuts across the bow (`turn` 4.05); rear skirt panel ends in a straight black spike over the ruffle (`turn` 4, `spin` 2.2; 10 to 12 px shorter, rounder); small red fleck through the hair (`stand` 2 at 130; tries 1/5: pulled in); bow and ruffle one red mass (`slash` 1.6, `halberd` 2 at 70; dark line of 1 to 2 px between).
 - Not looked at: a real phone. The turn was looked at in steps of 0.05 s as still pictures before the correction, not after it.
+- 1 January 2027, round 44, phase 9 second round, **kept**: standing and seen from the side or behind, the long hair gathers to a narrower fall (`gather`, `slim`), and the near loop and tail of the bow come out from under it and lie on it (`before`); the loop folds back later (`aside`). Judge, names hidden: won clearly; whole figure 7.5 against 6.5, bow standing 7 (3), at speed 6.5 (6), skirt side 7 (7), attack 7.5 (6.5), but long hair standing 6 (7.5) and believable 5.5 (6).
+- Correction after the judging, checked but not judged again: loop tapers to a point where it starts instead of a hard cut, hair widens again towards its tips.
+- Left (tries 0/5 each unless noted): hair from behind a stiff column (`stand` 2 at 180; tries 1/5: ends wider; give the outer locks a curve, keep 35 px of each loop free); no knot, so from behind two separate pieces (`stand` 2 at 135, 180; a strand of 6 to 8 px over the start of the loop); loop a narrow leaf (`stand` 2 at -135; 10 to 15 px wider, it passes edge-on while it folds); far loop missing (`stand` 2 at 135; 10 to 15 px at the left hair edge); left hair edge a straight vertical line (`turn` 4.97; 8 to 12 px outwards); bow a lone red shard (`turn` 5.09; 10 to 15 px more).
+- Solved from round 43: bow standing not readable; red fleck at 130. Still open from there: hair strand across the bow (`turn` 4.05), rear skirt spike, bow and ruffle one red mass.
+- Not looked at: a real phone; the gathering of the hair was seen only as still pictures 0.1 s apart, not moving.
