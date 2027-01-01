@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Avatar studio</title>
-<meta name="claude:search" content="A pose editor for a pixel-art anime character with silver twin tails and a black dress. Drag the background to look from any side, drag the dots to move hands, elbows, feet, hips, chest and head, chain poses into an animation, save them, and leave notes. A second tab shows each round of improvement with pictures and scores, and a button that stops or starts the background work.">
+<meta name="claude:search" content="A pose editor for two pixel-art anime characters: one with silver twin tails and a black dress, one with long black hair, a red and black dress and a halberd. Choose the avatar, drag the background to look from any side, drag the dots to move hands, elbows, feet, hips, chest and head, chain poses into an animation, save them, and leave notes. A second tab shows each round of improvement with pictures and scores, and a button that stops or starts the background work.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600&family=Inter:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#1d1412;--card:#2c201c;--line:#5d4a2c;--ink:#fbeed3;--soft:#cdb995;--gold:#f3c451;--stage:#7a63c6}
@@ -28,6 +28,7 @@ section{display:grid;gap:8px}.row{display:flex;gap:6px;flex-wrap:wrap}.row>butto
 label.s{display:grid;grid-template-columns:92px 1fr 44px;gap:8px;align-items:center;font-size:14px;min-height:36px}label.s output{text-align:right;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:32px;accent-color:var(--gold)}label.c{display:flex;gap:10px;align-items:center;min-height:44px}label.c input{width:22px;height:22px;accent-color:var(--gold)}
 #strip{display:flex;gap:6px;overflow-x:auto}#strip button{flex:none;padding:0;width:66px;height:92px;overflow:hidden;background:var(--stage);position:relative}#strip button[aria-pressed=true]{border-color:var(--gold);border-width:4px}#strip canvas{width:100%;height:100%;image-rendering:pixelated;object-fit:cover}
+#avatars{display:grid;grid-template-columns:1fr 1fr;gap:8px}#avatars button{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;text-align:left}#avatars canvas{width:56px;height:56px;flex:none;background:var(--stage);border-radius:2px;image-rendering:pixelated}
 .small{font-size:14px;color:var(--soft);margin:0}.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}.list li{background:var(--card);padding:10px 12px;border-radius:4px;overflow-wrap:anywhere}.list b{display:block;font-size:14px;color:var(--gold)}
 #work{overflow-y:auto;padding:12px 16px 40px}#work>div{max-width:1100px;margin:auto;display:grid;gap:22px}
 .state{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);padding:14px;border-radius:4px}.state p{margin:0;flex:1 1 240px}
@@ -42,6 +43,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--gold)}label.c{displa
     <div class="over"><button id="front">Front</button><button id="left">Side</button><button id="behind">Back</button><button id="in" aria-label="Closer">+</button><button id="out" aria-label="Further">−</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="hide" aria-pressed="false">Hide dots</button></div>
     <p id="tip">Drag a dot to move that part. Drag the background to look from another side.</p></div>
   <div class="side">
+    <section><h2 id="avatarTitle">Avatar</h2><div id="avatars" role="group" aria-labelledby="avatarTitle"></div></section>
     <section><h2 id="partName">Whole body</h2><div class="row" id="parts" role="group" aria-label="Part"></div><div id="sliders"></div><label class="c"><input type="checkbox" id="both">Same on both sides</label></section>
     <section><h2>Face</h2><div class="row" id="faces" role="group" aria-label="Expression"></div></section>
     <section><h2>Animation</h2><div id="strip"></div><div class="row"><button id="add">Add pose</button><button id="del">Delete pose</button><button id="play" class="main">Play</button></div><label class="s">To next<input type="range" id="secs" min="0.1" max="4" step="0.1"><output id="secsOut"></output></label>
@@ -54,14 +56,25 @@ input[type=range]{width:100%;height:32px;accent-color:var(--gold)}label.c{displa
   <div class="state"><p id="stateText">Loading the state of the background work…</p><button id="toggle" class="main" disabled>Stop the work</button></div>
   <section><h2>Rounds</h2><p class="small">Each round a separate judge compares the new pictures with your videos and gives 0 to 10 points. Newest first.</p><div id="rounds"></div></section>
 </div></main>
-<script src="engine.js"></script><script src="character.js"></script><script src="moves.js"></script>
+<script src="avatar-silver.js"></script><script src="avatar-gothic.js"></script>
 <script>
 {
-const $ = id => document.getElementById(id), BOX = [-110,-34,220,296], C = [0,105,0], she = makeCharacter(), stage = $('stage'), view = $('view'), dots = $('dots'), clone = o => JSON.parse(JSON.stringify(o)), wrapA = a => ((a+180)%360+360)%360-180;
-const engine = makeEngine({box:BOX,density:1.5,ss:3,paint:PAINT,table:TABLE}), cam = {yaw:0,pitch:0,z:2,x:0,y:110}; if (engine){view.width = engine.w; view.height = engine.h} else $('tip').textContent = 'This browser cannot draw her, because it has no WebGL 2.';
+const {sin,cos,min,max,hypot,round,PI} = Math, {V,Mat,clamp,step} = AVATARS.silver;   /* both avatars have the same skeleton and the same mathematics */
+const $ = id => document.getElementById(id), BOX = [-110,-34,220,296], C = [0,105,0], stage = $('stage'), view = $('view'), dots = $('dots'), clone = o => JSON.parse(JSON.stringify(o)), wrapA = a => ((a+180)%360+360)%360-180;
+const cam = {yaw:0,pitch:0,z:2,x:0,y:110};
+/* The avatars. density: pixels for each unit; top: upper edge of her portrait; start: moments of her moves that make good poses; body: extra sliders for the whole body.
+   Moves in which both hands swing the halberd are left out: there the weapon leads the hands, so the dots could not move them */
+const COMMON = {clap:[.05,.625],dance:[.35,.7,1.1,1.45],pray:[0,1.4],float:[1.4,4.2],spin:[.8,1.6,3.5],turn:[.1,.65,1.05,1.9]};
+const CAST = {silver:{name:'Silver',density:1.5,top:3,start:{stand:[2],...COMMON},body:[]}, gothic:{name:'Gothic',density:2,top:-4,start:{stand:[2],halberd:[1,2.5],guard:[1],...COMMON},body:[['Halberd','halberd',0,1],['On shoulders','carry',0,1]]}};
+let avatar = 'silver', A, she, engine, D;
+/* An avatar is made when she is first needed and then kept */
+function cast(n){const c = CAST[n]; if (!c.she){Object.assign(c,AVATARS[n]); c.she = c.makeCharacter(); c.engine = c.makeEngine({box:BOX,density:c.density,ss:3,paint:c.PAINT,table:c.TABLE})} return c}
+function use(n){avatar = CAST[n] ? n : 'silver'; A = cast(avatar); ({she,engine,density:D} = A); if (engine){view.width = engine.w; view.height = engine.h} else $('tip').textContent = 'This browser cannot draw her, because it has no WebGL 2.'}
+use('silver');
+/* Poses of one avatar fit the other: what she does not know yet gets its resting value */
+const adapt = list => list.map(k => ({...k,pose:{...clone(A.pose()),...k.pose}})), faceOf = f => f==='shut'||A.MOODS[f] ? f : 'calm';
 /* A pose in the editor: feet turn with the body, all numbers are plain */
-function fromMove(n, T){const p = clone(she.settle(MOVES[n].at(T))), root = Mat.mul(Mat.move(p.x,p.y,p.z||0),Mat.yaw(p.yaw)); p.foot = p.foot.map(f => ({pitch:0,...f,local:true,at:Mat.unat(root,f.at),yaw:(f.yaw||0)-p.yaw})); p.yaw = wrapA(p.yaw); p.ringYaw = 0; p.z = 0; p.breath = 0; p.arm.forEach(a => {a.spread ??= .5; a.curl ??= .25; a.grip ??= 0}); return {pose:p,face:MOVES[n].shut ? 'shut' : MOVES[n].face||'calm',secs:.6}}
-const START = {stand:[2],clap:[.05,.625],dance:[.35,.7,1.1,1.45],pray:[0,1.4],float:[1.4,4.2],spin:[.8,1.6,3.5],turn:[.1,.65,1.05,1.9]};
+function fromMove(n, T){const p = clone(she.settle(A.MOVES[n].at(T))), root = Mat.mul(Mat.move(p.x,p.y,p.z||0),Mat.yaw(p.yaw)); p.foot = p.foot.map(f => ({pitch:0,...f,local:true,at:Mat.unat(root,f.at),yaw:(f.yaw||0)-p.yaw})); p.yaw = wrapA(p.yaw); p.ringYaw = 0; p.z = 0; p.breath = 0; if (p.past) p.past = []; delete p.blast; p.arm.forEach(a => {a.spread ??= .5; a.curl ??= .25; a.grip ??= 0}); return {pose:p,face:A.MOVES[n].shut ? 'shut' : A.MOVES[n].face||'calm',secs:.6}}
 let keys_ = [fromMove('stand',2)], at = 0, part = 'body', past = [], next = [], playing = false, clock = 0, awake = 3, last = 0, showDots = true, db = null, animId = null;
 const now = () => keys_[at], S = i => i ? 1 : -1;
 /* Parts: sliders as [name, path, from, to] */
@@ -69,16 +82,16 @@ const arm = i => [['Outwards',`arm.${i}.at.0`,-20,64],['Down',`arm.${i}.at.1`,16
 const PARTS = {body:['Whole body',[['Turn','yaw',-180,180],['Side','x',-40,40],['Height','y',-24,40],['Forwards','z',-40,40],['Ring','ring',0,1]]],head:['Head',[['Turn','head.0',-80,80],['Nod','head.1',-30,30],['Tilt','head.2',-30,30],['Eyes side','gaze.0',-1.1,1.1],['Eyes down','gaze.1',-.7,.8]]],chest:['Chest',[['Twist','twist',-45,45],['Bend','bow',-25,40],['Lean','waist',-30,30]]],hips:['Hips',[['Lean','hip',-25,25],['Twist','hipYaw',-35,35],['Knees','knee',-40,40]]],handL:['Left hand',arm(0)],handR:['Right hand',arm(1)],footL:['Left foot',foot(0)],footR:['Right foot',foot(1)]};
 const read = (o,p) => p.split('.').reduce((a,k) => a[k],o), write = (o,p,v) => {const k = p.split('.'), l = k.pop(); k.reduce((a,b) => a[b],o)[l] = v};
 const mirror = i => {if (!$('both').checked) return; const p = now().pose; if (part.startsWith('hand')) p.arm[1-i] = clone(p.arm[i]); if (part.startsWith('foot')){const f = clone(p.foot[i]); f.at[0] *= -1; f.yaw *= -1; p.foot[1-i] = f}};
-const mark = () => {past.push(JSON.stringify([keys_,at])); if (past.length>80) past.shift(); next = []; buttons()}, wake = (t=2.5) => {awake = Math.max(awake,t)};
-const jump = (from,to) => {if (!from.length) return; to.push(JSON.stringify([keys_,at])); [keys_,at] = JSON.parse(from.pop()); changed(true)}, buttons = () => {$('undo').disabled = !past.length; $('redo').disabled = !next.length; $('del').disabled = keys_.length<2; $('play').disabled = keys_.length<2; $('play').textContent = playing ? 'Stop' : 'Play'};
+const mark = () => {past.push(JSON.stringify([keys_,at,avatar])); if (past.length>80) past.shift(); next = []; buttons()}, wake = (t=2.5) => {awake = Math.max(awake,t)};
+const jump = (from,to) => {if (!from.length) return; to.push(JSON.stringify([keys_,at,avatar])); const [k,i,n] = JSON.parse(from.pop()); if (n!==avatar) dress(n); keys_ = k; at = i; changed(true)}, buttons = () => {$('undo').disabled = !past.length; $('redo').disabled = !next.length; $('del').disabled = keys_.length<2; $('play').disabled = keys_.length<2; $('play').textContent = playing ? 'Stop' : 'Play'};
 $('undo').onclick = () => jump(past,next); $('redo').onclick = () => jump(next,past);
 
 /* Drawing */
 const V_ = () => Mat.about(C,Mat.pitch(cam.pitch),Mat.yaw(cam.yaw)), g = view.getContext('2d'), h = dots.getContext('2d');
-const looks = f => f==='shut' ? {mood:0,blink:1} : {mood:MOODS[f].id,lid:MOODS[f].lid||0,blink:0};
+const looks = (f,M=A.MOODS) => f==='shut' ? {mood:0,blink:1} : {mood:(M[f]||M.calm).id,lid:M[f]?.lid||0,blink:0};
 let shown = null;
 function render(p, face, dt){if (!engine) return; shown = p; she.place(p,dt,clock); const v = V_(); g.clearRect(0,0,view.width,view.height);
-  const ring = []; for (let i=0;i<40;i++){const a = i/40*2*PI; ring.push(Mat.at(v,[p.x+34*cos(a),225,(p.z||0)+34*sin(a)]))} g.fillStyle = '#58459a'; g.beginPath(); ring.forEach(q => g.lineTo((q[0]-BOX[0])*1.5,(q[1]-BOX[1])*1.5)); g.fill();
+  const ring = []; for (let i=0;i<40;i++){const a = i/40*2*PI; ring.push(Mat.at(v,[p.x+34*cos(a),225,(p.z||0)+34*sin(a)]))} g.fillStyle = '#58459a'; g.beginPath(); ring.forEach(q => g.lineTo((q[0]-BOX[0])*D,(q[1]-BOX[1])*D)); g.fill();
   g.drawImage(engine.render(she.parts,{...looks(face),gaze:p.gaze,view:v,glow:[1,0,0,p.ring>.5 ? 1 : 0]}),0,0); handles()}
 const toScreen = w => {const q = Mat.at(V_(),w); return [(q[0]-cam.x)*cam.z+stage.clientWidth/2,(q[1]-cam.y)*cam.z+stage.clientHeight/2,q[2]]};
 let spots = [];
@@ -86,9 +99,9 @@ function handles(){const d = devicePixelRatio||1, W = stage.clientWidth, H = sta
   const b = she.bones, f = b.frames, add = (part,kind,i,w) => {const s = toScreen(w); spots.push({part,kind,i,x:s[0],y:s[1]})}; b.arms.forEach((a,i) => {add(i ? 'handR' : 'handL','elbow',i,a[1]); add(i ? 'handR' : 'handL','hand',i,a[2])}); b.legs.forEach((l,i) => add(i ? 'footR' : 'footL','foot',i,l[2])); add('head','head',0,Mat.at(f.head,[0,22,14])); add('chest','chest',0,Mat.at(f.chest,[0,79,12])); add('hips','hips',0,Mat.at(f.pelvis,[0,103,11])); add('body','body',0,[shown.x,225,shown.z||0]);
   h.lineWidth = 2; h.strokeStyle = '#ffffffb0'; const line = l => {h.beginPath(); l.forEach(w => {const s = toScreen(w); h.lineTo(s[0],s[1])}); h.stroke()}; b.arms.forEach(line); b.legs.forEach(line);
   for (const s of spots){const on = s.part===part, r = s.kind==='elbow' ? 6 : 9; h.beginPath(); h.arc(s.x,s.y,r,0,7); h.fillStyle = on ? '#f3c451' : '#fff'; h.fill(); h.strokeStyle = '#1d1412'; h.stroke()}}
-function place(){view.style.transform = `translate(${stage.clientWidth/2-(cam.x-BOX[0])*cam.z}px,${stage.clientHeight/2-(cam.y-BOX[1])*cam.z}px) scale(${cam.z/1.5})`; wake(.2)}
+function place(){view.style.transform = `translate(${stage.clientWidth/2-(cam.x-BOX[0])*cam.z}px,${stage.clientHeight/2-(cam.y-BOX[1])*cam.z}px) scale(${cam.z/D})`; wake(.2)}
 const fit = () => {cam.z = clamp(min(stage.clientWidth/150,(stage.clientHeight-90)/250),.6,8); cam.x = 0; cam.y = 110-22/cam.z; place()};
-function frame(ms){requestAnimationFrame(frame); if (ms-last<38||$('edit').hidden) return; const dt = min(.1,(ms-last)/1000); last = ms; if (playing){clock += dt; const total = keys_.reduce((a,k) => a+k.secs,0); let t = clock%total, i = 0; while (t>keys_[i].secs) t -= keys_[i++].secs; const a = keys_[i], b = keys_[(i+1)%keys_.length], k = step(t/a.secs,0,1), A = clone(a.pose), B = clone(b.pose); B.yaw = A.yaw+wrapA(B.yaw-A.yaw); render(mixPose(A,B,k),k<.5 ? a.face : b.face,dt); return}
+function frame(ms){requestAnimationFrame(frame); if (ms-last<38||$('edit').hidden) return; const dt = min(.1,(ms-last)/1000); last = ms; if (playing){clock += dt; const total = keys_.reduce((a,k) => a+k.secs,0); let t = clock%total, i = 0; while (t>keys_[i].secs) t -= keys_[i++].secs; const a = keys_[i], b = keys_[(i+1)%keys_.length], k = step(t/a.secs,0,1), P = clone(a.pose), Q = clone(b.pose); Q.yaw = P.yaw+wrapA(Q.yaw-P.yaw); render(A.mixPose(P,Q,k),k<.5 ? a.face : b.face,dt); return}
   if (awake<=0) return; awake -= dt; clock += dt; render(now().pose,now().face,dt)}
 
 /* Dragging: a dot moves its part in the plane of the screen; the background turns the view */
@@ -109,23 +122,27 @@ stage.addEventListener('wheel',e => {e.preventDefault(); cam.z = clamp(cam.z*(e.
 for (const [id,y] of [['front',0],['left',90],['behind',180]]) $(id).onclick = () => {cam.yaw = y; cam.pitch = 0; wake(.3)}; $('in').onclick = () => {cam.z = clamp(cam.z*1.25,.6,16); place()}; $('out').onclick = () => {cam.z = clamp(cam.z/1.25,.6,16); place()}; $('hide').onclick = () => {showDots = !showDots; $('hide').setAttribute('aria-pressed',!showDots); wake(.2)};
 
 /* Panel */
-const button = (box,text,f,name) => {const b = document.createElement('button'); b.textContent = text; b.onclick = f; if (name) b.dataset.name = name; $(box).append(b); return b}, press = (box,name) => {for (const b of $(box).children) b.setAttribute('aria-pressed',b.dataset.name===name)};
-for (const n in PARTS) button('parts',PARTS[n][0],() => choose(n),n); for (const n of [...Object.keys(MOODS),'shut']) button('faces',n==='shut' ? 'Eyes shut' : n[0].toUpperCase()+n.slice(1),() => {mark(); now().face = n; changed(true)},n);
-for (const n in START) button('starts',n[0].toUpperCase()+n.slice(1),() => {mark(); keys_ = START[n].map(t => fromMove(n,t)); at = 0; animId = null; $('name').value = ''; changed(true)});
+const button = (box,text,f,name) => {const b = document.createElement('button'); b.textContent = text; b.onclick = f; b.dataset.name = name||''; $(box).append(b); return b}, press = (box,name) => {for (const b of $(box).children) b.setAttribute('aria-pressed',b.dataset.name===name)};
+for (const n in PARTS) button('parts',PARTS[n][0],() => choose(n),n);
+/* Buttons that depend on the avatar, and the choice itself */
+function dress(n){use(n); $('faces').textContent = $('starts').textContent = ''; for (const n of [...Object.keys(A.MOODS),'shut']) button('faces',n==='shut' ? 'Eyes shut' : n[0].toUpperCase()+n.slice(1),() => {mark(); now().face = n; changed(true)},n);
+  for (const n in A.start) button('starts',n[0].toUpperCase()+n.slice(1),() => {mark(); keys_ = A.start[n].map(t => fromMove(n,t)); at = 0; animId = null; $('name').value = ''; changed(true)},n); press('avatars',avatar); shownPart = ''; place()}
+for (const n in CAST) button('avatars',CAST[n].name,() => {if (n===avatar) return; mark(); dress(n); keys_ = adapt(keys_); changed(true)},n).prepend(Object.assign(document.createElement('canvas'),{width:128,height:128}));
+function portrait(n){const c = cast(n), g = $('avatars').querySelector(`[data-name=${n}] canvas`).getContext('2d'); if (!c.engine) return; const p = c.she.settle(c.pose()), d = c.density; c.she.place(p,0,0); g.imageSmoothingEnabled = false; g.drawImage(c.engine.render(c.she.parts,{...looks('calm',c.MOODS),gaze:p.gaze}),(-32-BOX[0])*d,(c.top-BOX[1])*d,64*d,64*d,0,0,128,128); wake()}
 let shownPart = ''; function choose(n){part = n; sliders(); press('parts',n); $('partName').textContent = PARTS[n][0]; wake(.2)}
-function sliders(){const box = $('sliders'), list = PARTS[part][1], p = now().pose; if (shownPart!==part){shownPart = part; box.textContent = ''; for (const [name,path,a,b] of list){const l = document.createElement('label'), i = document.createElement('input'), o = document.createElement('output'); l.className = 's'; i.type = 'range'; i.min = a; i.max = b; i.step = b-a>10 ? 1 : .05; l.append(name,i,o); box.append(l); let fresh = true; i.oninput = () => {if (fresh){mark(); fresh = false} write(now().pose,path,+i.value); o.textContent = i.value; if (/\d/.test(path)) mirror(+path.split('.')[1]); wake()}; i.onchange = () => {fresh = true; changed()}}}
+function sliders(){const box = $('sliders'), list = part==='body' ? [...PARTS.body[1],...A.body] : PARTS[part][1], p = now().pose; if (shownPart!==part){shownPart = part; box.textContent = ''; for (const [name,path,a,b] of list){const l = document.createElement('label'), i = document.createElement('input'), o = document.createElement('output'); l.className = 's'; i.type = 'range'; i.min = a; i.max = b; i.step = b-a>10 ? 1 : .05; l.append(name,i,o); box.append(l); let fresh = true; i.oninput = () => {if (fresh){mark(); fresh = false} write(now().pose,path,+i.value); o.textContent = i.value; if (/\d/.test(path)) mirror(+path.split('.')[1]); wake()}; i.onchange = () => {fresh = true; changed()}}}
   list.forEach(([,path],k) => {const v = read(p,path)||0, [i,o] = box.children[k].querySelectorAll('input,output'); i.value = v; o.textContent = round(v*20)/20})}
-const thumb = (k,c) => {if (!engine) return; const yaw = cam.yaw, pitch = cam.pitch; she.place(k.pose,0,clock); c.width = 120; c.height = 168; c.getContext('2d').drawImage(engine.render(she.parts,{...looks(k.face),gaze:k.pose.gaze}),(k.pose.x+55)*1.5,-6,165,410,0,0,120,298*.565)};
+const thumb = (k,c) => {if (!engine) return; const yaw = cam.yaw, pitch = cam.pitch; she.place(k.pose,0,clock); c.width = 120; c.height = 168; c.getContext('2d').drawImage(engine.render(she.parts,{...looks(k.face),gaze:k.pose.gaze}),(k.pose.x+55)*D,-4*D,110*D,273*D,0,0,120,298*.565)};
 function strip(){const box = $('strip'); box.textContent = ''; keys_.forEach((k,i) => {const b = document.createElement('button'), c = document.createElement('canvas'); b.setAttribute('aria-label','Pose '+(i+1)); b.setAttribute('aria-pressed',i===at); b.onclick = () => {at = i; playing = false; changed(true)}; b.append(c); box.append(b); thumb(k,c)}); $('secs').value = now().secs; $('secsOut').textContent = now().secs+' s'}
-function changed(all){strip(); sliders(); press('faces',now().face); buttons(); wake(3); try {localStorage.setItem('studio-draft',JSON.stringify({keys_,at,name:$('name').value}))} catch {}}
+function changed(all){strip(); sliders(); press('faces',faceOf(now().face)); buttons(); wake(3); try {localStorage.setItem('studio-draft',JSON.stringify({avatar,keys_,at,name:$('name').value}))} catch {}}
 $('add').onclick = () => {mark(); playing = false; keys_.splice(at+1,0,clone(now())); at++; changed()}; $('del').onclick = () => {mark(); keys_.splice(at,1); at = min(at,keys_.length-1); playing = false; changed()}; $('play').onclick = () => {playing = !playing; clock = 0; buttons(); wake()}; $('secs').oninput = () => {now().secs = +$('secs').value; $('secsOut').textContent = now().secs+' s'}; $('secs').onchange = () => changed();
 
 /* Saving, notes and the state of the work */
-const doc = () => ({name:$('name').value.trim()||'Untitled',poses:clone(keys_),at:new Date().toISOString()}), say = t => {$('saveMsg').textContent = t};
+const doc = () => ({name:$('name').value.trim()||'Untitled',avatar,poses:clone(keys_),at:new Date().toISOString()}), say = t => {$('saveMsg').textContent = t};
 $('copy').onclick = async () => {const t = JSON.stringify(doc()); try {await navigator.clipboard.writeText(t); say('Copied. Paste it into the chat with Claude.')} catch {say('Copying was refused. Use Save for Claude.')}};
 $('save').onclick = async () => {if (!db) return say('Saving is not available here. Use Copy as text.'); animId ||= 'a'+Date.now().toString(36); say('Saving…'); try {await db.doc('animations/'+animId).set(doc()); say('Saved. Claude reads it in the next round.')} catch {say('Not saved. Try again, or use Copy as text.')}};
-let animations = {}; $('saved').onchange = () => {const a = animations[$('saved').value]; if (!a) return; mark(); keys_ = clone(a.poses); at = 0; animId = $('saved').value; $('name').value = a.name; changed(true)};
-$('send').onclick = async () => {const text = $('note').value.trim(); if (!text) return; if (!db) return say('Notes are not available here. Write it in the chat.'); $('send').disabled = true; try {await db.doc('notes/n'+Date.now().toString(36)).set({text,view:{...cam},pose:clone(now()),at:new Date().toISOString(),done:false,answer:''}); $('note').value = ''} catch {say('The note was not sent. Try again.')} $('send').disabled = false};
+let animations = {}; $('saved').onchange = () => {const a = animations[$('saved').value]; if (!a) return; mark(); dress(a.avatar||'silver'); keys_ = adapt(clone(a.poses)); at = 0; animId = $('saved').value; $('name').value = a.name; changed(true)};
+$('send').onclick = async () => {const text = $('note').value.trim(); if (!text) return; if (!db) return say('Notes are not available here. Write it in the chat.'); $('send').disabled = true; try {await db.doc('notes/n'+Date.now().toString(36)).set({text,avatar,view:{...cam},pose:clone(now()),at:new Date().toISOString(),done:false,answer:''}); $('note').value = ''} catch {say('The note was not sent. Try again.')} $('send').disabled = false};
 const item = (b,t) => {const l = document.createElement('li'), k = document.createElement('b'); k.textContent = b; l.append(k,t); return l};
 let on = true, known = false; const state = () => {$('stateText').textContent = known ? on ? 'The background work is on. A round starts about every hour.' : 'The background work is stopped. Nothing changes until you start it again.' : 'The state cannot be read here.'; $('toggle').textContent = on ? 'Stop the work' : 'Start the work'; $('toggle').disabled = !known};
 $('toggle').onclick = async () => {$('toggle').disabled = true; try {await db.doc('control/work').set({on:!on,at:new Date().toISOString()})} catch {$('stateText').textContent = 'That did not work. Try again, or write "stop" in the chat.'} $('toggle').disabled = false};
@@ -135,9 +152,9 @@ $('toggle').onclick = async () => {$('toggle').disabled = true; try {await db.do
   db.collection('notes').onSnapshot(s => {const l = s.docs.map(d => d.data()).sort((a,b) => String(b.at).localeCompare(String(a.at))); $('notes').textContent = ''; for (const n of l.slice(0,12)) $('notes').append(item(n.done ? 'Done' : 'Waiting for the next round',String(n.text)+(n.answer ? ' Claude: '+n.answer : '')))})})();
 fetch('rounds.json').then(r => r.json()).then(list => {const box = $('rounds'); if (!list.length) box.append(Object.assign(document.createElement('p'),{className:'small',textContent:'The first round has not finished yet.'})); for (const r of [...list].reverse()){const d = document.createElement('div'); d.className = 'round'; const p = (t,c) => {const e = document.createElement('p'); e.textContent = t; if (c) e.className = c; return e}, h = document.createElement('h2'); h.textContent = r.title; d.append(h,p(r.when+(r.score!=null ? ' · '+r.score+' of 10 points' : '')+(r.kept===false ? ' · not kept' : ''),'small'),p(r.text)); for (const f of r.pictures||[]){const i = new Image(); i.src = f.file; i.alt = f.alt; i.loading = 'lazy'; d.append(i,p(f.alt,'small'))} box.append(d)}}).catch(() => {$('rounds').textContent = 'The list of rounds could not be loaded.'});
 const tab = w => {$('edit').hidden = w; $('work').hidden = !w; $('tabEdit').setAttribute('aria-pressed',!w); $('tabWork').setAttribute('aria-pressed',w); if (!w) wake()}; $('tabEdit').onclick = () => tab(false); $('tabWork').onclick = () => tab(true);
-const boot = d => {try {d ||= JSON.parse(localStorage.getItem('studio-draft'))} catch {} if (d?.keys_?.[0]?.pose?.arm){keys_ = d.keys_; at = min(d.at||0,keys_.length-1); $('name').value = d.name||''; if (d.note) $('note').value = d.note} choose('body'); changed(true); new ResizeObserver(fit).observe(stage); requestAnimationFrame(frame)};
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({keys_,at,name:$('name').value,note:$('note').value})); hot?.ready ? hot.ready(boot) : boot(hot?.data);
-window.studio = {get keys(){return keys_},get spots(){return spots},cam,she};
+const boot = d => {try {d ||= JSON.parse(localStorage.getItem('studio-draft'))} catch {} dress(d?.avatar||'silver'); if (d?.keys_?.[0]?.pose?.arm){keys_ = adapt(d.keys_); at = min(d.at||0,keys_.length-1); $('name').value = d.name||''; if (d.note) $('note').value = d.note} choose('body'); changed(true); new ResizeObserver(fit).observe(stage); requestAnimationFrame(frame); portrait(avatar); setTimeout(() => {for (const n in CAST) if (n!==avatar) portrait(n)},400)};
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({avatar,keys_,at,name:$('name').value,note:$('note').value})); hot?.ready ? hot.ready(boot) : boot(hot?.data);
+window.studio = {get keys(){return keys_},get spots(){return spots},get avatar(){return avatar},get she(){return she},cam};
 }
 </script>
 </body>
