@@ -18,7 +18,7 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
 1. Done in round 53 (round 52 judged, upper body rebuilt).
 2. Done in round 54 for `clap`, `dance`, `float`, `spin`, `pray`; what is left is in issues 15 to 18.
 3. Done in round 55 for `calm` and `fierce`; what is left is in issues 19 to 21.
-4. Tails: uneven ends, loose strands, clear large locks (issue 1).
+4. Done in round 56; what is left is in issues 23 to 25.
 5. Clothes: cut and light of dress, sleeves and split skirt; leather and steel that read as such.
 6. Then the worst issue on the list, every time.
 
@@ -34,7 +34,7 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
 - Round 7 (move `turn`, heels, hair and cloth at speed): kept, 5.7 against 5.5. The higher heel, sole edge and wider veil came after the judging; the turn itself was not judged yet.
 - Round 8 (tails, fringe): kept, 6.3 against 5.5. The judge had only the text above, not the videos. Ten locks per tail (five large) in flat tones, no stripes; flicker 1.3% (was 2.2%). After the judging the tail shadow became lighter (#908c90) and the tails narrower across; not judged yet.
 - **Round 51** (numbers now run on with the gothic rounds), everything rebuilt with what the gothic avatar taught: engine, face with profile, legs, boots, hands, stand, follow and turn come from `gothic/`; hair, clothes and colours from the first drawing. Kept: closeness 7 against 4, quality 6.5 against 5, obvious at first glance. Parts: tails 6.5 (4), face front 6.5 (6), face turned 6 (4), stance 7 (3), legs and boots 6.5 (5), dress and veil 6.5 (6), motion 6.5 (4.5). After the judging, not judged: boot tops, thigh band, sleeves, smaller smile, strands, darker black, choker. The list of round 9 is replaced by this one:
-  1. Tails smoother than in the first drawing: 8 to 10 ends of uneven length, 2 to 3 loose dark outer strands (tries 1/5: lines in the lower half).
+  1. Solved in round 56.
   2. Hands vanish behind the tails: `turn` 4.25, 4.97, 5.17 (tries 0/5).
   3. `turn` 4.05: both forearms thrust forward like carrying a tray (tries 0/5).
   4. `stand` 2 at 90: the dark inside of the skirt shows below the back hem (tries 0/5).
@@ -61,8 +61,14 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
   20. `fierce` mouth at 30 to 60 degrees is still a dark red wedge, from the front and the side a line: make it a line there too (tries 0/5).
   21. `smile`, `surprised`, `sad` and `sleepy` still have the old round eyes and look like another person beside `calm` (tries 0/5).
   22. Legs, the weakest part of the whole figure for the judge: thighs and shins are plain tubes without knee or calf, feet stiff and parallel in `turn` 4.25 and 5.5 (tries 0/5).
+- **Round 56**, tails (only `BUNDLE`, the lock radius and the tail paint in `character.js`): seven big blades per tail with pointed, uneven ends and a hook each, two thicker strands, one light, one parting and one shaded edge per lock. First try lost 6.5 to 7 in quality (wide flat bands, looked like bat wings), second kept, a moderate win from the hair only: hair 7 against 5.5, quality 7 against 6.5, attitude 7 against 6.5, motion 7 against 6.5; face 7.5, clothes 7, legs 6.5, stance 7 unchanged. After the judging, not judged: wire-like outer strand shorter and thicker, second groove on the pale locks, less dark on the others. All checks fine. New issues:
+  23. The two tails still differ in tone, `stand` 2 at 0 and 180, `turn` 4.25: darkest tone at most 15% of the far tail (tries 0/5).
+  24. Tail tips in `turn` 4.97 end in a stiff fork: ends 0.15 H apart in length (tries 0/5).
+  25. Tails from the side, `stand` 2 at 90: many narrow parallel locks; 3 to 4 bands 0.12 to 0.15 H wide (tries 0/5).
+  26. Torso from the front is one black mass, `stand` 2, `clap` 2.4, `pray` 2: lighter rim 0.02 H along sleeve top and veil edge, one fold plane 0.1 H wide per sleeve (tries 0/5). Goes with 12 and task 5.
+  27. Boots too thin for heavy boots, `stand` 2 at 90, `turn` 4.05: shaft 0.08 H and sole 0.04 H wider, one calf shadow (tries 0/5). Goes with 22.
 - Older ideas, only if they raise quality: cloth: base #17161b, shadow #0e0d11, folds #232126, short lights #423b3f on 5 to 8%; at full speed veil 2.2 H wide with the hem 0.4 H higher and two pointed corners; skirt hem 1.35 of the hip from the side with a small kick at the back, wavy in a turn; slits 0.2 to 0.25 H.
 - Then: boots, two boots side by side melt into one shape (dark line between them), squarer toe; earrings with #8a5a14 shadow; dance pose less even (near hand on the hip edge, far hand mostly hidden, hips 0.12 H sideways); cross hidden cleanly in the prayer.
 - Waiting for the user's answer, do not build: the round gold stand from the third video (without the name on it).
 - Stopped after 5 tries: none.
-- Dropped ideas: oval kneecap light (looks like a doll joint); wide veil panels in front of the arms (look like a poncho); widely spread fingers on the hips; stiff hair in every move (springy, spoils standing and dance)
+- Dropped ideas: oval kneecap light (looks like a doll joint); wide veil panels in front of the arms (look like a poncho); widely spread fingers on the hips; stiff hair in every move (springy, spoils standing and dance); tails as few wide flat bands with scalloped ends (look like bat wings)

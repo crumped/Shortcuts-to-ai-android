@@ -126,9 +126,9 @@ vec2 b = vec2(x+.016*(y-108.)*(y-108.)*.5,y), c = vec2(x-.016*(y-108.)*(y-108.)*
   if (f>-.1&&v>.3){float q = a-.1+.1*sin(v*4.+seed), w = .16*(v-.3); if (abs(q-.4)<w||abs(q+.35)<w) t = 0.; else if (abs(q-.4-w*1.5)<w*.5||abs(q+.35-w*1.5)<w*.5) t = .4;} if (abs(a)>.86&&f>-.5) t = .8; else if (v>.97) t = .4;
 } else if (kind==${KIND.tail}){ mat = HAIR; float a = cos(radians(u)), k = seed*7.3;                                                 // seed is the tone of the lock, the same in both tails
   t = seed; if (l<-.25) t -= .17; if (v<.07) t -= .34; else if (v<.12) t -= .17;
-  if (seed>.6&&v>.2&&v<.6&&abs(a+.25-.3*sin(v*6.+k))<.34*sin((v-.2)*7.85)) t = .97;                                                    // one light, closed at both ends
-  if (abs(a-.45+.25*sin(v*5.+k))<.11*smoothstep(.1,.3,v)*smoothstep(.92,.6,v)) t -= .34;
-  if (abs(a+.5-.3*sin(v*4.+k*2.))<.1*smoothstep(.3,.5,v)*smoothstep(.95,.7,v)||abs(a+.02-.22*sin(v*6.-k))<.075*smoothstep(.38,.55,v)*smoothstep(.9,.68,v)) t -= .34;      // strands in the lower half
+  if (seed>.6&&v>.16&&v<.66&&abs(a+.25-.3*sin(v*6.+k))<.5*sin((v-.16)*6.28)) t = .97;                                                 // one light, closed at both ends
+  if (a>1.05-.45*smoothstep(.1,.45,v)+.12*sin(v*4.+k)) t -= .17; if (seed>.6&&abs(a+.62-.15*sin(v*5.+k))<.07*smoothstep(.22,.4,v)*smoothstep(.95,.7,v)) t -= .34; if (seed>.6&&a>1.1-.24*smoothstep(.2,.5,v)) t -= .17;                                                                             // the shaded edge of the blade, so each lock stands clear of the next
+  if (abs(a-.2+.25*sin(v*5.+k))<.085*smoothstep(.16,.36,v)*smoothstep(.95,.7,v)) t -= .34;                                             // one parting that runs toward the tip
 } else if (kind==${KIND.tights}){ mat = TIGHTS; float a = cos(radians(u)), f = -sin(radians(u)), k = v-.5;                                      // a: across the leg, f: 1 on its front; the knee is at v = .5
   t = l>-.12 ? .6 : l>-.6 ? .4 : .2;
   if (v<.47&&abs(a+.42-.5*(v-.4))<.15*smoothstep(.485,.38,v)*smoothstep(.2,.34,v)||k>.045&&abs(a+.36+.5*(k-.1))<.2*smoothstep(.045,.11,k)*smoothstep(.36,.2,k)) t = f>-.2 ? .8 : t; if (f<-.2&&k>.04&&abs(a-.4+.6*(k-.1))<.17*smoothstep(.045,.11,k)*smoothstep(.32,.17,k)) t = .8;   // one long light, broken at the knee
@@ -165,7 +165,8 @@ function makeCharacter(){
   coat.forEach(q => {q.cloth = put(new Shape(20,25,KIND.coat))});
   const chains = [0,1].map(() => put(new Shape(16,5,KIND.chain)));
   /* Hair tails: a bundle of locks each: [round the head, away from the head, thickness, length, tone]. The last one is a stray strand */
-  const BUNDLE = [[.1,.05,.6,.82,.5],[-.45,.62,.44,.95,.84],[.45,-.55,.44,.86,.5],[.62,.45,.42,1,.84],[-.68,-.12,.42,.9,.67],[-.1,-.95,.34,.77,.34],[.15,1.02,.3,.9,.67],[-.3,1.3,.1,.97,.67],[.35,-1.2,.09,.88,.5]];
+  /* ... and the hook of its end: outward (+) or inward (-), in units. Few big blades of clearly uneven length, dark ones under light ones */
+  const BUNDLE = [[.05,0,.62,.76,.5,-3],[-.72,.5,.42,1,.84,7],[.55,-.6,.44,.84,.5,-8],[.82,.42,.4,.86,.84,3],[-.85,-.3,.42,.9,.67,-8],[-.05,-.95,.4,.7,.34,-8],[.05,.95,.4,.93,.84,5],[-.35,1.05,.32,.7,.67,5],[.5,-1.1,.2,.88,.5,-11]];
   const TONE = BUNDLE.map(b => b[4]), tails = [-1,1].map(s => ({s,nodes:null,locks:BUNDLE.map((b,i) => put(new Shape(30,13,KIND.tail,TONE[i])))}));
   /* Hand: x across the palm, y to the fingertips, z out of the palm. Fingers: index, middle, ring, little, then the thumb */
   const palmShape = () => {const s = tube(new Shape(12,13,KIND.hand),along([[0,-1,0],[0,1,0],[0,3.4,0],[0,5.6,0],[0,7.2,0]],12),along([[1.7],[2],[3],[3.5],[2.9]],12).map(q => q[0]),[1,0,0],along([[1.5],[1.5],[1.5],[1.2],[.7]],12).map(q => q[0])); s.fixed = true; return s};
@@ -257,9 +258,9 @@ function makeCharacter(){
       let pts = q.nodes.map(a => a.p); for (let k=0;k<2;k++) pts = pts.map((p,i) => i<2||i>n-2 ? p : V.add(V.mul(p,.5),V.mul(V.add(pts[i-1],pts[i+1]),.25))); const c = Mat.at(head,[0,42,-2]);
       /* across: round the head; away: square to the way the tail runs, so it also fans out when it flies sideways */
       const T = pts.map((p,i) => V.unit(V.sub(pts[min(n-1,i+1)],pts[max(0,i-1)])));
-      q.locks.forEach((s,j) => {const [ox,oz,th,len] = BUNDLE[j], sp = [], rr = []; for (let i=0;i<n;i++){const p = pts[i], out = V.unit([p[0]-c[0],0,p[2]-c[2]]), across = [-q.s*out[2],0,q.s*out[0]], w = V.cross(across,T[i]), away = V.unit(V.dot(w,out)<0 ? V.mul(w,-1) : w), open = step(i,0,3.2), fan = step(i,4.5,9), W = THICK[i]*(1-.2*speed), sway = i*.12*sin(t*2+j*1.7+i*.5);
-          sp.push(V.add(p,V.add(V.mul(across,ox*W*open*(.6+.34*fan)+sway),V.mul(away,oz*W*open*(.62+.38*fan)+fan*(2.6*sin(j*2.3)+3.2*(i>7 ? i-7 : 0)*sin(j*1.9))+sway*.6)))); rr.push([W*(1-(1-th)*open)*(1-.3*open)])}
-        const f = curve(sp.map((p,i) => [i,...p])), g = curve(rr.map((p,i) => [i,...p])), P2 = [], R2 = []; for (let i=0;i<30;i++){const u = i/29; P2.push(f(u*len*(n-1))); R2.push(max(j>6 ? .6 : .95,g(u*len*(n-1))[0]*(1-clamp((u-.5-.06*(j%3))/(.5-.06*(j%3)))**2.5)))} tube(s,P2,R2,[c[2]-pts[4][2],0,pts[4][0]-c[0]],1.2)})});
+      q.locks.forEach((s,j) => {const [ox,oz,th,len,,hook] = BUNDLE[j], sp = [], rr = []; for (let i=0;i<n;i++){const p = pts[i], out = V.unit([p[0]-c[0],0,p[2]-c[2]]), across = [-q.s*out[2],0,q.s*out[0]], w = V.cross(across,T[i]), away = V.unit(V.dot(w,out)<0 ? V.mul(w,-1) : w), open = step(i,0,3.2), fan = step(i,4.5,9), W = THICK[i]*(1-.2*speed), sway = i*.12*sin(t*2+j*1.7+i*.5);
+          sp.push(V.add(p,V.add(V.mul(across,ox*W*open*(.6+.34*fan)+sway),V.mul(away,oz*W*open*(.62+.38*fan)+hook*clamp((i/(n-1)/len-.5)/.5,0,1.1)**2.2*(1-.5*speed)+sway*.6)))); rr.push([W*(1-(1-th)*open)*(1-.3*open)])}
+        const f = curve(sp.map((p,i) => [i,...p])), g = curve(rr.map((p,i) => [i,...p])), P2 = [], R2 = []; for (let i=0;i<30;i++){const u = i/29; P2.push(f(u*len*(n-1))); R2.push(max(j>6 ? .6 : .95,g(u*len*(n-1))[0]*(1-clamp((u-.5)/.5)**2.4)*(1+.22*sin(PI*clamp((u-.25)/.6)))))} tube(s,P2,R2,[c[2]-pts[4][2],0,pts[4][0]-c[0]],1.2)})});
     const big = P.ring; ring.on = big>.05; ring.matrix = Mat.mul(Mat.move(0,P.y*.6+70*(1-big),-75),Mat.mul(Mat.yaw(P.ringYaw),[big,0,0,0, 0,big,0,0, 0,0,big,0]));
     bones = {arms:arms.map(a => a.now),legs:legs.map(l => l.now),spine:[Mat.at(pelvis,[0,104,0]),Mat.at(chest,[0,92.3,0]),Mat.at(chest,[0,60,-2]),Mat.at(skull,[0,18,-2])],tails:tails.map(q => q.nodes.map(a => a.p)),frames:{root:ground,pelvis,chest,head:skull}};
   }
