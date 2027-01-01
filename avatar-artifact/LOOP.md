@@ -12,7 +12,7 @@ On 1 January 2027 the owner paused the gothic avatar, chose the silver-haired nu
 - The judge compares before with after on **quality and attitude**, not on closeness to an old picture (see Direction in `SILVER.md`).
 - "The two pages" are the studio (`avatar-silver.js`) and "Pixel avatar, new way".
 
-Last round: 52. Where the gothic avatar stopped: round 50, phase 11 of `gothic/PLAN.md`, second and last round open.
+Last round: 53. Where the gothic avatar stopped: round 50, phase 11 of `gothic/PLAN.md`, second and last round open.
 
 ## Start in a new chat
 

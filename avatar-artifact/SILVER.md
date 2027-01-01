@@ -15,7 +15,7 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
 
 ## Tasks, in order
 
-1. Judge round 52 against round 51 (commit 6971d74) and fix what the judge names first.
+1. Done in round 53 (round 52 judged, upper body rebuilt).
 2. Attitude in the moves: `dance` (sharper, stronger hits), `clap` (slow and mocking), `float` and `spin` (power, not ballet), the calm stand.
 3. Face: sharper eyes with a longer wing, visible angled brows, stronger smirk; all angles.
 4. Tails: uneven ends, loose strands, clear large locks (issue 1).
@@ -40,11 +40,17 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
   4. `stand` 2 at 90: the dark inside of the skirt shows below the back hem (tries 0/5).
   5. Chin a little pointed, 2 px wider (tries 0/5).
   6. `follow`, finger at the floor: the lit planes of the dress look patchy over the bent thighs (tries 0/5).
-- **Round 52**, new direction: long split skirt behind her with red lining and steel edge, buckle belt and studded belt, fingerless gloves, straps and buckles on both thighs, buckles and steel toes on the boots, hand on the hip, chin down, smirk, `fierce` face back (also in `dance`, `spin`, `turn`). Checks fine. **Not judged yet.** New issues:
+- **Round 52**, new direction: long split skirt behind her with red lining and steel edge, buckle belt and studded belt, fingerless gloves, straps and buckles on both thighs, buckles and steel toes on the boots, hand on the hip, chin down, smirk, `fierce` face back (also in `dance`, `spin`, `turn`). Checks fine. Judged in round 53: wins over round 51 at first glance, quality 7 against 6, attitude 7 against 4. New issues:
   7. Back of the long skirt: thin broken dark line down the middle, `stand` 2 at 180 and `turn` 4.97 (tries 1/5: overlap of 5 degrees).
   8. `clap`, `float` and `pray` still look sweet (tries 0/5).
   9. `stand` 2 at 180 and 90: long skirt stiff, one even bell (tries 0/5).
   Issue 4 is covered by the long skirt.
+- **Round 53**, upper body (the judge's first fault: one black mass): red leather corset with seams and steel clasps, chest straps with buckles, sleeves with steel rim and red lining, plum-black tights instead of brown. Kept, obvious at first glance: quality 7 against 6, attitude 7 against 5.5, clothes 7.5 against 5, legs 7.5 against 5.5; face 6.5, hair 7, stance 6.5, motion 6.5 unchanged. After the judging, not judged: lining darker inside, steel rim all round. All checks fine. New issues:
+  10. Face too sweet and wide-eyed, `stand` 2 and `clap` 1.9: upper lids 2 px lower with a flat 2 px lash line, inner brow ends 1 to 2 px down, one mouth corner 2 px up; in `clap` closed smirk, no blush, chin 0.04 H down (tries 0/5). Judges of both comparisons named it second.
+  11. `clap`, `pray`: legs are parallel posts; hips 0.12 H over one leg, other knee bent, free foot turned out (tries 0/5). Goes with issue 8.
+  12. Back is one black mass, `stand` 2 at 180, `turn` 4.25 to 5.09: steel hem on the veil, 3 to 4 fold lights #3a3b46 0.04 H wide, red lacing or strap at the waist (tries 0/5). Goes with issues 7 and 9.
+  13. Hip chain shows through the cuff: `clap` 1.9, `pray` 2, `turn` 3.88 (tries 0/5).
+  14. Cuffs in `clap` 2.4 and `pray` 2 end in two loose hooks, and the opening is large in `clap` 1.9 (0.6 H wide; wanted 0.35 H); the sleeve shape, not the paint (tries 0/5).
 - Older ideas, only if they raise quality: cloth: base #17161b, shadow #0e0d11, folds #232126, short lights #423b3f on 5 to 8%; at full speed veil 2.2 H wide with the hem 0.4 H higher and two pointed corners; skirt hem 1.35 of the hip from the side with a small kick at the back, wavy in a turn; slits 0.2 to 0.25 H.
 - Then: boots, two boots side by side melt into one shape (dark line between them), squarer toe; earrings with #8a5a14 shadow; dance pose less even (near hand on the hip edge, far hand mostly hidden, hips 0.12 H sideways); cross hidden cleanly in the prayer.
 - Waiting for the user's answer, do not build: the round gold stand from the third video (without the name on it).

@@ -99,19 +99,22 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
     if (z>c-1.4&&y<62.) t = l>0. ? .6 : .4; if (y>99.) t = max(t,.4); }
 } else if (kind==${KIND.body}){ bool front = z>0.; if (y>147.-1.1*strands(u/14.) || front && abs(abs(x)-13.5)<(y-137.)*.15) discard; if (back) {t = 0.;} else {
     bool skin = front&&y>63.1&&y<71.9-.038*x*x&&abs(x)<11.4; if (front&&!skin&&y>63.4&&y<73.1-.036*x*x&&abs(x)<12.6) {mat = WHITE; t = l>-.1 ? 1. : 0.;} else if (skin){mat = SKIN; t = y<65.2 ? .42 : y<66.2 ? .62 : l<.1 ? .6 : l<.45 ? .8 : 1.; if (y>66.&&abs(abs(x)-2.2-(y-66.)*.9)<.42&&y<69.4) t = .6;}
-    else {t = y<63.2 ? .2 : cloth(l); vec2 p = vec2(x,y); float a = abs(x), q = 0.;
+    else {t = y<63.2 ? .2 : front&&y<84. ? (l>.5 ? .6 : l>.05 ? .4 : .2) : cloth(l); vec2 p = vec2(x,y); float a = abs(x), q = 0.;
       if (front){ float under = 82.6+.05*pow(a-7.,2.); if (y>under&&y<under+3.4&&a<14.) t = .2; if (pow((a-6.+(x<0. ? -1.2 : 1.2))/3.,2.)+pow((y-76.)/1.3,2.)<1.) t = .8;                     // bust: shadow below, light above
         q += fold(p,vec2(-14.,88.),vec2(1.,95.),2.6)+fold(p,vec2(13.,92.),vec2(-1.,100.),2.6)+fold(p,vec2(-15.,100.),vec2(3.,104.),2.4)+fold(p,vec2(17.,106.),vec2(1.,111.),2.8);
 vec2 b = vec2(x+.016*(y-108.)*(y-108.)*.5,y), c = vec2(x-.016*(y-108.)*(y-108.)*.5,y);                       // skirt: long curved folds from the hips
         q += fold(b,vec2(-15.,108.),vec2(2.,139.),2.6)+fold(b,vec2(-5.,107.),vec2(9.,130.),2.)+fold(c,vec2(17.,112.),vec2(2.,141.),2.8); if (abs(abs(abs(x)-13.5)-(y-137.)*.15)<.8&&y>137.) q = -1.;
       } else if (y>96.) q = pleat(mod(u+4.*sin(y*.07),34.)-17.,(y-96.)*.24);
       if (q<0.) t = max(t-.22,.2); else if (q>0.) t = min(t+.2,.8); if (y>143.8&&y<144.9) t = .6;
+    float top = 83.6+(front ? .035*(a-6.)*(a-6.)-1.6*smoothstep(3.,0.,a) : 1.);                                                            // red leather corset from under the bust to the belt: seams, a lit side, steel clasps; straps over the chest
+    if (y>top&&y<99.5){mat = WINE; t = l>.55 ? .8 : l>.12 ? .6 : l>-.25 ? .4 : .2; float k = (y-top)/16.; if (y<top+1.3) {mat = BOOT; t = .8;} else if (front){if (abs(a-5.6+1.6*k)<.45) t = .1; if (a<1.5) {mat = BOOT; t = .3; if (abs(mod(y-85.2,3.6)-1.2)<.75) {mat = STEEL; t = x<.2 ? 1. : .6;}}} else if (abs(mod(u+15.,30.)-15.)<2.) t = .1;}
+    else if (y<=top&&y>70.){float s = a-9.2-.16*(y-76.); if (abs(s)<1.25) {mat = BOOT; t = s*sign(x)<-.3 ? .85 : .5; if (front&&abs(y-74.6)<1.5) {mat = STEEL; t = abs(y-74.6)<.6&&abs(s)<.6 ? .1 : .8;}}}
     float b1 = y-99.-.10*x, b2 = y-107.+.26*x; bool hole = false; if (abs(b2)<1.9) {mat = BOOT; t = b2<-.9 ? .8 : .5; if (front&&abs(mod(x+2.,5.)-2.5)<.7&&abs(b2)<.7) {mat = STEEL; t = .75;}} if (abs(b1)<2.5) {mat = BOOT; t = b1<-1.3 ? .8 : .5;}
     if (front&&abs(x+1.)<3.4&&abs(b1)<3.2) {if (abs(x+1.)>2.1||abs(b1)>1.9) {mat = STEEL; t = b1<0. ? 1. : .6;} else {mat = BOOT; t = .1;}}
     if (front&&(abs(x)<.6&&y>73.4&&y<78.6||abs(x)<1.7&&y>74.8&&y<76.1)){mat = GOLD; t = .8;} } }
-} else if (kind==${KIND.sleeve}){ if (back) t = v>.93 ? .4 : abs(mod(u+20.*v,52.)-26.)<13.*v ? .2 : .0; else { t = cloth(l); float k = max(0.,v-.5);                                                    // folds fan out from the elbow to the cuff
+} else if (kind==${KIND.sleeve}){ if (back) {t = .0; if (v>.6) {float k = abs(mod(u+20.*v,52.)-26.); if (v>.955) {mat = STEEL; t = .5;} else {mat = RED; t = v<.83+.03*sin(radians(u*3.)) || k<9. ? .1 : .4;}}} else { t = cloth(l); float k = max(0.,v-.5);                                                    // folds fan out from the elbow to the cuff
     float q = pleat(mod(u+k*110.+seed*20.,72.)-36.,k*46.); if (v<.5&&v>.12) q = pleat(mod(u+v*300.,120.)-60.,13.*sin((v-.12)*8.2)); if (abs(v-.5-.035*sin(radians(u*2.+40.)))<.014) q = -1.;
-    if (q<0.) t = max(t-.22,.2); else if (q>0.) t = min(t+.2,.8); if (v>.955) t = l>-.2 ? .6 : .4; }
+    if (q<0.) t = max(t-.22,.2); else if (q>0.) t = min(t+.2,.8); if (v>.95) {mat = STEEL; t = l>.1 ? .5 : .25;} else if (v>.9) t = .1; }
 } else if (kind==${KIND.arm} || kind==${KIND.hand}){ mat = SKIN; t = l<-.2 ? .42 : l<.15 ? .62 : l<.4 ? .8 : 1.;
   if (kind==${KIND.hand}&&(abs(seed)<.5||abs(seed)<4.5&&v<.34||abs(seed)>4.5&&v<.4)) {mat = BOOT; t = l>.35 ? .6 : l>-.2 ? .4 : .2;}
   if (kind==${KIND.hand}&&abs(seed)>.5&&abs(seed)<4.5&&v>.2&&abs(n.z)<.88){float c = cos(radians(u))*sign(seed); if (c<-.45&&abs(seed)<3.5||c>.45&&abs(seed)>1.5) t = .1;}                                  // the line between two fingers
