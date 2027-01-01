@@ -34,9 +34,9 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 10. NEXT: long hair, its outline, first round
+### 10. NEXT: long hair, its outline, second and last round
 
-Read the owner's notes first. Without an answer: the long hair as one shape, standing from behind (round 44 below: a stiff column) and at speed (round 42 below: sharp shoulder, like a cape). The bow must stay as readable as it is now.
+Read the owner's notes first. Without an answer: the rest of round 45 below, above all the blunt strand, the red specks and how bow and hair lie on each other at speed (the judge's weakest part). Look at it moving, in steps of 0.05 s. Then close the phase and choose the next from what the judge calls the weakest part.
 
 ### Closed
 
@@ -154,3 +154,8 @@ Read the owner's notes first. Without an answer: the long hair as one shape, sta
 - Left (tries 0/5 each unless noted): hair from behind a stiff column (`stand` 2 at 180; tries 1/5: ends wider; give the outer locks a curve, keep 35 px of each loop free); no knot, so from behind two separate pieces (`stand` 2 at 135, 180; a strand of 6 to 8 px over the start of the loop); loop a narrow leaf (`stand` 2 at -135; 10 to 15 px wider, it passes edge-on while it folds); far loop missing (`stand` 2 at 135; 10 to 15 px at the left hair edge); left hair edge a straight vertical line (`turn` 4.97; 8 to 12 px outwards); bow a lone red shard (`turn` 5.09; 10 to 15 px more).
 - Solved from round 43: bow standing not readable; red fleck at 130. Still open from there: hair strand across the bow (`turn` 4.05), rear skirt spike, bow and ruffle one red mass.
 - Not looked at: a real phone; the gathering of the hair was seen only as still pictures 0.1 s apart, not moving.
+- 1 January 2027, round 45, phase 10 first round, **kept**: standing, the long hair falls in one soft S and its ends fan out (`sway`, works in the picture: seen from behind, left and right are swapped against the model); at speed it leaves the back in one long sweep (`low` and the lift in `trail` reach further down), and the near bow loop lies on it in turns too (`before`). Judge, names hidden: won, slight at first glance (front unchanged), clear from behind and in turns; whole figure 7.5 against 7; hair standing 8 (6), at speed 7 (5), believable 6.5 (5.5), bow standing 7.5 (7.5), bow at speed 6 (6.5), silhouette 7.5 (6.5), attack 7.5 (7.5).
+- Correction after the judging, checked but not judged again: far loop lower and smaller at speed (its red pierced the hair in `turn` 4.1, 4.5, 5.1, `spin` 2.6; gone in the pictures), ends fan out a quarter less.
+- Left (tries 0/5 each unless noted): strand ends blunt, about 20 px wide, over the red bow tail (`turn` 5.25, left; 25 px longer, to a point; perhaps a front lock or cut by the skirt); two red specks in the hair at mid-back (`turn` 4.2; close the gap between the strands); right outer strand still stands off as a lone spike (`halberd` 2 at 180; tries 1/5: fan smaller; 15 px further in); back still fairly straight at the left edge (`stand` 2 at 180); hair smooth and broad over the shoulders in `turn` 4.2 and 4.97, like a cloak.
+- Solved: stiff column from behind; sharp shoulder at speed (rounds 42 and 44). Still open from round 44: no knot, loop a narrow leaf at -135, far loop missing at 135, and the rest listed in 43.
+- Not looked at: a real phone; the hair moving, only stills 0.05 to 0.15 s apart.
