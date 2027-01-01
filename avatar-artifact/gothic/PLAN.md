@@ -34,12 +34,13 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 7. More attack, and scene: NEXT
+### 8. NEXT: the owner was asked what comes next (round 40)
 
-`twirl` (37), `land` (38) and the scene (39: `scene.js`, all numbers in `SCENE`) are done. One last round for this phase, then close it: the weight of the blow (splinters, smear, crack) and the worst lines left in `twirl` and `land`, see Rounds, 37 to 39. Then ask the owner in the report what comes next; until there is an answer, take the judge's weakest part of the whole figure.
+Read the owner's notes first. Until there is an answer, take the judge's weakest part of the whole figure: the mane at speed, one heavy mass with a smooth outer edge (`turn` 4, `spin` 2.2, `slash` 1.5; see Rounds, 36, tries 1/5: split the lower third into 3 or 4 locks with own ends).
 
 ### Closed
 
+- Phase 7, more attack, and scene: closed after 4 rounds (37 to 40). Left: see Rounds, 37 to 40.
 - Phase 6, quality of what is there (hands, side views, attack, hair and cloth): closed after one round for each part (33 to 36). The bar (a judge finds nothing physically wrong) is not reached; left: see Rounds, 33 to 36. From this phase stays: look at a move in steps of 0.1 s, whole and zoomed, before changing anything, and run `node tools/check-grip.js` (both hands on the shaft, shaft never through the trunk) before every commit.
 - Phase 1, skirt, bow and red: closed after 2 rounds (22, 23), the judge no longer names it as the weakest. Left: see Rounds, 23.
 - Phase 2, legs and boots: closed after 2 rounds (24, 25). Left: see Rounds, 24 and 25.
@@ -129,3 +130,8 @@ From far away the face is fine. What gives her away as a simple doll is below th
 - Correction after the judging, checked but not judged again: cooler violet sky behind the red, flat ragged dust behind the boots, crack about 1.7 times larger with a dark gap and a warm pool, calmer moon, edge light in the colour of the moon, floor shadow as wide as her stance.
 - Left in the scene (tries 0/5 each unless noted): splinters in her own red and white tangle with blade and boot (`slash` 1.45, `land` 1.58; at most 5, hot #ffb35a, away from the boot); smear a flat slab, white band up to 18 px (`slash` 1.45, `twirl` 1.5; 6 to 8 px, #ffe9dc, inner half broken up); edge light an even 1 px line, also on inner hair tips (2 px on shoulder, sleeve, hip, calf; none between the legs); gold ring and moon are two clashing circles (`spin` 4.6 and 2.4; darken the moon a quarter while the ring is out); red cloth on dark sky (tries 1/5: cooler sky); dust and crack (tries 1/5: see correction).
 - Not looked at: dust of the feet moving, embers moving, and a real phone. The still picture takes about 0.4 s once when the page opens here, the moving squares 0.02 ms per drawing (without the time to show them).
+- 1 January 2027, round 40, phase 7 last part, weight of the blow: floor breaks (`slabs` stand up, `rocks` fly, ring of light), the picture shakes (`scene.shake`, off for reduced motion), the blow lights her edge (`scene.edge`), sweep with one thin gold edge and red strokes that darken, five gold splinters behind her, body leans into `twirl`. Judge, names hidden: won clearly; whole image 7.5 against 6, figure 7 for both; weight 7 (4), smear 7 (5), floor 7 (3), readability 7 (5), body in `twirl` 6 (5), style 8 (4).
+- Correction after the judging, checked but not judged again: crack of `slash` under the blade, sweep as a smooth curve (about twice the points), fewer stones, lighter slab tops, smaller crater in `twirl`.
+- Left in the blow (tries 0/5 each unless noted): blade, slabs and front boot crowd together in like red-browns (`slash` 1.58, `land` 1.62; tries 1/5: fewer stones, lighter tops; 10 px free round the boot); blade rests on the floor, does not cut into it (tries 1/5: crack moved; hide its last 8 px behind a front slab); axe head over the eyes in `twirl` 1.42 (turn it 20 degrees further at this moment); thin strokes of the sweep cross ear and hair (`slash` 1.42, `land` 1.54); a stone may cover the spear tip (`land` 1.85); cracks partly hidden by rubble.
+- `land` 1.42, hand over the face, now tries 2/5: hands kept higher and further right until 1.44 covered the face longer and took a hand off the shaft; dropped. In `twirl` a lean above 24 (`waist`) at 1.4 s takes the hand off the shaft.
+- Not looked at: the shake and the stones moving, and a real phone. `tools/pair.sh` does not draw the scene; for the blow use `SCENE=1 tools/pictures.js` with a copy of the old folder.

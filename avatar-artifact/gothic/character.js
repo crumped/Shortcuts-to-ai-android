@@ -147,8 +147,9 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
     if (e<w){t = e<1.6 ? 1. : fract((y+x*.6)/19.)<.3 ? .8 : .6; } else if (e<w+1.1) t = .0; else {t = y<3.-.1*x ? .4 : .2; float c = abs(e-w-4.2);
       if (c<.75&&abs(y-4.)<24.||abs(y-4.)+abs(x-11.)*1.1<4.6&&abs(y-4.)+abs(x-11.)*1.1>2.6||abs(y-4.)<.7&&x>15.&&e>w+4.2) {mat = RED; t = .82;}} }
   else if (seed<1.5) t = y<(-x)*.75-4.5 ? .8 : .4; else t = x<0. ? .8 : abs(x)<.5 ? .2 : .55;
-} else if (kind==${KIND.spark}){ mat = v<.5&&u<.5 ? SHINE : RED; t = u<.5 ? .95 : .7;
-} else if (kind==${KIND.smear}){ float line = strands(u*13.+2.); if (v>.3+.75*line*(1.-.35*u)) discard; mat = RED; t = u<.5 ? .82 : .62; if (u<.2-.24*v||abs(u-.52+.1*v)<.022*(1.-v)&&v<.6) {mat = SHINE; t = u<.1 ? 1. : .9;} else if (v>.6) t = .5;
+} else if (kind==${KIND.spark}){ mat = GOLD; t = v<.55&&u<.6 ? 1. : .5;
+} else if (kind==${KIND.smear}){ float line = strands(u*13.+2.), fine = strands(u*31.+5.); if (v>.34+.72*line*(1.-.35*u)||u>.36&&fine>1.12-.85*(u-.36)-.55*v) discard;   // one thin hot edge; behind it red that darkens and breaks into strokes
+  mat = RED; t = v<.2+.14*fine ? .82 : v<.42+.2*fine ? .6 : .4; if (u>.3&&fine<.3) t -= .2; if (u<.085-.085*v) {mat = GOLD; t = 1.;} else if (u<.13-.15*v) {mat = GOLD; t = .5;}
 } else if (kind==${KIND.pole}){ mat = SHAFT; t = l>.25 ? .75 : l>-.2 ? .5 : .25;
   if (y>90.&&y<126.) {float q = fract((y+sin(radians(u))*2.2)/5.); if (q<.3) t = .0; else {mat = RED; t = l>.2 ? .4 : .2;}}                               // wrapped grip
 } else if (kind==${KIND.panel}){ mat = HAIR; float a = cos(radians(u)); t = l>.2 ? .66 : l>-.2 ? .5 : .34; if (v>.12&&v<.8&&abs(a-.3)<.1) t = .2; if (v>.45&&v<.72&&abs(a+.35)<.28*sin((v-.45)*11.6)) t = .84;     // hair in front of the shoulder
@@ -209,9 +210,9 @@ function makeCharacter(){
     rod([[-15,1.9],[-12,3.6],[-9,3.2],[9,3.2],[12,3.8],[15,2]],28), rod([[14,2],[40,2],[43.4,2.2],[45,3.9],[47,4.2],[49,3.9],[50.6,2.2],[54,2],[86,2],[132,2],[135,2.2],[136.6,3.6],[138,3.6],[139.6,2.2],[146,2],[154,1.9],[155.6,3.4],[158,3.2],[160,2],[170,.1]],120),
     plate(KIND.steel,-29,39,bladeIn,bladeOut,1.6,0,64), plate(KIND.steel,-9,17,via([[-9,-1.5],[-5,-9],[0,-15],[5,-19.5],[10,-22.5],[17,-25]]),via([[-9,-1],[0,-1],[4,-3],[8,-11],[12,-18.5],[17,-24.9]]),1.4,1,30), plate(KIND.steel,-50,-13,via([[-50,-.1],[-40,-2.2],[-28,-4.6],[-23,-5.6],[-20,-2],[-13,-1.8]]),via([[-50,.1],[-40,2.2],[-28,4.6],[-23,5.6],[-20,2],[-13,1.8]]),1.3,2,40)];
   /* The smear of a fast blow: from the point to the inner corner of the blade, along the way the head has just come */
-  const smear = put(new Shape(28,9,KIND.smear));
+  const smear = put(new Shape(56,9,KIND.smear));
   /* A blow into the floor throws up a fan of splinters. P.blast: the place, and k from 0 to 1 while they fly out and thin. [degrees from the right, length, width] */
-  const sparks = [[7,70,8],[29,44,8],[52,74,10],[80,42,8],[108,62,10],[140,34,8],[170,38,8]].map(([deg,len,w]) => ({c:cos(deg*rad),s:sin(deg*rad),len,w,shard:put(new Shape(8,5,KIND.spark))}));
+  const sparks = [[38,58,6],[66,40,5],[101,66,7],[132,54,6],[163,38,6]].map(([deg,len,w]) => ({c:cos(deg*rad),s:sin(deg*rad),len,w,shard:put(new Shape(8,5,KIND.spark))}));
   const chains = [0,1].map(() => put(new Shape(16,5,KIND.chain)));
   /* Hair tails: a bundle of locks each: [round the head, away from the head, thickness, length, tone]. The last one is a stray strand */
   const BUNDLE = [[0,0,1,1,.6]];
@@ -326,7 +327,7 @@ function makeCharacter(){
     {const k = P.carry, A = arms[0].grip, B = arms[1].grip, neck = Mat.at(chest,[0,56,-7.5]), up = V.unit(V.mix([0,-1,0],V.unit(V.sub(neck,A)),k)), edge = V.unit(V.mix([1,0,0],Mat.dir(chest,[0,-1,0]),k)), x = V.unit(V.sub(edge,V.mul(up,V.dot(edge,up)))), y = V.mul(up,-1), o = V.mix([B[0],52+P.y,B[2]],V.add(neck,V.mul(up,HEAD_AT)),k), m0 = Mat.axes(o,x,y,V.cross(x,y)), G = V.mix(B,A,k); let m = m0, H = G; if (W){const w = P.wield, n = V.unit(V.mix(up,W.up,w)), e = V.mix(x,[W.m[0],W.m[4],W.m[8]],w), ex = V.unit(V.sub(e,V.mul(n,V.dot(e,n)))), ey = V.mul(n,-1); m = Mat.axes(V.mix(o,[W.m[3],W.m[7],W.m[11]],w),ex,ey,V.cross(ex,ey)); H = V.mix(G,W.c,w)} const show = step(P.halberd,.05,.9), at = Mat.mul(Mat.mul(Mat.move(...H),Mat.scale(show)),Mat.move(...V.mul(H,-1))); for (const s of halberd){s.on = show>.02; s.matrix = show<1 ? Mat.mul(at,m) : m}
       state.grip = W ? arms.map((a,i) => (P.weapon.hands?.[i]??1)>.99 ? V.len(V.sub(a.grip,V.add(W.c,V.mul(W.up,a.s*P.weapon.apart)))) : 0) : null;   // a hand that let go is not measured
       for (const {c,s,len,w,shard} of sparks){shard.on = !!P.blast; if (!shard.on) continue; const {at,k} = P.blast, big = P.blast.hard??1, o = 1-(1-k)**2, from = 6+len*.4*o, long = big*len*(.5+.35*o)*(1-k*.6);
-        sheet(shard,(a,v) => {const r = from+long*v, e = (a-.5)*w*(1-k*.7)*(v<.25 ? v*4 : (1-v)/.75); return [at[0]+c*r+s*e,at[1]-.8*(s*r-c*e),at[2]]})}
+        sheet(shard,(a,v) => {const r = from+long*v, e = (a-.5)*w*(1-k*.7)*(v<.25 ? v*4 : (1-v)/.75); return [at[0]+c*r+s*e,at[1]-.8*(s*r-c*e),-50]})}
       const past = P.past; smear.on = !!W&&P.wield>.95&&past.length>1&&past.every(Boolean); if (smear.on){const ms = past.map(q => wielded(q).m); sheet(smear,(a,v) => {const f = v*(ms.length-1), i = min(ms.length-2,floor(f)), y = lerp(lerp(-24,-47,step(v,0,.16)),lerp(36,-40,v**.8),a), p = [lerp(30,4,min(1,v*3))*(1-.0004*y*y),y,0]; const e = V.add(V.mix(Mat.at(ms[i],p),Mat.at(ms[i+1],p),f-i),[0,0,-60]); return [clamp(e[0],-106,106),max(e[1],-30),e[2]]})   /* behind her, so the face stays free */
 }}
 
