@@ -17,6 +17,8 @@ Since 30 December the rounds work on the gothic halberd avatar, and since 31 Dec
 - Tools: `tools/pictures.js` (single moments as a picture), `tools/pair.sh OUTDIR` (before and after for the judge and the studio; run it before the commit), `tools/check-next.js`, `tools/check-studio.js`, `tools/check-look.js` (each with OUTDIR, in parallel). OUTDIR is a temporary folder outside the repository.
 - Pages to update after a kept round, both private to the owner, by their slug and live version: the studio (files from `OUTDIR/site` of check-studio.js) and "Pixel avatar, new way", slug `9904a409-3894-45a1-b21a-42ac97429ccf` (index.html, engine.js, character.js, moves.js from `next/`). Say "updated", not "published".
 
+- The studio shows both avatars (`AVATARS.silver` from `next/`, `AVATARS.gothic` from `gothic/`, packed by `tools/build-studio.sh` as `avatar-silver.js` and `avatar-gothic.js`). So after a kept round in `gothic/`, update `avatar-gothic.js` in the studio too. Notes and animations say in `avatar` which one they are about; without it, the silver one.
+
 Studio artifact: slug `352fd613-fc72-431e-82cb-ea1bfe88a6ac`, https://claude.ai/artifact/7ZvswPLU6ZGrUMZG47CNcK
 
 ## A round
