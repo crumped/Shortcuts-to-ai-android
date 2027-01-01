@@ -1,5 +1,7 @@
 # Picture to avatar: instructions
 
+> **For a new character use the skill in [`.claude/skills/picture-to-avatar`](../.claude/skills/picture-to-avatar/SKILL.md) instead.** This file is the record of the first, hand-drawn avatar. Its method (one drawing per angle) was replaced by the hidden 3D model; its measuring and movement rules are carried over into the skill.
+
 How to turn a reference picture into a moving pixel-art avatar, and how to continue the current one. Give this file to Claude together with the picture.
 
 ## 1. Requirements
