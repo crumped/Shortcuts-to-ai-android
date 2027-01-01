@@ -196,6 +196,7 @@ function makeCharacter(){
   const earrings = [-1,1].map(s => [[-1.45,-1.45],[1.45,-1.45],[-1.45,1.45],[1.45,1.45]].map(([a,b]) => put(ball(KIND.gold,[a,4.2+b*1.1,0],[1.65,1.65,1.1]))));
   /* Long hair: seven locks over the end of the hood. [angle from the middle of the back, end, half width, how far the end swings outwards] */
   const LOCKS = [[-72,170,9,15],[72,177,9,16],[-50,188,9.6,11],[50,181,9.6,11],[-25,186,10,7],[25,190,10,7],[0,178,10.4,0]].map(([deg,end,w,far],i) => ({deg,end,w,far,i,s:put(new Shape(26,13,KIND.lock,i%3/2))})), hairAt = curve(HOOD);
+  const ENDS = [[2,[0,4],199,1.85,8],[6,[5],188,1.5,-3],[3,[1],177,1.4,-3]];
   const hood = put(loft(KIND.hood,HOOD,{n:44,m:65})), body = put(loft(KIND.body,BODY,{n:64,m:97,e:.92,push:p => {const k = step(p[1],108,150)*.06*cos(12*atan2(p[0],p[2])); p[0] *= 1+k; p[2] *= 1+k}}));
   /* The outer skirt: three large folds on each side, [from, to (degrees from the front), waves of the frill]. EDGE, with hard corners: [degrees, height of the edge, how far it stands off]; gathered up high at the side, low in front and behind */
   const FOLDS = [[25,72,3],[66,114,4],[104,184,5]], EDGE = [[8,122,.9],[36,144,1.04],[47,131,1.02],[57,135,1.08],[77,121,1.17],[88,116,1.2],[96,117,1.2],[108,127,1.18],[118,135,1.16],[136,137,1.12],[160,139,1.04],[184,139,1]], HEM = deg => {let i = 1; while (i<EDGE.length-1&&deg>EDGE[i][0]) i++; const A = EDGE[i-1], B = EDGE[i], q = (deg-A[0])/(B[0]-A[0]); return [lerp(A[1],B[1],q),lerp(A[2],B[2],q)]};
@@ -304,6 +305,11 @@ function makeCharacter(){
     if (part>0) for (const [a,z] of [[-90,-40],[-30,30],[40,90]]){const own = LOCKS.map((l,i) => i).filter(i => LOCKS[i].deg>a&&LOCKS[i].deg<z), n = own.length;
       const tip = own.reduce((m,i) => flying[i].P1[25].map((x,c) => m[c]+x/n),[0,0,0]), back = clamp(-tip[2]/45,-1,1), out = trailing;
       own.forEach((i,r) => {const {P1,R} = flying[i]; P1.forEach((p,q) => {const v = q/25, f = part*step(v,.3,1)*v, mx = own.reduce((m,o) => m+flying[o].x0[q]/n,0); p[0] += (mx-p[0])*.45*f+out*f*(8+16*back); p[1] += f*(-10*back+(r-(n-1)/2)*8); R[q] = max(.45,R[q]*(1-.15*part*step(v,.3,.7)))})})}
+    /* Standing, the locks do not each end in a point of their own: they close to three broad ends of unequal length, as one soft outline that falls to one side. [the leading lock, those that go with it, how low, how wide, how far to the side] */
+    const calm_ = (1-min(1,speed*1.6))*step(Math.cos(hairYaw),.98,.66);
+    if (calm_>0) for (const [lead,others,low,wide,aside] of ENDS){const L = flying[lead], all = [lead,...others], mid = L.P1.map((_,q) => [0,1,2].map(c => all.reduce((m,i) => m+flying[i].P1[q][c]*(i==lead ? 2 : 1),0)/(all.length+1))), y0 = L.P1[25][1];
+      all.forEach((i,r) => {const {P1,R} = flying[i], own = P1[25][1]; P1.forEach((p,q) => {const v = q/25, f = calm_*step(v,.34,.95); p[0] += (mid[q][0]-p[0])*.86*f+aside*calm_*v**3; p[2] += (mid[q][2]-p[2])*.7*f+(r ? 2.5*f : 0); p[1] += calm_*v**2*(low-r*13-own);
+        const w = r ? LOCKS[i].w*(1-clamp((v-.45)/.55)**1.8) : LOCKS[i].w*lerp(1,wide,step(v,.3,.62))*(1-clamp((v-.56)/.44)**1.9); R[q] = lerp(R[q],max(.45,w*lerp(.5,1,step(v,0,.28))),calm_)})})}
     if (rush>0) LOCKS.forEach(({deg},i) => {const {P1,R} = flying[i], k = deg/72, to = [-3,3,-1,1,-3,3,0][i]; P1.forEach((p,q) => {const v = q/25, f = rush*step(v,.3,1); p[0] += f*(-17*k*(1-1.25*step(v,.5,1))+to*5*v); p[1] += f*v*[-6,-2,2,8,-6,12,0][i]; R[q] = max(.45,R[q]*(1-.3*rush*step(v,.36,.6)*(1-step(v,.8,1))))})});
     LOCKS.forEach(({deg,end,s},i) => {const P1 = flying[i].P1.map(over), R = flying[i].R;
       const c = cos(deg*rad), e = sin(deg*rad); tube(s,P1,R,P1.map((_,q) => Mat.dir(Mat.mul(chest,Mat.yaw(late(lerp(54,end,q/25)))),[c,0,e])),.3)});

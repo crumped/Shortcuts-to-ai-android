@@ -58,12 +58,13 @@ The owner: "I don't like the white dots in the open mouths. 2. The stand should 
 - Finger gone: she waits a moment, looks about, goes back to `stand`. The change must not jump.
 - Checks: finger at the eight edges and corners and in the middle, a slow circle and a quick left-right; feet do not slide except in a step, bones keep their length, nothing leaves the picture, face never turns away from the finger. Works with mouse and touch on a phone (`check-next.js` has the test of the pointer; extend it). For the judge: pictures with the finger drawn in, question "does her whole body go for the finger?"
 
-### 10. NEXT (the queue is done): long hair, third and last round: the ends when she stands
+### 11. NEXT (the queue is done): the back bow and the long hair together
 
-Read the owner's notes first. Without an answer: two rounds are done (45, 48), but the judge of round 48 still names the hair: standing, its lower edge is an even row of points like a saw; in the reference it falls smoother. Fewer and larger ends of unequal length, as one soft outline, seen from 50, 90 and 180 degrees. Then close the phase and choose the next from what the judge calls the weakest part.
+Read the owner's notes first. Phase 10 is closed after three rounds. The plainest fault left in the whole figure: seen obliquely from behind, a loop of the red bow cuts through the hair as a loose red leaf (`stand` 2 at 225; `turn` 4.47 and 5.09). Wanted: the hair lies over the knot of the bow, the loops come out on both sides as whole loops, the tails hang below; from 135, 180, 225 and 250 degrees, standing and turning. Look at `fold` and `aside` of the bow first.
 
 ### Closed
 
+- Phase 10, long hair: closed after 3 rounds (45, 48, 49). Left: see Rounds, 48 and 49.
 - Phase 9, skirt and back bow from the side: closed after 2 rounds (43, 44). Left: see Rounds, 43 and 44.
 - Phase 8, long hair at speed: closed after 2 rounds (41, 42), the fifth try won. Left: see Rounds, 42.
 - Phase 7, more attack, and scene: closed after 4 rounds (37 to 40). Left: see Rounds, 37 to 40.
@@ -84,12 +85,13 @@ Read the owner's notes first. Without an answer: two rounds are done (45, 48), b
 
 ## Rounds
 
-- 1 January 2027, round 47, the owner's queue C, **kept**: `follow` new (`lookStep`, `followAt`, `footFor`): each part has its own spring (`SPRINGS`), feet are planted and step one after the other (`walk`) beyond 45 degrees, the near arm reaches, tiptoe, crouch, look about, back into `stand` with its own clock (`rest`). Judge, names hidden: won, obvious; whole body goes for the finger 8 (2), poses 7 (4), balance 6.5 (4), arms 6 (2), legs 6.5 (3), quick change 8 (4), return 7 (3), whole figure 7.5 (5). The judge had the pictures of `follow`, not the reference.
-- Correction after the judging, checked but not judged again: far arm no longer high behind the back, near arm reaches in the low corners, hand beside the lap, raised hand clear of the ear, higher tiptoe, hips over the front foot, wider step; lean a little slower (head at most 9 per drawing).
-- Left in `follow` (tries 0/5 each): twin tail a long, nearly straight spike in a quick left-right (0.17 to 0.5 s after the jump; a third less swing, more curve); finger on her chest, the near hand a cramped curl at the waist (0,60; hand 5% lower, elbow 20 degrees more open); crouch in the middle shallow from the front (0,250; hips 4% lower, knees apart); far ear a thin blade in the low corners (105,250).
-- Not looked at: a real phone; the movement, only stills 0.08 to 0.25 s apart.
-
 - 1 January 2027, round 48, phase 10 second round, **kept**: at speed and seen from behind the hair is no cloak (`rush`): narrow over the shoulders, wide only below the waist, ends in strands with air between them; upper bow loops stay small under the hair (they were the red specks); the near bow tail goes behind the hair when she faces us (it covered the "blunt" strand of round 45). Judge, names hidden: won, clear in the turn, no difference seen standing; whole figure 7.5 against 7.5; hair standing 7 (7), at speed 7.5 (5.5), believable 7 (6.5), bow standing 7 (7), bow and hair at speed 7 (5.5), attack from behind 7 (6).
 - Correction after the judging, checked but not judged again: ends thicker and spread less, `rush` fades later (the jump from `turn` 5.1 to 5.25), dark speck on the red bow tail (`stand` 2 at 180) gone in the pictures.
-- Left (tries 0/5 each unless noted): saw-tooth ends standing (next round); small red spot in the hair (`turn` 4.1; tries 1/5: loops smaller earlier; cover it or push the loops further in); outer ends still thin (`turn` 5.0, right; `slash` 1.35 at 180, both sides; tries 1/5: thicker taper; 15 px shorter, curved down); lone right spike in `halberd` 2 at 180 (tries 2/5: now 11 units further in, not judged by itself); back fairly straight at the left edge (`stand` 2 at 180).
+- Left (tries 0/5 each unless noted): small red spot in the hair (`turn` 4.1; tries 1/5: loops smaller earlier; cover it or push the loops further in); outer ends still thin (`turn` 5.0, right; `slash` 1.35 at 180, both sides; tries 1/5: thicker taper; 15 px shorter, curved down); back fairly straight at the left edge (`stand` 2 at 180).
 - Not looked at: a real phone; the hair moving, only stills 0.05 to 0.15 s apart.
+
+- 1 January 2027, round 49, phase 10 third and last round, **kept**: standing, the seven locks close to three broad ends of unequal length (`ENDS`, `calm_`), one soft outline that falls to one side; at speed they part as before. Judge, names hidden: won, obvious at 180, 145 and 90 degrees; whole figure 7 (6.5); lower edge standing 6 (4), outline from 180 6 (4.5), from 90 7.5 (5), from 50 6.5 (6), in the turn 7 (7), believable 6.5 (5). Weakest part now: still the lower third of the back hair, lopsided.
+- Correction after the judging, checked but not judged again: right ends 11 and middle 5 units lower, left 2 lower, so the edge steps less.
+- Left (tries 0/5 each): red bow loop through the hair (`stand` 2 at 225, `turn` 4.47, 5.09; next phase); one heavy leaf-shaped point (`stand` 2 at 145; split into 3 uneven tips 10 to 20 units deep); hair still a little short (6 to 8 units longer, to the calf); dark red slit between left and middle end (`stand` 2 at 180; bow tail further in); sliver of ear through the hair (`turn` 4.47, 5.09; cover it).
+- Solved in the pictures: saw-tooth ends standing; lone right spike in `halberd` 2 at 180.
+- Not looked at: a real phone; the hair moving, only stills.
