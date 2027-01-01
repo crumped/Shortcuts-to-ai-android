@@ -6,6 +6,7 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
 
 "Make her more badass girl and focus on quality (don't try to match to previous references that were low quality)."
 
+- **Since round 59 (owner, 1 January 2027, goes before the list of tasks): "Since now work on the face depth and details. The clothes are enough badass already."** Rounds work on the face: planes of light and shadow, eyes, mouth, nose, fringe, expressions, every angle. Clothes, boots and tights are closed: their issues (4, 9, 13 to 15, 28, 29, 32 to 34) wait, touch them only if something breaks.
 - **No old picture is a target any more**: not the first avatar, not the videos, not their measures. Nothing is changed only to come closer to them. They stay useful as a description of the moves.
 - **Quality** decides: clean shapes and edges, clear light and shadow, good hands and face, believable cloth and hair, every angle and every moment of a move.
 - **Badass**: sure of herself, a bit dangerous. Proud stance, weight on one leg, chin down, half-closed eyes, smirk; leather, steel, straps, red. Strong, readable silhouette. Not cute, not shy.
@@ -20,7 +21,8 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
 3. Done in round 55 for `calm` and `fierce`; what is left is in issues 19 to 21.
 4. Done in round 56; what is left is in issues 23 to 25.
 5. Done in round 57; what is left is in issues 9, 14 and 28 to 32.
-6. Then the worst issue on the list, every time.
+6. Now: the face. First the open face issues 36 to 41, then the worst thing the judge names in the face. Judge it at the size of the whole figure and close up, density 2 and 3.
+7. Hair, hands and moves only when the owner says so; clothes are closed.
 
 ## State
 
@@ -57,9 +59,9 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
   17. `dance`: the hits look alike: hip 0.15 H further, one shoulder 0.1 H down, thrown arm 0.5 H clear of the body (tries 0/5). Limit: the head may move less than 9 per drawing (check-next.js), a 1/8 s hit broke it.
   18. `float`: arms always low and even; 0.4 H uneven, one fist, hanging boot flexed 20 degrees; at 1.7 the old wide arms made the bigger silhouette, also in `spin` 3.2 (tries 0/5).
 - **Round 55**, face (only the face paint in `character.js`, moods `calm` and `fierce`): heavy, nearly flat lid that falls to the nose, longer and thicker wing, angled brows, shut one-sided smirk instead of the open mouth. Kept: attitude 7.5 against 5, face 7 against 6, quality 7 both, the rest the same. At the size of the whole figure the judge called it hard to see, close up obvious. After the judging, not judged: mouth one unbroken line, wing shorter and thicker, closed mouth in profile. All checks fine. Issue 10 solved. New issues:
-  19. Far eye pale and unfinished beside the near one, `stand` 2 at 50: 1 px dark outer iris edge, 4 px upper lash 1 px lower (tries 0/5).
-  20. `fierce` mouth at 30 to 60 degrees is still a dark red wedge, from the front and the side a line: make it a line there too (tries 0/5).
-  21. `smile`, `surprised`, `sad` and `sleepy` still have the old round eyes and look like another person beside `calm` (tries 0/5).
+  19. Far eye narrow beside the near one, `stand` 2 at 50: brighter since round 59, outer iris edge still to do: 1 px dark edge, 4 px upper lash 1 px lower (tries 0/5).
+  20. Solved in round 59.
+  21. Mostly solved in round 59 (`smile`, `sad` share the heavy lid); left: 38.
   22. Mostly solved in round 58 (shape of thigh, knee and calf; stance in `turn`); what is left is in issues 33 to 35.
 - **Round 56**, tails (only `BUNDLE`, the lock radius and the tail paint in `character.js`): seven big blades per tail with pointed, uneven ends and a hook each, two thicker strands, one light, one parting and one shaded edge per lock. First try lost 6.5 to 7 in quality (wide flat bands, looked like bat wings), second kept, a moderate win from the hair only: hair 7 against 5.5, quality 7 against 6.5, attitude 7 against 6.5, motion 7 against 6.5; face 7.5, clothes 7, legs 6.5, stance 7 unchanged. After the judging, not judged: wire-like outer strand shorter and thicker, second groove on the pale locks, less dark on the others. All checks fine. New issues:
   23. The two tails still differ in tone, `stand` 2 at 0 and 180, `turn` 4.25: darkest tone at most 15% of the far tail (tries 0/5).
@@ -77,11 +79,17 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
   33. Solved in round 60 (one knee drawn up, one boot planted).
   34. Look again after the correction: knees from the side, `stand` 2 at 50 and 90, and the tip of the shin plate past the boot top, `turn` 4.47 and 5.09 (tries 0/5).
   35. Solved in round 60 (hand on the hip, one arm out, shoulders against the hips).
-- Round 59 (face with depth) ran at the same time in another session and is on both pages since 21:27, but was not on the work branch when round 60 was pushed: merge it before the pages are updated again, or its face is lost.
+- **Round 59**, face (owner's chat; face, neck, hand and fringe paint in `character.js`, tones of `skin` and `iris` in `engine.js`): the skin has a middle tone as base, with light only on cheekbone, ridge of the nose and chin, and a hard shadow from the temple in under the cheekbone; shaded side of the nose, lower lid, amber iris, shaded right half on every lock of the fringe; mouth laid out as the viewer sees it (`mx`), so it stays one line when turned. Kept, moderate for the whole figure, clear close up: face depth 7.5 against 4, eyes 8 against 6.5, fringe 8 against 6.5, turned 7 against 6, mouth and nose 6.5 against 6, quality 8 against 7, attitude 8 against 7, expressions 7 both, skin harmony 6.5 against 8 (worse). After the judging, not judged: chest and hands in the tone of the face, mouth back to one line with one lower lip, smaller slanted cheek light, softer shadow at -50, light on cheek and nose at 82. All checks fine. New issues:
+  36. Look again after the correction: skin of face, chest and hands side by side, `stand` 2, `pray` 2, `clap` 1.9 (tries 0/5).
+  37. `stand` 2 at 82: still the flattest view, step the jaw shadow in two planes, clearer lips (tries 1/5).
+  38. `smile`, `surprised`, `sad`: mouths still the old flat shapes: a lower lip, a row of teeth as one closed shape (no single white dots, the owner disliked them in the gothic avatar) (tries 0/5).
+  39. Nose from the front small: 2 to 3 px shadow under it on the shaded side (tries 1/5: darker after the judging, look again).
+  40. Brows: the right one in `calm` is a short stub under the fringe, `stand` 2: one stroke of 6 px (tries 0/5).
+  41. Light scrap of ear between side lock and earring, `stand` 2 and 30, right side: reads as stray pixels (tries 0/5).
 - **Round 60**, the turn (only `moves.js`): on one planted boot with the other knee drawn up, one hand on the hip, one arm thrown out, landing into bent knees with the weight on one leg; boots no longer sink 2.5 units into the floor; a little more tilt in `clap` and `pray`. Kept, obvious in `turn`, hardly visible elsewhere: quality 7 against 6, attitude 7 against 5, face 7 against 6, legs and boots 7 against 5, stance 7 against 5, motion 7 against 4, hair and clothes 7 both. After the judging, not judged: hand on the hip all through the turn instead of a forearm over the corset (was a dark lump with a loose skin patch), hips 1.5 degrees further, arm out earlier. All checks fine. Limit: `follow` into `pray` moves the head 8.9 per drawing (limit 9), no more tilt in `pray`. New issues:
-  36. `turn` 3.98 to 4.05: the two open red cuffs crowd together with the fingers on top: wrists 0.35 H apart, openings turned down 40 degrees, 25% smaller (tries 1/5: hand on the hip, arm out earlier; smaller, not solved).
-  37. `turn` 5.5: loose leg still nearly straight, bend that knee 15 to 20 degrees; thrown hand cramped at the cuff, 0.1 H further out (tries 0/5; look again, hips and hand changed after the judging).
-  38. Mouth in `clap` 2.4 reads as a pout: one corner 0.04 H up (tries 0/5). Goes with 20.
+  42. `turn` 3.98 to 4.05: the two open red cuffs crowd together with the fingers on top: wrists 0.35 H apart, openings turned down 40 degrees, 25% smaller (tries 1/5: hand on the hip, arm out earlier; smaller, not solved).
+  43. `turn` 5.5: loose leg still nearly straight, bend that knee 15 to 20 degrees; thrown hand cramped at the cuff, 0.1 H further out (tries 0/5; look again, hips and hand changed after the judging).
+  44. Mouth in `clap` 2.4 reads as a pout: one corner 0.04 H up (tries 0/5). Goes with 20.
 - Older ideas, only if they raise quality: cloth: base #17161b, shadow #0e0d11, folds #232126, short lights #423b3f on 5 to 8%; at full speed veil 2.2 H wide with the hem 0.4 H higher and two pointed corners; skirt hem 1.35 of the hip from the side with a small kick at the back, wavy in a turn; slits 0.2 to 0.25 H.
 - Then: boots, two boots side by side melt into one shape (dark line between them), squarer toe; earrings with #8a5a14 shadow; dance pose less even (near hand on the hip edge, far hand mostly hidden, hips 0.12 H sideways); cross hidden cleanly in the prayer.
 - Waiting for the user's answer, do not build: the round gold stand from the third video (without the name on it).
