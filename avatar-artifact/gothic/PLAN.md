@@ -35,9 +35,9 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ### 7. More attack, and scene: NEXT
 
-First `twirl`.
+`twirl` is done (round 37). Next `land`, then the scene.
 
-- `twirl`, then `land`, one per round: a clear preparation, one or two drawings of blur, a stop of 2 to 4 drawings, slow recovery; checked like phase 6.
+- `land`, one round: a clear preparation, one or two drawings of blur, a stop of 2 to 4 drawings, slow recovery; checked like phase 6.
 - Scene: dark ground with a red moon, crimson light along her edge away from the main light, embers, dust under the feet. Black hair and dress need a lighter edge there. Phones must stay fast.
 
 ### Closed
@@ -120,3 +120,6 @@ First `twirl`.
 - Correction after the judging, checked but not judged again: ribbons softer and with more arc in a turn, mane narrower at speed with slimmer ends.
 - Left in part 4 (tries 0/5 each unless noted): mane at speed still a heavy mass with a smooth outer edge, the judge's weakest part (`turn` 4, `spin` 2.2; tries 1/5: narrower; split the lower third into 3 or 4 locks); near ribbon nearly a straight rod over the mane (`turn` 4 and 4.1; tries 1/5: more arc); left ribbon vanishes behind the arm and comes out as a hooked spike (`turn` 4.7); right ribbon ends at the mane, 30 to 40% should show over it (`turn` 4.2 and 4.9); ribbon falls from flying to hanging in 0.2 s, 0.4 wanted (`slash` 1.5 to 1.7; tries 1/5: softer spring); left ribbon hangs like a plumb line, 4 to 6 px of sway and a taper (`slash` 1.7 and 1.9); slivers under 2 px at the front edge of the skirt (`spin` 2.6, `turn` 5.2; tries 1/5: `tuck`); dark locks still show through the frill (`slash` 1.7, tries 1/5: `over`); red shreds of the far frill (`turn` 4.5); still pose changes 1.5% of its pixels between two drawings.
 - Solved in round 36: jug handles, knot and corner of the ribbon in `slash`, square slab of the back bow, thin strip of the bow tail in `turn` 4.1.
+- 1 January 2027, round 37, phase 7 first part, move `twirl` new: `wheel` whirls the halberd round one hand (`weapon.hands` says which hand holds, `loose` lets the shaft roll through it, `plant` stands it on the floor). The halberd is 223 units long and the picture 220 wide, so a level shaft needs `skew` of about 30 degrees and its middle near x 0. Judged against `slash`, names hidden: keep as a second move, but `slash` is obviously more impressive; whole figure 7 against 7; preparation 7 (6), fast part 7 (9), stop 5 (8), way back 4 (6), hands 5 (7), feet 7 (8), silhouette 7 (9), hair 7 (9), smear 7 (8).
+- Correction after the judging, checked but not judged again: last quarter turn slower with the hand on an arc instead of a jump, hips sink at the impact, shaft 11 units further out beside the boot, body turns along on the way back, fingers open and close, free hand lower. `check-next.js` tests `twirl` like `slash`.
+- Left in `twirl` (tries 0/5 each unless noted): no sign of the blow on the floor (1.84 s; tries 1/5: hips sink, shaft swings over 3 degrees; dust or a flash with the scene); body too calm and upright while the axe whirls (1.2 to 1.6; lean 10 degrees more, hips against the turn, or a turn of her own); blade or shaft over the face for a drawing (1.15, 1.43, 1.78 and 2.8; head further right, or start the wheel later); whirling hand changes little (tries 1/5: fingers); way back still a second slow twirl (2.5 to 3.2; tries 1/5: body turns along; the judge wants 65 degrees over the top in 0.5 s, but that takes the blade across the face); face softer than the picture (judge, both attacks); changes into and out of the move only checked by measure, not looked at drawing by drawing.
