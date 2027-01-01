@@ -68,21 +68,33 @@ const followAt = T => {
     const swing = abs(lean)*.6*(1-down)+down*.15+up*.4, calm = {...LOOSE,at:[43+7*swing,104-15*swing,4+13*down],along:[.12+.6*swing,1-.45*swing,.2],spread:.3,curl:.4};
     return mixPose(calm,{at:[max(e*at[0],6),at[1],max(at[2],8)],pole:[.75,1,-.5],along:[e*dir[0],dir[1],dir[2]],palm:[-.25,.8,-.5],spread:.45,curl:.2,grip:0,droop:5},my)});
   const q = pose({...p,foot}); if (act>=1) return q; const r = {...mixPose(rest,q,act),foot:L.feet.map((f,i) => ({...f,at:V.mix(f.at,foot[i].at,act),pitch:lerp(f.pitch,foot[i].pitch,act)}))}; return r};
+/* Arms low and open, palms to the front, fingers bent like claws */
+const claw = (a,T,s) => ({...wing(a,T,s,4),pole:[.5,.3,-1],along:[.55,.75,.35],palm:[-.15,-.25,.95],spread:.7,curl:.42,droop:6});
+/* A hanging leg, toes down; k: how far its knee is drawn up in front of her */
+const drawn = (e,k) => ({local:true,at:[e*lerp(6.5,8,k),lerp(212,186,k),lerp(-1,-5,k)],yaw:e*lerp(6,14,k),pitch:lerp(26,40,k)});
+/* Forearms crossed in front of the corset, one before the other */
+const CROSSED = [0,1].map(i => ({at:[-5,86+3*i,19+4*i],pole:[1,.5,-.2],along:[-.8,-.5,.1],palm:[-.2,.1,-.97],spread:.15,curl:.5,grip:.3,droop:4}));
+const THROWN = {at:[46,97,10],pole:[.4,-.2,-1],along:[.6,.75,.2],palm:[-.2,.35,-.9],spread:.7,curl:.25,grip:0,droop:6}, CLAP = 1.9;
+/* The proud stance with planted feet, for moves on the spot; she settles into it in the first second */
+const swagger = (T,o) => {const s = sin(T*.9), w = step(T,.05,1.2); return pose({x:-6.5*w+.7*s,y:3*w,hip:11.5*w+.7*s,hipYaw:3,foot:[{at:[-13,212,-3],yaw:-12},{at:[18.5,212,10],yaw:34}],...o,waist:(o.waist||0)*w})};
 const MOVES = {
   stand: {at:standAt},
   follow: {at:followAt},
-  clap: {face:'smile', at:T => {const o = keys(T/1.25*10,10,[[0,0],[1.4,0],[4.6,1],[6.6,1],[9.4,0]])[0], s = sin(PI*T/1.25), hand = {at:[3.4+8*o,86-7*o,20.5-1*o],pole:[1,.75,-.25],along:[-.1+.3*o,-1,.12],palm:[-.97+.82*o,0,-.26+1.2*o],spread:.05+.2*o,curl:.1+.14*o,grip:0,droop:6.2};
-    return pose({x:2*s,yaw:24*s,hip:-2*s,waist:3*s,bow:-2*(1-o),head:[4*s,3-6*o,3*s],arm:[hand,hand],foot:[{at:[-10+1.5*s,212,0],yaw:-12+12*s},{at:[10+1.5*s,212,0],yaw:12+12*s}],sing:o>.75 ? 2 : o>.25 ? 1 : 0})}},
-  /* A turning step, timed from the first video: front, right for 3/8 s, front, left */
-  dance: {face:'fierce', at:T => {const t = T*8, s = keys(t,12,[[0,0],[1.6,1],[4.4,1],[6.2,0],[7,0],[8.6,-1],[10.6,-1]])[0], [fl,l] = keys(t,12,[[0,-9],[1.6,15],[4.6,15],[6,-9],[7.2,-9],[8.4,-3],[10.6,-3],[11.6,-9]]), [fr,g] = keys(t,12,[[.2,9],[1.4,3],[4.6,3],[5.8,9],[7,9],[8.6,-15],[10.6,-15],[12,9]]), a = abs(s);
-    return pose({x:7*s,y:2.2*a,yaw:34*s,hip:-10*s,waist:16*s,bow:-3*a,head:[8*s,2*a,-11*s],arm:[HIPS,HIPS],foot:[{at:[fl,212-4*l,s>0 ? 7*a : -4*a],yaw:-14+44*s,pitch:14*l},{at:[fr,212-4*g,s<0 ? 7*a : -4*a],yaw:14+44*s,pitch:14*g}],knee:4*s,wind:-5.5*s})}},
-  pray: {face:'calm', shut:true, at:T => {const s = sin(PI*T/1.4); return pose({x:4*s,y:1.2*s*s,yaw:12*s,hip:-3.5*s,waist:5*s,bow:3,head:[-3*s,9,-3*s],arm:[PRAY,PRAY],foot:[{at:[-9,212,0],yaw:-10},{at:[9,212,0],yaw:10}],knee:3*s,wind:.7})}},
-  float: {face:'smile', at:T => {const k = list => keys(T,SPIN,list)[0]; return floating(34*sin(PI*T/SPIN),T,k([[0,80],[.7,50],[1.4,90],[2.1,86],[2.8,50],[3.5,84],[4.2,50],[4.9,90],[5.3,88]]),k([[0,0],[2.2,0],[3,16],[4,0]]),k([[0,16],[.8,2],[1.4,16],[2.2,0],[4.4,0],[5.1,16]]),{head:[-8*sin(PI*T/SPIN),2,2*sin(T)]})}},
+  /* Slow and mocking: the weight on one leg, chin down, the hands snap together and part without haste */
+  clap: {face:'fierce', at:T => {const t = ((T%CLAP)+CLAP)%CLAP, o = rows(t,[[0,0],[.3,0],[1.05,1],[1.5,1.06],[1.72,0],[CLAP,0]],[4])[0], s = sin(2*PI*T/(2*CLAP)), jolt = Math.exp(-7*t)*sin(PI*clamp(t/.3)), hand = i => ({at:[3.4+10*o+(i ? 2 : -2),90-4*o-(i ? 2*o : 0),21],pole:[1,.35,-.3],along:[-.25+.3*o,-.95,.25],palm:[-.97+.5*o,0,-.26+.75*o],spread:.05+.15*o,curl:.1+.16*o,grip:0,droop:4});
+    return swagger(T,{yaw:7+4*s,waist:-16+1.5*s,bow:3+2.5*jolt,twist:-3*s,head:[-9-3*s,5+4*jolt,10+2*s],arm:[hand(0),hand(1)],gaze:[.25,-.1]})}},
+  /* A turning step: front, a hit to the right, front, a hit to the left. Each hit is reached fast and held; one hand stays on the hip, the other arm is thrown down and out */
+  dance: {face:'fierce', at:T => {const t = ((T*8%12)+12)%12, s = rows(t,[[0,0],[1.5,1.08],[2.2,1],[4.6,.96],[6,0],[7.5,-1.08],[8.2,-1],[10.6,-.96],[12,0]])[0], [fl,l] = keys(t,12,[[0,-10],[1.5,17],[4.6,17],[6,-10],[6.6,-10],[7.6,-4],[10.6,-4],[11.6,-10]]), [fr,g] = keys(t,12,[[.5,10],[1.5,4],[4.6,4],[5.6,10],[6.4,10],[7.6,-17],[10.6,-17],[12,10]]), a = abs(s), hit = e => step(e*s,.25,1);
+    return pose({x:8*s,y:4*a,yaw:36*s,hip:-13*s,waist:21*s,twist:-9*s,bow:4*a,head:[2*s,3+3*a,-13*s],arm:[mixPose(HIPS,THROWN,hit(-1)),mixPose(HIPS,THROWN,hit(1))],foot:[{at:[fl,212-5*l,s>0 ? 8*a : -5*a],yaw:-16+46*s,pitch:16*l},{at:[fr,212-5*g,s<0 ? 8*a : -5*a],yaw:16+46*s,pitch:16*g}],knee:4*s,wind:-6.5*s})}},
+  pray: {face:'calm', shut:true, at:T => {const s = sin(PI*T/2.2); return swagger(T,{yaw:5+5*s,waist:-16-1.5*s,bow:6,head:[-5-2*s,11,7+2*s],arm:[PRAY,PRAY],wind:.7})}},
+  /* She hangs in the ring like a threat: chin down, arms low and open with bent fingers, one knee drawn up */
+  float: {face:'fierce', at:T => {const k = list => keys(T,SPIN,list)[0], n = k([[0,0],[2.2,0],[2.9,1],[5,1]]), w = k([[0,44],[1.4,56],[2.8,42],[4.2,56]]), b = sin(PI*T/SPIN); return floating(26*b,T,w,0,0,{hip:lerp(-7,7,n),waist:lerp(9,-9,n),bow:5,head:[-10*b,7,lerp(-7,7,n)],gaze:[0,-.2],arm:[claw(w,T,0),claw(w,T,1)],foot:[drawn(-1,1-n),drawn(1,n)]})}},
   /* Timed from the third video: out of the prayer, two turns on the spot in a second and a half, arms low and open */
   turn: {face:'fierce', at:T => {const t = ((T%TURN)+TURN)%TURN, yaw = steps(t,TURN_YAW), open = step(t,.28,.62)*(1-step(t,2.6,3.2)), rise = sin(PI*clamp((t-.25)/1.5)), arm = i => sweep(PRAY,wing(52+8*sin(PI*clamp((t-.3)/1.6))-4*step(t,1.7,2.3),T,i,14*rise),open,13);
     return pose({yaw,y:-1.5*rise,x:1.5*sin(yaw*rad),head:[t<.5 ? -8*step(t,.05,.3) : 6*step(t,1.45,1.6)*(1-step(t,1.7,2.1)),4*(1-open),0],arm:[arm(0),arm(1)],foot:[{local:true,at:[-7.5,212,1.5*rise],yaw:-9},{local:true,at:[7.5,212,-1.5*rise],yaw:9}],skirt:.4*rise,wind:.4})}},
   /* Timed from the second video: wings, two turns, wings */
-  spin: {face:'fierce', at:T => {const k = list => keys(T,SPIN,list)[0]; return floating(spinYaw(T),T,k([[0,84],[.35,50],[.75,92],[1.15,50],[2.9,50],[3.4,92],[4,50],[4.6,92],[5.1,86]]),k([[0,0],[3.2,0],[3.7,17],[4.3,0]]),k([[0,16],[.4,2],[.8,18],[1.2,0],[4.3,0],[4.8,18]]),{ringYaw:8*sin(T*.9)-34*sin(spinYaw(T)/2*rad),head:[0,1,0],...(fold => fold ? {arm:[0,1].map(i => sweep(wing(k([[0,84],[.35,50],[.75,92],[1.15,60],[2.9,50],[3.4,92],[4,50],[4.6,92],[5.1,86]]),T,i),PRAY,fold,5))} : {})(k([[0,0],[.85,0],[1.2,1],[1.9,1],[2.5,0]]))})}}};
+  spin: {face:'fierce', at:T => {const k = list => keys(T,SPIN,list)[0], fold = k([[0,0],[.7,0],[1.15,1],[2.3,1],[2.95,0]]), w = k([[0,56],[.7,70],[1.15,52],[2.5,52],[3.05,74],[3.8,58],[5,54]]), up = k([[0,.8],[.7,0],[1.2,.25],[2.6,.25],[3.05,1],[4.9,.9]]);
+    return floating(spinYaw(T),T,w,0,0,{ringYaw:8*sin(T*.9)-34*sin(spinYaw(T)/2*rad),bow:lerp(4,7,fold),hip:6*up,waist:-8*up,head:[0,6,5*up],gaze:[0,-.2],arm:[0,1].map(i => mixPose(claw(w,T,i),CROSSED[i],fold)),foot:[drawn(-1,0),drawn(1,up)]})}}};
 /* Expressions: number for the paint, blush, breathing speed, seconds between blinks, drawings with the eyes shut */
 const MOODS = {calm:{id:0,lid:.22,breath:1,gap:[2.4,6],shut:2}, smile:{id:1,breath:1,gap:[2.4,5.5],shut:2}, surprised:{id:2,breath:1.7,gap:[3.5,7],shut:1}, sad:{id:3,breath:.8,gap:[2,4.5],shut:4}, fierce:{id:5,lid:.1,breath:1.25,gap:[4,8],shut:1}, sleepy:{id:4,lid:.95,breath:.65,gap:[1.4,3.2],shut:12}};
 const breathAt = t => {const s = t%4.8; return s<1.7 ? step(s,0,1.7) : 1-step(s,1.7,4)};
