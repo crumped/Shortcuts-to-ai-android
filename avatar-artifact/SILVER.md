@@ -19,7 +19,7 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
 2. Done in round 54 for `clap`, `dance`, `float`, `spin`, `pray`; what is left is in issues 15 to 18.
 3. Done in round 55 for `calm` and `fierce`; what is left is in issues 19 to 21.
 4. Done in round 56; what is left is in issues 23 to 25.
-5. Clothes: cut and light of dress, sleeves and split skirt; leather and steel that read as such.
+5. Done in round 57; what is left is in issues 9, 14 and 28 to 32.
 6. Then the worst issue on the list, every time.
 
 ## State
@@ -41,16 +41,16 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
   5. Chin a little pointed, 2 px wider (tries 0/5).
   6. `follow`, finger at the floor: the lit planes of the dress look patchy over the bent thighs (tries 0/5).
 - **Round 52**, new direction: long split skirt behind her with red lining and steel edge, buckle belt and studded belt, fingerless gloves, straps and buckles on both thighs, buckles and steel toes on the boots, hand on the hip, chin down, smirk, `fierce` face back (also in `dance`, `spin`, `turn`). Checks fine. Judged in round 53: wins over round 51 at first glance, quality 7 against 6, attitude 7 against 4. New issues:
-  7. Back of the long skirt: thin broken dark line down the middle, `stand` 2 at 180 and `turn` 4.97 (tries 1/5: overlap of 5 degrees).
+  7. Solved in round 57 (both halves of the skirt are one part, red lacing over the middle).
   8. Solved in round 54.
-  9. `stand` 2 at 180 and 90: long skirt stiff, one even bell (tries 0/5).
+  9. `stand` 2 at 180 and 90: long skirt still a fairly even bell, folds deeper and uneven since round 57: one side 0.2 H longer, a stronger sway (tries 1/5: uneven folds, better, not solved).
   Issue 4 is covered by the long skirt.
 - **Round 53**, upper body (the judge's first fault: one black mass): red leather corset with seams and steel clasps, chest straps with buckles, sleeves with steel rim and red lining, plum-black tights instead of brown. Kept, obvious at first glance: quality 7 against 6, attitude 7 against 5.5, clothes 7.5 against 5, legs 7.5 against 5.5; face 6.5, hair 7, stance 6.5, motion 6.5 unchanged. After the judging, not judged: lining darker inside, steel rim all round. All checks fine. New issues:
   10. Solved in round 55.
   11. Solved in round 54.
-  12. Back is one black mass, `stand` 2 at 180, `turn` 4.25 to 5.09: steel hem on the veil, 3 to 4 fold lights #3a3b46 0.04 H wide, red lacing or strap at the waist (tries 0/5). Goes with issues 7 and 9.
+  12. Solved in round 57 (steel hem, red cross, lacing).
   13. Hip chain shows through the cuff: `clap` 1.9, `pray` 2, `turn` 3.88 (tries 0/5).
-  14. Cuffs in `clap` 2.4 and `pray` 2 end in two loose hooks, and the opening is large in `clap` 1.9 (0.6 H wide; wanted 0.35 H); the sleeve shape, not the paint (tries 0/5).
+  14. Cuffs in `clap` 1.9 to 2.4 and `pray` 2 merge into one red and grey knot under the hands and hide the corset: hanging cuff 0.25 H shorter, one red opening instead of two, dark gap of 0.05 H between the sleeves (tries 1/5: cuff smaller on a level arm, loose hooks gone, knot left).
 - **Round 54**, attitude in the moves (only `moves.js`): `clap` slow and mocking on one leg, `dance` with fast held hits and one arm thrown out, `float` low clawed arms and one knee up, `spin` with crossed forearms, `pray` in the proud stance. Kept, obvious at first glance: quality 7 against 6, attitude 7.5 against 4.5, face 7.5 against 5.5, stance 7.5 against 4.5, motion 7 against 5 (from stills), clothes and legs 7 against 6, hair 7 both. All checks fine. Issues 8 and 11 solved. New issues:
   15. Bare forearm beside the sleeve like a pale spike, `dance` 0.7 to 0.82 and 1.5: the sleeve swings off the arm when the arm returns. Less swing of the sleeve near the wrist in `character.js` (tries 1/5: slower return of the arm, no help, taken back).
   16. Hands in `clap`: one small lump at 1.95, small and limp at 1.0 to 1.5: 15% larger, 3 to 4 finger lines, upper hand 0.1 H off, open to 0.8 to 0.9 H, one palm up (tries 0/5). Goes with 14.
@@ -65,8 +65,14 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
   23. The two tails still differ in tone, `stand` 2 at 0 and 180, `turn` 4.25: darkest tone at most 15% of the far tail (tries 0/5).
   24. Tail tips in `turn` 4.97 end in a stiff fork: ends 0.15 H apart in length (tries 0/5).
   25. Tails from the side, `stand` 2 at 90: many narrow parallel locks; 3 to 4 bands 0.12 to 0.15 H wide (tries 0/5).
-  26. Torso from the front is one black mass, `stand` 2, `clap` 2.4, `pray` 2: lighter rim 0.02 H along sleeve top and veil edge, one fold plane 0.1 H wide per sleeve (tries 0/5). Goes with 12 and task 5.
+  26. Solved in round 57 for the front in `stand`; in `clap` and `pray` see 14.
   27. Boots too thin for heavy boots, `stand` 2 at 90, `turn` 4.05: shaft 0.08 H and sole 0.04 H wider, one calf shadow (tries 0/5). Goes with 22.
+- **Round 57**, clothes (`character.js`, tones of `dress` in `engine.js`): blacks further apart, wrapped front skirt with steel edge, strap under the elbow, veil with steel hem and a red cross on the back, deeper uneven folds and red lacing on the long skirt. Kept, obvious from behind, small to moderate from the front: quality 7.5 against 6.5, attitude 7.5 against 6.5, clothes 8 against 6, motion 7 against 6.5; face 7.5, hair 7.5, legs 7, stance 7 unchanged. After the judging, not judged: wide sleeve flare back (not on a level arm), strap darker. All checks fine. New issues:
+  28. Back lacing slides 0.25 H sideways on its way down, `stand` 2 at 180, looks stuck on: start at the spine, drift at most 0.1 H, bend with the folds (tries 0/5).
+  29. Cross on the veil squashed and tilted, `spin` 2.4: height at least 1.2 of its width, tilt at most 20 degrees (tries 0/5).
+  30. Near tail a pale slab 0.8 H wide that hides back and veil, `stand` 2 at 90: 0.2 H narrower, 2 to 3 mid-grey locks (tries 0/5). Goes with 25.
+  31. `clap` 2.4 and `pray` 2 stand like `stand`: hips 0.1 H over one leg, one shoulder 0.05 H down (tries 0/5).
+  32. Many grey edges make the front a little busy, and the strap may read as a joint line, `stand` 2, `spin` 4.6: thinner or darker steel on the sleeve and skirt hem (tries 0/5; strap darkened after the judging, look again).
 - Older ideas, only if they raise quality: cloth: base #17161b, shadow #0e0d11, folds #232126, short lights #423b3f on 5 to 8%; at full speed veil 2.2 H wide with the hem 0.4 H higher and two pointed corners; skirt hem 1.35 of the hip from the side with a small kick at the back, wavy in a turn; slits 0.2 to 0.25 H.
 - Then: boots, two boots side by side melt into one shape (dark line between them), squarer toe; earrings with #8a5a14 shadow; dance pose less even (near hand on the hip edge, far hand mostly hidden, hips 0.12 H sideways); cross hidden cleanly in the prayer.
 - Waiting for the user's answer, do not build: the round gold stand from the third video (without the name on it).

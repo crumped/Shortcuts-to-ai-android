@@ -100,7 +100,9 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
 } else if (kind==${KIND.tuft}){ mat = HAIR; t = .95;
 } else if (kind==${KIND.hood}){ float c = hood(y); if (z>=c || y>101.+2.6*sin(u*.075+1.)+1.6*sin(u*.031)) discard; if (back) t = y>60.&&abs(mod(u+6.*sin(y*.05),26.)-13.)<(y-60.)*.07 ? .2 : 0.; else {
     t = l>.62-.02*max(0.,y-24.)*step(0.,-z)&&y<58.-14.*strands(u/11.) ? .4 : .2; if (abs(u)>66.&&y>26.){float a = mod(u+180.+7.*sin(y*.06),40.)-20., w = (y-26.)*.21; float q = pleat(a,w); if (q<0.) t = .0; else if (q>0.) t = l>-.1 ? .6 : .4;}   // long folds, wider towards the hem
-    if (z>c-1.4&&y<62.) t = l>0. ? .6 : .4; if (y>99.) t = max(t,.4); }
+    if (z>c-1.4&&y<62.) t = l>0. ? .6 : .4; float cy = y-80., w = .5+.5*smoothstep(2.,9.,max(abs(cy)*.72,abs(x)));
+    if (z<-4.&&(abs(x)<2.3*w+.6&&cy>-11.&&cy<15. || abs(cy+3.)<2.3*w+.5&&abs(x)<8.6)) {mat = RED; t = l>.0 ? .66 : .34;}                                                       // a red cross on her back, wider at its ends
+    if (y>99.2+2.6*sin(u*.075+1.)+1.6*sin(u*.031)) {mat = STEEL; t = l>0. ? .5 : .25;} }
 } else if (kind==${KIND.body}){ bool front = z>0.; if (y>147.-1.1*strands(u/14.) || front && abs(abs(x)-13.5)<(y-137.)*.15) discard; if (back) {t = 0.;} else {
     bool skin = front&&y>63.1&&y<71.9-.038*x*x&&abs(x)<11.4; if (front&&!skin&&y>63.4&&y<73.1-.036*x*x&&abs(x)<12.6) {mat = WHITE; t = l>-.1 ? 1. : 0.;} else if (skin){mat = SKIN; t = y<65.2 ? .42 : y<66.2 ? .62 : l<.1 ? .6 : l<.45 ? .8 : 1.; if (y>66.&&abs(abs(x)-2.2-(y-66.)*.9)<.42&&y<69.4) t = .6;}
     else {t = y<63.2 ? .2 : front&&y<84. ? (l>.5 ? .6 : l>.05 ? .4 : .2) : cloth(l); vec2 p = vec2(x,y); float a = abs(x), q = 0.;
@@ -109,7 +111,7 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
 vec2 b = vec2(x+.016*(y-108.)*(y-108.)*.5,y), c = vec2(x-.016*(y-108.)*(y-108.)*.5,y);                       // skirt: long curved folds from the hips
         q += fold(b,vec2(-15.,108.),vec2(2.,139.),2.6)+fold(b,vec2(-5.,107.),vec2(9.,130.),2.)+fold(c,vec2(17.,112.),vec2(2.,141.),2.8); if (abs(abs(abs(x)-13.5)-(y-137.)*.15)<.8&&y>137.) q = -1.;
       } else if (y>96.) q = pleat(mod(u+4.*sin(y*.07),34.)-17.,(y-96.)*.24);
-      if (q<0.) t = max(t-.22,.2); else if (q>0.) t = min(t+.2,.8); if (y>143.8&&y<144.9) t = .6;
+      if (q<0.) t = max(t-.22,.2); else if (q>0.) t = min(t+.2,.8); float wrap = x-9.+.0075*(y-106.)*(y-106.); if (front&&y>107.) {if (abs(wrap)<.75) {mat = STEEL; t = l>.2 ? .5 : .25;} else if (wrap>0.&&wrap<3.2) t = .1;} if (y>144.6&&z>1.) {mat = STEEL; t = l>.1 ? .5 : .25;}
     float top = 83.6+(front ? .035*(a-6.)*(a-6.)-1.6*smoothstep(3.,0.,a) : 1.);                                                            // red leather corset from under the bust to the belt: seams, a lit side, steel clasps; straps over the chest
     if (y>top&&y<99.5){mat = WINE; t = l>.55 ? .8 : l>.12 ? .6 : l>-.25 ? .4 : .2; float k = (y-top)/16.; if (y<top+1.3) {mat = BOOT; t = .8;} else if (front){if (abs(a-5.6+1.6*k)<.45) t = .1; if (a<1.5) {mat = BOOT; t = .3; if (abs(mod(y-85.2,3.6)-1.2)<.75) {mat = STEEL; t = x<.2 ? 1. : .6;}}} else if (abs(mod(u+15.,30.)-15.)<2.) t = .1;}
     else if (y<=top&&y>70.){float s = a-9.2-.16*(y-76.); if (abs(s)<1.25) {mat = BOOT; t = s*sign(x)<-.3 ? .85 : .5; if (front&&abs(y-74.6)<1.5) {mat = STEEL; t = abs(y-74.6)<.6&&abs(s)<.6 ? .1 : .8;}}}
@@ -118,12 +120,13 @@ vec2 b = vec2(x+.016*(y-108.)*(y-108.)*.5,y), c = vec2(x-.016*(y-108.)*(y-108.)*
     if (front&&(abs(x)<.6&&y>73.4&&y<78.6||abs(x)<1.7&&y>74.8&&y<76.1)){mat = GOLD; t = .8;} } }
 } else if (kind==${KIND.sleeve}){ if (back) {t = .0; if (v>.6) {float k = abs(mod(u+20.*v,52.)-26.); if (v>.955) {mat = STEEL; t = .5;} else {mat = RED; t = v<.83+.03*sin(radians(u*3.)) || k<9. ? .1 : .4;}}} else { t = cloth(l); float k = max(0.,v-.5);                                                    // folds fan out from the elbow to the cuff
     float q = pleat(mod(u+k*110.+seed*20.,72.)-36.,k*46.); if (v<.5&&v>.12) q = pleat(mod(u+v*300.,120.)-60.,13.*sin((v-.12)*8.2)); if (abs(v-.5-.035*sin(radians(u*2.+40.)))<.014) q = -1.;
-    if (q<0.) t = max(t-.22,.2); else if (q>0.) t = min(t+.2,.8); if (v>.95) {mat = STEEL; t = l>.1 ? .5 : .25;} else if (v>.9) t = .1; }
+    if (q<0.) t = max(t-.22,.2); else if (q>0.) t = min(t+.2,.8); if (v>.95) {mat = STEEL; t = l>.1 ? .5 : .25;} else if (v>.9) t = .2;
+    if (abs(v-.5)<.034) {mat = BOOT; t = v<.482 ? (l>.1 ? .8 : .6) : .3;} else if (v>.534&&v<.56) t = .1; }   // a leather strap under the elbow
 } else if (kind==${KIND.arm} || kind==${KIND.hand}){ mat = SKIN; t = l<-.2 ? .42 : l<.15 ? .62 : l<.4 ? .8 : 1.;
   if (kind==${KIND.hand}&&(abs(seed)<.5||abs(seed)<4.5&&v<.34||abs(seed)>4.5&&v<.4)) {mat = BOOT; t = l>.35 ? .6 : l>-.2 ? .4 : .2;}
   if (kind==${KIND.hand}&&abs(seed)>.5&&abs(seed)<4.5&&v>.2&&abs(n.z)<.88){float c = cos(radians(u))*sign(seed); if (c<-.45&&abs(seed)<3.5||c>.45&&abs(seed)>1.5) t = .1;}                                  // the line between two fingers
 } else if (kind==${KIND.panel}){ float a = cos(radians(u)), f = -sin(radians(u)); t = f<-.1 ? 0. : l>.15 ? .3 : .2;                      // a side of the veil: long folds that open towards the hem
-  if (f>-.1&&v>.3){float q = a-.1+.1*sin(v*4.+seed), w = .16*(v-.3); if (abs(q-.4)<w||abs(q+.35)<w) t = 0.; else if (abs(q-.4-w*1.5)<w*.5||abs(q+.35-w*1.5)<w*.5) t = .4;} if (abs(a)>.86&&f>-.5) t = .8; else if (v>.97) t = .4;
+  if (f>-.1&&v>.3){float q = a-.1+.1*sin(v*4.+seed), w = .16*(v-.3); if (abs(q-.4)<w||abs(q+.35)<w) t = 0.; else if (abs(q-.4-w*1.5)<w*.5||abs(q+.35-w*1.5)<w*.5) t = .4;} if (abs(a)>.86&&f>-.5) t = .8; if (v>.965) {mat = STEEL; t = .35;}
 } else if (kind==${KIND.tail}){ mat = HAIR; float a = cos(radians(u)), k = seed*7.3;                                                 // seed is the tone of the lock, the same in both tails
   t = seed; if (l<-.25) t -= .17; if (v<.07) t -= .34; else if (v<.12) t -= .17;
   if (seed>.6&&v>.16&&v<.66&&abs(a+.25-.3*sin(v*6.+k))<.5*sin((v-.16)*6.28)) t = .97;                                                 // one light, closed at both ends
@@ -143,7 +146,8 @@ vec2 b = vec2(x+.016*(y-108.)*(y-108.)*.5,y), c = vec2(x-.016*(y-108.)*(y-108.)*
   if (v<.07) t = l>-.2 ? .6 : .4; else if (v<.1) t = .0; if (y>5.75) t = .0; if (z<-4.&&a<.4) t = .2; if (seed>1.02-v) t = max(0.,t-.2); }   // seed 0 to 1: the shadow of the near boot climbs up the far one
 } else if (kind==${KIND.sole}){ mat = BOOT; t = l>.1&&!back ? .6 : .4; if (seed>1.5){ t = l>-.1 ? .6 : .4; if (v<.13) t = 0.; } else if (z<6.) t = .2; if (mod(seed,2.)>.5) t = max(0.,t-.2);     // seed from 2: the heel
 } else if (kind==${KIND.coat}){ float hem = .9+.1*abs(fract(u*2.)*2.-1.)-.16*smoothstep(.25,.0,u); if (v>hem) discard;                                    // the long split skirt: u from its front edge to the middle of the back
-  if (back) {if (v<.2) discard; mat = RED; float k = abs(fract(u*2.6+.15+.12*v)-.5), w = .05+.13*v; t = v<.5 ? .2 : k<w ? .2 : k>.5-.07*v ? .8 : .5; if (v>hem-.035) {mat = STEEL; t = .25;}} else {t = l>.25 ? .6 : l>-.2 ? .4 : .2; float w = .03+.13*v; if (abs(u-.3-.05*v)<w*.5||abs(u-.66-.04*v)<w*.55) t = .2; else if (abs(u-.42-.09*v)<.02+.02*v) t = .8; if (v>hem-.035||u<.035) {mat = STEEL; t = l>0. ? .5 : .25;}}
+  if (back) {if (v<.2) discard; mat = RED; float k = abs(fract(u*2.6+.15+.12*v)-.5), w = .05+.13*v; t = v<.5 ? .2 : k<w ? .2 : k>.5-.07*v ? .8 : .5; if (v>hem-.035) {mat = STEEL; t = .25;}} else {t = l>.25 ? .6 : l>-.2 ? .4 : .2; float w = .04+.15*v; if (abs(u-.3-.05*v)<w*.5||abs(u-.66-.04*v)<w*.55) t = .2; else if (abs(u-.42-.09*v)<.02+.02*v) t = .8; if (v>hem-.035||u<.035) {mat = STEEL; t = l>0. ? .5 : .25;}
+    float e = (u-.93)*seed*(30.+30.*v), k = abs(fract(v*9.)-.5)*4.-1.; if (v<.62&&abs(e)<3.4) {t = .1; if (abs(e)>2.4) {mat = BOOT; t = .8;} else if (abs(e-2.2*k)<.7) {mat = RED; t = .6;}}}   // red lacing down the middle of the back
 } else if (kind==${KIND.pin}){ mat = RED; t = l>.2 ? .72 : .4;
 }
 `;
@@ -162,7 +166,7 @@ function makeCharacter(){
   for (const [a,b] of [[[-2.5,-1],[2.5,-1]],[[0,-3.3],[0,4.2]]]){const o = put(new Shape(6,7,KIND.pin),1); tube(o,along([[a[0],a[1],0],[b[0],b[1],0]],6).map(p => Mat.at(PIN_AT,p)),[.85,.85,.85,.85,.85,.85],[0,0,1]); o.fixed = true; pins.push(o)}   // red cross in the fringe
   const earrings = [-1,1].map(s => [[-1.45,-1.45],[1.45,-1.45],[-1.45,1.45],[1.45,1.45]].map(([a,b]) => put(ball(KIND.gold,[a,4.2+b*1.1,0],[1.65,1.65,1.1]))));
   const hood = put(loft(KIND.hood,HOOD,{n:44,m:65})), body = put(loft(KIND.body,BODY,{n:56,m:73,e:.92}));
-  coat.forEach(q => {q.cloth = put(new Shape(20,25,KIND.coat))});
+  coat.forEach(q => {q.cloth = put(new Shape(20,25,KIND.coat,q.s))});
   const chains = [0,1].map(() => put(new Shape(16,5,KIND.chain)));
   /* Hair tails: a bundle of locks each: [round the head, away from the head, thickness, length, tone]. The last one is a stray strand */
   /* ... and the hook of its end: outward (+) or inward (-), in units. Few big blades of clearly uneven length, dark ones under light ones */
@@ -188,7 +192,7 @@ function makeCharacter(){
   const legs = [-1,1].map(s => ({s,tights:put(new Shape(30,17,KIND.tights)),foot:put(boot()),sole:put(platform()),heel:put(heel())}));
   const ring = put(new Shape(97,13,KIND.ring)); {const p = [], R = 86; for (let i=0;i<97;i++){const a = 2*PI*i/96; p.push([R*sin(a),70-R*cos(a),0])} tube(ring,p,p.map(() => 5.6),[0,0,1]); ring.fixed = true}
   /* outlines are drawn between groups, so parts of one thing share a number */
-  let g = 0; const group = list => {g++; for (const s of list) s.group = g}; for (const s of parts) if (!s.group && ![...earrings.flat(),...chains].includes(s) && !arms.some(a => a.fingers.includes(s)||a.palm===s||a.fore===s) && !legs.some(l => l.foot===s||l.sole===s||l.heel===s)) group([s]); earrings.forEach(group); group(pins); group(chains); arms.forEach(a => {group([a.palm,a.fore]); group(a.fingers.slice(0,4)); group([a.fingers[4]])}); legs.forEach(l => {group([l.foot]); group([l.sole,l.heel])});
+  let g = 0; const group = list => {g++; for (const s of list) s.group = g}; group(coat.map(q => q.cloth)); for (const s of parts) if (!s.group && ![...earrings.flat(),...chains].includes(s) && !arms.some(a => a.fingers.includes(s)||a.palm===s||a.fore===s) && !legs.some(l => l.foot===s||l.sole===s||l.heel===s)) group([s]); earrings.forEach(group); group(pins); group(chains); arms.forEach(a => {group([a.palm,a.fore]); group(a.fingers.slice(0,4)); group([a.fingers[4]])}); legs.forEach(l => {group([l.foot]); group([l.sole,l.heel])});
 
   /* Two bones with a joint: where the joint is when both ends are given. pole: the side it points to */
   const joint = (a, c, l1, l2, pole) => {const v = V.sub(c,a), d = clamp(V.len(v),abs(l1-l2)+.5,l1+l2-.05), u = V.unit(v), k = (l1*l1+d*d-l2*l2)/(2*d), h = sqrt(max(0,l1*l1-k*k)), p = V.unit(V.sub(pole,V.mul(u,V.dot(pole,u)))); return [V.add(a,V.add(V.mul(u,k),V.mul(p,h))),V.add(a,V.mul(u,d))]};
@@ -223,7 +227,7 @@ function makeCharacter(){
     warp(body,o => {const p = [o[0],squash(o[1]),o[2]], k = step(o[1],88,107), low = step(o[1],110,143), lift = b*1.5*(1-step(p[1],74,106)), wide = 1+b*.028*step(p[1],64,74)*(1-step(p[1],82,96)); let q = [p[0]*wide,p[1]-lift,p[2]*wide]; const a = V.mix(Mat.at(chest,q),Mat.at(pelvis,q),k); if (!low) return a;
       const r = Mat.at(Mat.mul(pelvis,Mat.yaw(skirtTurn*low)),[p[0]*(1+.3*speed*low),p[1]-5*speed*low,p[2]*(1+.4*speed*low)+low*P.skirt+.6*low*sin(t*1.8+p[0]*.2)]); const out = V.mix(a,r,low); for (const {now:[h,k]} of legs){const q = clamp((out[1]-h[1])/(k[1]-h[1]||1),-.12), cx = lerp(h[0],k[0],q), cz = lerp(h[2],k[2],q), dx = out[0]-cx, dz = out[2]-cz, d = hypot(dx,dz)||1, least = (12.3-1.6*q)*step(o[1],104,126); if (d<least){const m = Mat.at(pelvis,[0,p[1],0]), ux = out[0]-m[0], uz = out[2]-m[2], u = hypot(ux,uz)||1; out[0] += ux/u*(least-d); out[2] += uz/u*(least-d)}} return o[1]<147.5 ? over(out,o[2]<0 ? -1 : 1,step(o[1],94,104)) : out});
     warp(hood,o => {const y = o[1], p = [o[0],squash(y),o[2]], k = step(y,50,72), low = step(y,62,106), q = [p[0]*(1+.7*speed*low)+clamp(P.wind,-6,6)*.7*low*(1+.25*sin(t*1.5)),y-17*speed*low-b*1.2*k,p[2]*(1+.5*speed*low)-low*(1+1.1*sin(t*1.6+p[0]*.11))]; return V.mix(Mat.at(skull,p),Mat.at(Mat.mul(chest,Mat.yaw(veilTurn*low)),q),k)});
-    coat.forEach(({s,cloth}) => sheet(cloth,(a,v) => {const deg = lerp(74-10*v,188,a), c_ = cos(deg*rad), f = v**1.2, out = sin(v*PI/2), fold = 1.5*v*sin(a*19+1), wave = 1.6*f*sin(t*1.7-v*3+a*4+s);
+    coat.forEach(({s,cloth}) => sheet(cloth,(a,v) => {const deg = lerp(74-10*v,188,a), c_ = cos(deg*rad), f = v**1.2, out = sin(v*PI/2), fold = v*(1.9*sin(a*15+1+s*.5)+1.2*sin(a*26+s*1.3))*step(1-a,0,.12), wave = 1.6*f*sin(t*1.7-v*3+a*4+s);
       const p = [s*(lerp(15.2,33,out)+fold)*sin(deg*rad)*(1+.45*speed*f),squash(103)+v*82-26*speed*f*f,(c_>0 ? 11 : lerp(13,31,out)+fold)*c_*(1+.5*speed*f)-4*f+wave]; p[0] += clamp(P.wind,-6,6)*1.2*f*f+wave*.6;
       const q = Mat.at(Mat.mul(pelvis,Mat.yaw(clamp(state.lag-yaw,-38,38)*f+skirtTurn*(1-f)*v)),p); return v<.6 ? over(q,-1,1-step(v,.35,.6)) : q},-s));
     chains.forEach((c,i) => {const pts = along([[-10-i*2,107,11],[-15.5,113+i*4,11.4+i],[-19.5,117+i*6,7],[-21.4,112+i*2,0]],16).map(p => Mat.at(pelvis,[p[0],squash(p[1])+.5*sin(t*2.3+i),p[2]+1.5])).map((p,i) => i<13 ? over(p,1,1,2.2) : p); tube(c,pts,pts.map(() => .62),[0,0,1])});
@@ -233,7 +237,7 @@ function makeCharacter(){
       const rest = V.add(wrist,[0,q.droop??6,0]); a.cuff ||= {p:rest,v:[0,0,0]}; for (let k=dt;k>1e-6;k-=1/60){const h = min(k,1/60); a.cuff.v = a.cuff.v.map((v,j) => v+((rest[j]-a.cuff.p[j])*150-v*13)*h); a.cuff.p = a.cuff.p.map((v,j) => v+a.cuff.v[j]*h)} let off = V.sub(a.cuff.p,wrist); if (V.len(off)>10) off = V.mul(off,10/V.len(off));
       const level = hypot(d[0],d[2]), side = V.unit(V.cross(d,abs(d[1])>.97 ? [0,0,1] : [0,1,0])), dn = V.cross(d,side), down = dn[1]<0 ? V.mul(dn,-1) : dn, swing = V.sub(off,V.sub(rest,wrist));
       /* a level arm shows the cuff as a tall bell that hangs below the wrist */
-      const W = [3.4,5.5,5,5,6.6,9.8,13], T = [3.2,5.2,4.8,4.8,6.1,8.4,10.6].map((v,k) => lerp(v,[3.4,5.6,5.4,5.8,9.2,14.6,18.6][k],level)), mid = [V.add(shoulder,Mat.dir(chest,[-s*4,-1.6,0])),V.mix(shoulder,elbow,.12),V.mix(shoulder,elbow,.55),V.mix(V.mix(shoulder,elbow,.9),V.mix(elbow,wrist,.1),.5),V.mix(elbow,wrist,.4),V.mix(elbow,wrist,.72),V.mix(elbow,wrist,.98)];
+      const W = [3.4,5.8,5.4,4.7,6.3,lerp(10,8.8,level),lerp(13.6,11.4,level)], T = [3.2,5.5,5.2,4.6,6,8.6,11].map((v,k) => lerp(v,[3.4,5.8,5.6,5,7.6,12,15][k],level)), mid = [V.add(shoulder,Mat.dir(chest,[-s*4,-1.6,0])),V.mix(shoulder,elbow,.12),V.mix(shoulder,elbow,.55),V.mix(V.mix(shoulder,elbow,.9),V.mix(elbow,wrist,.1),.5),V.mix(elbow,wrist,.4),V.mix(elbow,wrist,.72),V.mix(elbow,wrist,.98)];
       tube(a.sleeve,along(mid.map((p,k) => V.add(p,V.add(V.mul(down,max(0,T[k]-6)*level),V.mul(swing,max(0,k-3)/3)))),20),along(W.map(v => [v]),20).map(q => q[0]),side,along(T.map(v => [v]),20).map(q => q[0])); tube(a.fore,along([V.mix(elbow,wrist,.5),wrist,V.add(wrist,V.mul(d,1.4))],8),[2.6,2.5,2.4,2.2,2,1.9,1.9,1.6],side);
       const dirTo = v => V.unit(Mat.dir(chest,[s*v[0],v[1],v[2]])), ay = q.along ? dirTo(q.along) : d; let az = q.palm ? dirTo(q.palm) : V.cross(side,ay); az = V.unit(V.sub(az,V.mul(ay,V.dot(az,ay)))); const ax = V.cross(ay,az), H = Mat.axes(wrist,ax,ay,az), o = q.spread??.5, c = q.curl??.25; a.palm.matrix = Mat.mul(H,Mat.scale(HAND));
       a.fingers.forEach((f,j) => tube(f,along(fingerLine(j,s,o,c,q.grip||0),12).map(p => Mat.at(H,V.mul(p,HAND))),j===4 ? THUMB_R : FINGER_R,ax));

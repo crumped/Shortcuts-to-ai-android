@@ -48,7 +48,7 @@ function along(points, n){const f = curve(points.map((p,i) => [i,...p])), out = 
 
 /* ---- Colours, dark to light, from the first avatar ---- */
 const RAMPS = {
-  hair:  ['#2f2236','#5a4a62','#8b7c96','#b3a8bd','#d6cedd','#eee8f2','#fdfbff'], dress: ['#08080b','#111114','#1b1a1f','#29272e','#403d47','#66626f'],
+  hair:  ['#2f2236','#5a4a62','#8b7c96','#b3a8bd','#d6cedd','#eee8f2','#fdfbff'], dress: ['#08080b','#111016','#1d1b24','#302d3a','#4d4859','#787386'],
   skin:  ['#7d5a50','#b9868a','#dcaea6','#eac7bb','#f9e0d5','#fdece3'], gold:  ['#5a2f10','#9a5f18','#d99a2b','#f3c455','#ffeaa0'], iris:  ['#1a0f0f','#351e1a','#5c3226','#93583e','#cf9a7a'],
   lash:  ['#261519'], shine: ['#8d8db8','#d9dcf0','#ffffff'], white: ['#c9b8c0','#fbf7f6'], lip: ['#a06a62','#74202e','#c0505a'], blush: ['#c08478','#f3bfb4','#e9aca2'], pin: ['#c4606c','#e28a90'], tights: ['#120d14','#1f1722','#2c2230','#3b2e40','#655367','#85718a'],
   red:   ['#3a0a14','#8c1c2c','#c9363f','#f07a78'], steel: ['#1c1e26','#4a5060','#8d95a5','#c9d0dc','#f7fafd'], boot: ['#08080b','#121116','#1d1b21','#2e2b34','#5a5664','#9a95a6'], wine: ['#1e070d','#430f1b','#681626','#932637','#c95560']};
