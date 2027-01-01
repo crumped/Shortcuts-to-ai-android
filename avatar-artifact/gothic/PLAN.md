@@ -18,8 +18,9 @@ The owner, 31 December: "After 10 rounds it looks only slightly better. Let's fo
 
 - Close look: `SRC=$PWD/gothic node tools/pictures.js OUT.png "stand:2:fierce,stand:2@45" 2 "-22,12,44,50" 2.2 3`. The last number is the pixel density: 2 is what the Body view shows, 3 the Face view. Judge both.
 - Before and after for the judge: `AV=gothic MOOD=fierce WHOLE=stand:2,halberd:2:fierce tools/pair.sh OUTDIR` (`X_whole.png` and `Y_whole.png` are the first thing the judge sees), before the commit.
+- The scene: `SCENE=1` before `tools/pictures.js` draws the moon, floor and dust as on the page (density 2, scale 1); without it the plain violet ground for a close look.
 - Checks: `node tools/check-next.js OUTDIR $PWD/gothic`, `node tools/check-look.js OUTDIR $PWD/gothic`. The goals check-look.js prints for heads tall and hair tones belong to the other avatar.
-- Page to update after a kept round: "Gothic halberd avatar", slug `fc21dabf-fffc-476b-80fb-166b948b8fa2`, private to the owner: index.html, engine.js, character.js, moves.js of this folder.
+- Page to update after a kept round: "Gothic halberd avatar", slug `fc21dabf-fffc-476b-80fb-166b948b8fa2`, private to the owner: index.html, engine.js, character.js, moves.js, scene.js of this folder.
 
 ## What the reference shows
 
@@ -35,10 +36,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ### 7. More attack, and scene: NEXT
 
-`twirl` (round 37) and `land` (round 38) are done. Next the scene.
-
-- With the scene, one parameter each: the splinters of `land` (`P.blast`: place and k from 0 to 1) also for the stop of `slash` and the shaft of `twirl`, where the blow still has no sign on the floor.
-- Scene: dark ground with a red moon, crimson light along her edge away from the main light, embers, dust under the feet. Black hair and dress need a lighter edge there. Phones must stay fast.
+`twirl` (37), `land` (38) and the scene (39: `scene.js`, all numbers in `SCENE`) are done. One last round for this phase, then close it: the weight of the blow (splinters, smear, crack) and the worst lines left in `twirl` and `land`, see Rounds, 37 to 39. Then ask the owner in the report what comes next; until there is an answer, take the judge's weakest part of the whole figure.
 
 ### Closed
 
@@ -127,3 +125,7 @@ From far away the face is fine. What gives her away as a simple doll is below th
 - Correction after the judging, checked but not judged again: shaft stays below the chin and passes the eyes in one drawing, front foot 7 units away from the blade, bow tails flatter on the floor. `check-next.js` has an own limit for the fall, 26 per drawing (23.6 measured; `slash` and `twirl` keep 18).
 - Left in `land` (tries 0/5 each unless noted): hand or shaft over the face for a drawing (1.05, 1.4, 1.47 s; tries 1/5: lift later and faster; grip 15 px further right); blade still touches the front boot (1.55 to 2.2; tries 1/5: foot back; the picture edge is the limit on the left); turn of the axe between 1.45 and 1.5 very large (one more drawing); bow tail ends in a dark hook on the floor (1.9 to 2.2; tries 1/5: flatter); shin of the kneeling leg hidden from the front, so the boot looks loose (1.6 to 2.3; foot 5 units further out); splinters are few and small, partly on the blade (1.55 to 1.7); way back the same as in `slash`, shaft close to hair and ear (2.4 to 2.6). Changes into it from stand, halberd, slash and twirl only checked by measure.
 - Seen by the judge in `slash`: too like `land` in direction and smear; a flatter sideways sweep would set them apart (tries 0/5); blade covers forehead and an ear at 1.35 s.
+- 1 January 2027, round 39, phase 7 third part, the scene: `scene.js` new (moon, spires, stone floor as one still picture; embers, cracks, dust under landing feet and the blow), light along her outline (`edge` in the engine, colours in `SCENE`), `P.blast` with `hard` also in `slash` and `twirl`, button Scene switches to the plain ground. Won obviously; whole image 8 against 5, figure close to the reference 7.5 for both; mood 9 (2), edge light 7 (2), floor 7 (3), blow 6.5 (2), face 8 (8), but red cloth 6 (9), tights 7 (9), boots 7 (9) read less well than on plain ground.
+- Correction after the judging, checked but not judged again: cooler violet sky behind the red, flat ragged dust behind the boots, crack about 1.7 times larger with a dark gap and a warm pool, calmer moon, edge light in the colour of the moon, floor shadow as wide as her stance.
+- Left in the scene (tries 0/5 each unless noted): splinters in her own red and white tangle with blade and boot (`slash` 1.45, `land` 1.58; at most 5, hot #ffb35a, away from the boot); smear a flat slab, white band up to 18 px (`slash` 1.45, `twirl` 1.5; 6 to 8 px, #ffe9dc, inner half broken up); edge light an even 1 px line, also on inner hair tips (2 px on shoulder, sleeve, hip, calf; none between the legs); gold ring and moon are two clashing circles (`spin` 4.6 and 2.4; darken the moon a quarter while the ring is out); red cloth on dark sky (tries 1/5: cooler sky); dust and crack (tries 1/5: see correction).
+- Not looked at: dust of the feet moving, embers moving, and a real phone. The still picture takes about 0.4 s once when the page opens here, the moving squares 0.02 ms per drawing (without the time to show them).

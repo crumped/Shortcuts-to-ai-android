@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gothic halberd avatar</title>
-<meta name="claude:search" content="A full-body pixel-art character in an anime, retro-game style on a plain rose-grey background: long black hair, a black and red ribbon headdress shaped like cat ears, a laced black dress with red frills, dark tights and red boots. She is a hidden 3D model reduced to pixel art, so she turns freely. Choose a move, such as holding a halberd, or an expression, let her look at your finger, drag to move and pinch to zoom.">
+<meta name="claude:search" content="A full-body pixel-art character in an anime, retro-game style in front of a red moon: long black hair, a black and red ribbon headdress shaped like cat ears, a laced black dress with red frills, dark tights and red boots. She is a hidden 3D model reduced to pixel art, so she turns freely. Choose a move, such as holding a halberd, or an expression, let her look at your finger, drag to move and pinch to zoom.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#ffdfe2;--panel:#160c10;--btn:#2a151b;--on:#cf3a4e;--onink:#fff;--edge:#6e2433}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#c9bcbf;color:var(--ink);font:16px/1.4 "Pixelify Sans","Courier New",monospace;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
-.stage{position:relative;overflow:hidden;touch-action:none;cursor:grab}.stage:active{cursor:grabbing}
-#view{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:pixelated}
+body{margin:0;background:#12070d;color:var(--ink);font:16px/1.4 "Pixelify Sans","Courier New",monospace;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.stage{position:relative;overflow:hidden;touch-action:none;cursor:grab}.stage:active{cursor:grabbing}.stage.plain{background:#c9bcbf}.plain .place{display:none}
+#view,.place{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:pixelated}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#sorry{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;color:#160c10}[hidden]{display:none!important}
+#sorry{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;color:#ffdfe2;background:#12070d}[hidden]{display:none!important}
 .bars{display:grid;gap:6px;padding:8px;background:var(--panel);border-top:3px solid var(--edge)}
 .bar{display:flex;gap:6px;justify-content:center}
 button{flex:1 1 auto;max-width:150px;font:600 clamp(11px,3.3vw,17px)/1.15 "Pixelify Sans","Courier New",monospace;color:inherit;background:var(--btn);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);min-height:46px;padding:8px 2px;cursor:pointer}
-@media (max-width:520px){#moves{flex-wrap:wrap}#moves button{flex:1 1 21%}}
+@media (max-width:520px){#moves,nav{flex-wrap:wrap}#moves button,nav button{flex:1 1 21%}}
 button[aria-pressed=true]{background:var(--on);color:var(--onink)}
 :focus-visible{outline:3px solid #fff;outline-offset:1px}
 </style>
@@ -26,44 +26,50 @@ button[aria-pressed=true]{background:var(--on);color:var(--onink)}
 <body>
 <main class="stage" id="stage">
   <h1>Gothic halberd avatar</h1>
+  <canvas id="still" class="place" aria-hidden="true"></canvas><canvas id="bits" class="place" aria-hidden="true"></canvas>
   <canvas id="view" role="img" aria-label="Pixel-art character with long black hair, a ribbon headdress and a black and red dress"></canvas>
   <p id="sorry" hidden>This browser cannot draw her, because it has no WebGL 2. Try a newer browser.</p>
 </main>
 <div class="bars">
 <div class="bar" id="moves" role="group" aria-label="Move"></div>
 <div class="bar" id="moods" role="group" aria-label="Expression"></div>
-<nav class="bar" aria-label="View"><button id="home">Body</button><button id="close">Face</button><button id="in">Closer</button><button id="out">Further</button><button id="fine" aria-pressed="true">Fine</button><button id="bones" aria-pressed="false">Joints</button><button id="pause">Pause</button></nav>
+<nav class="bar" aria-label="View"><button id="home">Body</button><button id="close">Face</button><button id="in">Closer</button><button id="out">Further</button><button id="fine" aria-pressed="true">Fine</button><button id="scene" aria-pressed="true">Scene</button><button id="bones" aria-pressed="false">Joints</button><button id="pause">Pause</button></nav>
 </div>
 <script src="engine.js"></script>
 <script src="character.js"></script>
+<script src="scene.js"></script>
 <script src="moves.js"></script>
 <script>
 {
 const WHOLE = [-110,-34,220,296], NEAR = [-110,-34,220,150]; let BOX = WHOLE;   /* the Face view draws a smaller part of the scene with finer pixels */
 const $ = id => document.getElementById(id), stage = $('stage'), view = $('view'), g = view.getContext('2d'), she = makeCharacter(), actor = makeActor(she), cam = {x:0,y:110,z:3};
-let engine, density = 2, fine = true, auto = 'home', moving = !matchMedia('(prefers-reduced-motion:reduce)').matches, last = 0, showBones = false, stars = [], until = Infinity;
+let engine, density = 2, fine = true, auto = 'home', moving = !matchMedia('(prefers-reduced-motion:reduce)').matches, last = 0, showBones = false, stars = [], scene, places = {}, inScene = true, drawn = [], until = Infinity;
 /* A new engine for each pixel size; shapes are loaded into it again */
 function setup(){engine?.canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext(); for (const s of she.parts){s.vao = null; s.fresh = true} engine = makeEngine({box:BOX,density,ss:density>1 ? 3 : 4,paint:PAINT,table:TABLE}); $('sorry').hidden = !!engine; if (!engine) return;
+  /* The still picture is drawn once for each pixel size; the Face view takes pixels twice as large for it */
+  const d = density>2 ? density/2 : density; scene = places[d] ??= makeScene(d); const S = $('still'), b = $('bits'); S.width = b.width = scene.still.width; S.height = b.height = scene.still.height; S.getContext('2d').drawImage(scene.still,0,0); drawn = [];
   view.width = engine.w; view.height = engine.h; engine.canvas.addEventListener('webglcontextlost',e => e.preventDefault()); engine.canvas.addEventListener('webglcontextrestored',() => {setup(); draw()})}
 const dot = (x,y,c,n=1) => {g.fillStyle = c; g.fillRect(round((x-BOX[0])*density),round((y-BOX[1])*density),n,n)};
-/* Floor shadow behind her, stars and joints in front */
+/* Behind her: embers, cracks and dust, of which only the squares of the last drawing are wiped. In front: embers, dust, stars and joints */
+function back(){const b = $('bits').getContext('2d'), d = scene.density; for (const q of drawn) b.clearRect(...q); drawn = []; scene.draw(0,(x,y,w,h,c) => {const q = [round((x-SCENE.box[0])*d),round((y-SCENE.box[1])*d),w,h]; b.fillStyle = c; b.fillRect(...q); drawn.push(q)})}
+function front(){const k = density/scene.density; scene.draw(1,(x,y,w,h,c) => {const a = round((x-BOX[0])*scene.density)*k, e = round((y-BOX[1])*scene.density)*k; w *= k; h *= k; if (a<1||e<1||a+w>=view.width||e+h>=view.height) return; g.fillStyle = c; g.fillRect(a,e,w,h)})}
 function draw(){
-  if (!engine||engine.lost()) return; const p = actor.pose, up = clamp(-p.y/14), W = engine.w; g.clearRect(0,0,W,engine.h);
-  const cx = (p.x-BOX[0])*density, cy = (225-BOX[1])*density, rx = (34-12*up)*density, ry = (6.5-2*up)*density; g.fillStyle = '#a39397'; for (let y=-floor(ry);y<=ry;y++){const w = round(rx*sqrt(1-(y/ry)**2)); g.fillRect(round(cx)-w,round(cy)+y,2*w,1)}
-  g.drawImage(engine.render(she.parts,{...actor.drawing,glow:[1,0,0,p.ring>.5 ? 1 : 0]}),0,0);
+  if (!engine||engine.lost()) return; const p = actor.pose, W = engine.w; g.clearRect(0,0,W,engine.h);
+  shadowOf(p,density,BOX,g,inScene ? '#170a10' : '#a39397',inScene&&she.bones,'#0a0407');
+  g.drawImage(engine.render(she.parts,{...actor.drawing,glow:[1,0,0,p.ring>.5 ? 1 : 0],edge:inScene ? [SCENE.right,SCENE.left] : null}),0,0); if (inScene){back(); front()}
   for (const s of stars){const n = s.age<.15||s.age>.45 ? 0 : 1; for (let i=-n;i<=n;i++){dot(s.x+i/density,s.y,'#ffeaa0'); dot(s.x,s.y+i/density,'#ffeaa0')}}
   if (showBones){const b = she.bones, line = (list,c) => {list.forEach((q,i) => {if (i){const a = list[i-1], n = 40; for (let k=0;k<=n;k++) dot(lerp(a[0],q[0],k/n),lerp(a[1],q[1],k/n),c)}}); for (const q of list) dot(q[0]-.7,q[1]-.7,'#fff',3)}; b.tails.forEach(l => line(l,'#e8707a')); b.legs.forEach(l => line(l,'#f3c455')); b.arms.forEach(l => line(l,'#f3c455')); line(b.spine,'#ffeaa0')}
 }
 function tick(dt){if (actor.clock>until) look.at = null; const p = actor.step(dt); for (const s of stars){s.age += dt; s.y += s.v*dt} stars = stars.filter(s => s.age<.6);
   if (p.ring>.8 && dt && Math.random()<.2+she.state.speed){const a = Math.random()*2*PI, r = 84+9*Math.random(); stars.push({x:r*sin(a)*abs(cos(p.ringYaw*rad)),y:70+p.y*.6-r*cos(a),v:-8,age:0})}
-  mark(); draw()}
+  if (inScene) scene.step(dt,p,she.bones); mark(); draw()}
 function frame(ms){if (!moving) return; requestAnimationFrame(frame); if (ms-last<38) return; const dt = min(.12,(ms-last)/1000); last = ms; tick(dt)}
 function run(on){moving = on; $('pause').textContent = on ? 'Pause' : 'Move'; if (on){last = performance.now(); requestAnimationFrame(frame)}}
 let marked = ''; function mark(){const key = actor.move+' '+(actor.face||actor.mood); if (key===marked) return; marked = key; for (const [box,now] of [['moves',actor.move],['moods',actor.face||actor.mood]]) for (const b of $(box).children) b.setAttribute('aria-pressed',b.dataset.name===now)}
 
 /* View: drag moves, two fingers or the wheel zoom. Every art pixel stays a whole number of screen pixels */
 const whole = (z,up=.001) => {const d = (devicePixelRatio||1)/density; return max(1,floor(z*d+up))/d};
-function place(){const d = devicePixelRatio||1, r = v => round(v*d)/d; cam.z = clamp(cam.z,1,24); cam.x = clamp(cam.x,-90,90); cam.y = clamp(cam.y,-20,240); view.style.transform = `translate(${r(stage.clientWidth/2-(cam.x-BOX[0])*cam.z)}px,${r(stage.clientHeight/2-(cam.y-BOX[1])*cam.z)}px) scale(${cam.z/density})`}
+function place(){const d = devicePixelRatio||1, r = v => round(v*d)/d; cam.z = clamp(cam.z,1,24); cam.x = clamp(cam.x,-90,90); cam.y = clamp(cam.y,-20,240); const put = (el,b,n) => {el.style.transform = `translate(${r(stage.clientWidth/2-(cam.x-b[0])*cam.z)}px,${r(stage.clientHeight/2-(cam.y-b[1])*cam.z)}px) scale(${cam.z/n})`}; put(view,BOX,density); if (scene) for (const n of ['still','bits']) put($(n),SCENE.box,scene.density)}
 function fit(){const w = stage.clientWidth, h = stage.clientHeight, high = MOVES[actor.move].at(1).ring; if (auto==='home') Object.assign(cam,high ? {x:0,y:110,z:whole(min(w/188,h/266),.06)} : {x:0,y:99,z:whole(min(w/({halberd:206,slash:216,twirl:216,land:216,guard:156,turn:150}[actor.move]||124),h/262),.09)}); if (auto==='close') Object.assign(cam,{x:0,y:33-(high ? 8 : 0),z:whole(min(w/68,h/72),.06)}); place()}
 const zoom = k => {auto = ''; detail(); const z = whole(cam.z*k), s = density/(devicePixelRatio||1); cam.z = abs(z-cam.z)<1e-3 ? cam.z+(k>1 ? s : -s) : z; place()};
 $('home').onclick = () => {auto = 'home'; detail(); fit()}; $('close').onclick = () => {auto = 'close'; detail(); fit()}; $('in').onclick = () => zoom(1.3); $('out').onclick = () => zoom(1/1.3);
@@ -78,6 +84,7 @@ stage.addEventListener('wheel',e => {e.preventDefault(); if (abs(e.deltaY)>2) zo
 const avatar = window.avatar = {moves:Object.keys(MOVES),moods:Object.keys(MOODS),move(n){const ok = actor.setMove(n); if (ok){stage.style.cursor = n==='follow' ? 'default' : ''; fit(); if (!moving) run(true)} return ok},mood(n){const ok = actor.setMood(n); if (ok&&!moving){actor.blink = []; tick(0)} return ok},look(x,y){look.at = x===undefined ? null : [x,y]; until = Infinity},
   test:{she,actor,tick,run,get engine(){return engine}}};
 const word = n => n[0].toUpperCase()+n.slice(1); for (const [box,list,f] of [['moves',avatar.moves,avatar.move],['moods',avatar.moods,avatar.mood]]) for (const n of list){const b = document.createElement('button'); b.textContent = word(n); b.dataset.name = n; b.onclick = () => f(n); $(box).append(b)}
+$('scene').onclick = () => {inScene = !inScene; scene.clear(); $('scene').setAttribute('aria-pressed',inScene); stage.classList.toggle('plain',!inScene); draw()};
 $('bones').onclick = () => {showBones = !showBones; $('bones').setAttribute('aria-pressed',showBones); draw()}; $('pause').onclick = () => run(!moving);
 const detail = () => {const near = auto==='close', d = near ? (fine ? 3 : 1.5) : fine ? 2 : 1, b = near ? NEAR : WHOLE; if (d===density&&b===BOX) return; density = d; BOX = b; setup(); draw()};
 $('fine').onclick = () => {fine = !fine; $('fine').setAttribute('aria-pressed',fine); detail(); fit()};

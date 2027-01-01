@@ -84,15 +84,17 @@ void main(){ivec2 b = ivec2(gl_FragCoord.xy)*ss; float sum[16], tone[16], near[1
 for (int j=0;j<ss;j++) for (int i=0;i<ss;i++){vec4 s = texelFetch(src,b+ivec2(i,j),0); if (s.z==0.) continue; n += 1.; int m = int(s.x*16.); sum[m] += vote[m]; tone[m] += s.y*vote[m]; if (s.w>near[m]){near[m] = s.w; own[m] = s.z;}}
 if (n<float(ss*ss)*.5){o = vec4(0.); return;} int m = 0; for (int i=1;i<16;i++) if (sum[i]>sum[m]) m = i; o = vec4((float(m)+.5)/16.,tone[m]/sum[m],own[m],near[m]);}`;
 const INK = `#version 300 es
-precision highp float; uniform highp sampler2D src; uniform sampler2D pal; uniform float count[16]; uniform vec4 glow; uniform vec4 flash; out vec4 o;
+precision highp float; uniform highp sampler2D src; uniform sampler2D pal; uniform float count[16]; uniform vec4 glow; uniform vec4 flash; uniform vec4 edgeR, edgeL; out vec4 o;
 vec4 at(ivec2 p){ivec2 s = textureSize(src,0); return p.x<0||p.y<0||p.x>=s.x||p.y>=s.y ? vec4(0.) : texelFetch(src,p,0);}
 void main(){ivec2 p = ivec2(gl_FragCoord.xy); vec4 c = at(p); if (c.z==0.){o = vec4(0.); return;} if (flash.a>0.){o = vec4(flash.rgb,1.); return;} int m = int(c.x*16.); float top = count[m]-1., v = floor(c.y*top+.5); v = clamp(v,0.,top);
-if (top>=4.){bool ink = false, shade = false, over = false, rim = false; ivec2 d[4] = ivec2[4](ivec2(-1,0),ivec2(1,0),ivec2(0,-1),ivec2(0,1)); for (int i=0;i<4;i++){vec4 q = at(p+d[i]); if (q.z==0.) ink = true; else if (q.z!=c.z && q.w>c.w+.0047 && !(m==${M.skin} && int(q.x*16.)==m && c.y<.5 && q.y<.5)){shade = true; if (int(q.x*16.)==m) over = true;}}
+if (top>=4.){bool e[4] = bool[4](false,false,false,false), ink = false, shade = false, over = false, rim = false; ivec2 d[4] = ivec2[4](ivec2(-1,0),ivec2(1,0),ivec2(0,-1),ivec2(0,1)); for (int i=0;i<4;i++){vec4 q = at(p+d[i]); if (q.z==0.){ink = true; e[i] = true;} else if (q.z!=c.z && q.w>c.w+.0047 && !(m==${M.skin} && int(q.x*16.)==m && c.y<.5 && q.y<.5)){shade = true; if (int(q.x*16.)==m) over = true;}}
   if (glow.a>0. && !ink) for (int i=1;i<3;i++) if (at(p+ivec2(int(sign(glow.x))*i,0)).z==0.) rim = true;
   /* a thin light on lit cloth, just inside the outline */
   if (m==${M.dress} && !ink && c.y>.34 && at(p+ivec2(-2,0)).z==0.) rim = true;
   /* hair of one or two pixels keeps its colour: an outline would eat it */
   if (m==${M.hair} && ink){bool L = at(p-ivec2(1,0)).z==0., R = at(p+ivec2(1,0)).z==0., U = at(p-ivec2(0,1)).z==0., D = at(p+ivec2(0,1)).z==0.; if (L&&R || U&&D){o = vec4(texelFetch(pal,ivec2(int(clamp(v-1.,2.,4.)),m),0).rgb,1.); return;} if ((L&&at(p+ivec2(2,0)).z==0.)||(D&&at(p-ivec2(0,2)).z==0.)){o = vec4(texelFetch(pal,ivec2(int(clamp(v,2.,5.)),m),0).rgb,1.); return;} if ((R&&at(p-ivec2(2,0)).z==0.)||(U&&at(p+ivec2(0,2)).z==0.)){o = vec4(texelFetch(pal,ivec2(1,m),0).rgb,1.); return;}}
+  /* in the scene her outline carries light, or black would melt into the dark */
+  if (ink && edgeR.a>0. && (e[0]||e[1]||e[3])){o = vec4(e[1] ? edgeR.rgb : edgeL.rgb,1.); return;}
   if (ink) v = 0.; else if (shade) v = m==${M.skin} ? min(v,over ? 1. : 2.) : max(0.,v-2.); else if (rim) v = min(top,v+1.+(m==${M.dress} && v<3. ? 1. : 0.));}
 o = vec4(texelFetch(pal,ivec2(int(v),m),0).rgb,1.);}`;
 
@@ -111,7 +113,7 @@ function makeEngine({box, density, ss, paint, table}){
     for (const k of ['blink','mood','lid','sing']) gl.uniform1f(A.u(k),o[k]||0); gl.uniform2f(A.u('gaze'),...(o.gaze||[0,0])); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tabT); gl.uniform1i(A.u('table'),0); gl.uniform1f(A.u('ss'),ss);
     shapes.forEach((s,i) => {if (!s.on) return; load(s); gl.uniform1i(A.u('kind'),s.kind); gl.uniform1f(A.u('seed'),s.seed||0); gl.uniform1f(A.u('part'),s.group||i+1); const q = o.view ? Mat.mul(o.view,s.matrix) : s.matrix; gl.uniform1f(A.u('aside'),q[10]>-.2 ? q[2]/(hypot(q[2],q[10])||1) : 0); for (let r=0;r<3;r++) gl.uniform4f(A.u('m'+r),...q.slice(r*4,r*4+4)); gl.drawElements(gl.TRIANGLES,s.index.length,gl.UNSIGNED_SHORT,0)});
     gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(empty); gl.viewport(0,0,w,h); gl.bindFramebuffer(gl.FRAMEBUFFER,small.f); gl.useProgram(B.p); gl.bindTexture(gl.TEXTURE_2D,big.t); gl.uniform1i(B.u('src'),0); gl.uniform1i(B.u('ss'),ss); gl.uniform1fv(B.u('vote'),pad(VOTE)); gl.drawArrays(gl.TRIANGLES,0,3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.useProgram(C.p); gl.bindTexture(gl.TEXTURE_2D,small.t); gl.uniform1i(C.u('src'),0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,palT); gl.uniform1i(C.u('pal'),1); gl.uniform1fv(C.u('count'),pad(MATS.map(n => RAMPS[n].length))); gl.uniform4f(C.u('glow'),...(o.glow||[0,0,0,0])); gl.uniform4f(C.u('flash'),...(o.flash||[0,0,0,0])); gl.drawArrays(gl.TRIANGLES,0,3); gl.activeTexture(gl.TEXTURE0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.useProgram(C.p); gl.bindTexture(gl.TEXTURE_2D,small.t); gl.uniform1i(C.u('src'),0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,palT); gl.uniform1i(C.u('pal'),1); gl.uniform1fv(C.u('count'),pad(MATS.map(n => RAMPS[n].length))); gl.uniform4f(C.u('glow'),...(o.glow||[0,0,0,0])); gl.uniform4f(C.u('flash'),...(o.flash||[0,0,0,0])); gl.uniform4f(C.u('edgeR'),...(o.edge?.[0]||[0,0,0,0])); gl.uniform4f(C.u('edgeL'),...(o.edge?.[1]||[0,0,0,0])); gl.drawArrays(gl.TRIANGLES,0,3); gl.activeTexture(gl.TEXTURE0);
     return canvas}
   return {w,h,box,density,canvas,render,lost:() => gl.isContextLost()};
 }
