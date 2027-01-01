@@ -34,9 +34,9 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 ## Phases, in order
 
-### 9. NEXT: skirt and back bow from the side at speed
+### 9. NEXT: skirt and back bow from the side, second and last round
 
-Read the owner's notes first (the owner was asked in round 40 what comes next). Without an answer: hard, tube-like bow loop and crumpled ruffles (`turn` 4 and 4.6, `spin` 2.2; tries 0/5). After that, what round 42 left open.
+Read the owner's notes first. Without an answer: the bow standing, the judge's weakest part (round 43 below): hardly readable from 90, 135 and 180 degrees, hair strands cut it into red pieces. After that, what round 42 left open.
 
 ### Closed
 
@@ -144,3 +144,7 @@ Read the owner's notes first (the owner was asked in round 40 what comes next). 
 - Correction after the judging, checked but not judged again: wider tips, less difference in length within a strand.
 - Left in the hair (tries 0/5 each unless noted): sharp shoulder, hair goes out almost level and then bends down steeply, like a cape, the judge's weakest part of the whole figure (`turn` 4, `spin` 2.2; raise and lengthen the curve between y 62 and 106 in `trail`); outer side still a round dome at `turn` 4.5 (tips 10 to 15 px further out); near ribbon a stiff tube (`turn` 4, `spin` 2.2); thin strand with a gap behind the red bow tail (`turn` 4; tries 1/5: wider); a dark speck or two on the bow tail (`turn` 4.05; not seen where they come from).
 - Not looked at: the parting of the strands moving, and a real phone.
+- 1 January 2027, round 43, phase 9 first round: seen from the side the bow loops fold back behind her (`fold`, `aside`) as closed cushions instead of pointing at the viewer like open pipes; the skirt edge is gathered less high at the hips (`EDGE`), so the ruffle runs along the hem. Won, slight from the front, clear from the side and in turns, whole figure 7 against 6.5; skirt side 7 (4.5), front 7.5 (7), bow standing 5 (4.5), bow at speed 5 (3.5), attack 6.5 (6).
+- Correction after the judging, checked but not judged again: loop joined to the waist (it floated in `turn` 4 and `spin` 2.2), upper loops pulled in.
+- Left in skirt and bow (tries 0/5 each unless noted): bow standing not readable (`stand` 2 at 90, 135, 180, at -90 no loop shows; tries 1/5: loop laid on the hair; part the strands about 20 px, or show both loops 15 px beyond the hair); hair strand cuts across the bow (`turn` 4.05); rear skirt panel ends in a straight black spike over the ruffle (`turn` 4, `spin` 2.2; 10 to 12 px shorter, rounder); small red fleck through the hair (`stand` 2 at 130; tries 1/5: pulled in); bow and ruffle one red mass (`slash` 1.6, `halberd` 2 at 70; dark line of 1 to 2 px between).
+- Not looked at: a real phone. The turn was looked at in steps of 0.05 s as still pictures before the correction, not after it.
