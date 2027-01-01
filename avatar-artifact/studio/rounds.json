@@ -786,5 +786,21 @@
     "alt": "After: three broad ends of different length"
    }
   ]
+ },
+ {
+  "title": "Round 50: gothic avatar, a whole bow behind her",
+  "when": "1 January 2027",
+  "score": "7",
+  "text": "Seen from behind, the big red bow was half hidden, and obliquely one of its loops cut through the hair like a loose leaf. Now the whole bow opens behind her: a loop on each side, the tails below, and the hair drawn together over the knot, standing and turning. A judge who was not told which version is new saw the difference at once from behind: whole figure 7 (6 before), bow standing 7 (3 before), in the turn 7 (4 before). From the front nothing changes. After that the two loops were made more equal and a hard cut edge was hidden; that was checked but not judged again. Still weak: from the side only one narrow loop shows, in the turn one tail starts with a hard step on the hair, and while she turns from the side to the back a loop points at the viewer for a moment. The judge saw still pictures, not the movement.",
+  "pictures": [
+   {
+    "file": "g42-before.png",
+    "alt": "Before: half a bow, one loop cuts through the hair"
+   },
+   {
+    "file": "g42-after.png",
+    "alt": "After: a whole bow, the hair lies over its knot"
+   }
+  ]
  }
 ]
