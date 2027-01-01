@@ -63,7 +63,7 @@ const QUAD = `#version 300 es
 void main(){vec2 p = vec2(gl_VertexID&1,gl_VertexID>>1); gl_Position = vec4(p*4.-1.,0.,1.);}`;
 const surface = paint => `#version 300 es
 precision highp float; in vec3 N,R; in vec2 U; in float Z; out vec4 o;
-uniform int kind; uniform float aside, part, seed, blink, mood, lid, sing, warm; uniform vec2 gaze; uniform float ss; uniform highp sampler2D table;
+uniform int kind; uniform float aside, tilt, part, seed, blink, mood, lid, sing, warm; uniform vec2 gaze; uniform float ss; uniform highp sampler2D table;
 ${MATS.map((n,i) => `const float ${n.toUpperCase()} = ${i}.;`).join('')}
 float hash(float i){return fract(sin(mod(i,256.)*12.71+3.7)*437.585);}
 float strands(float s){float i = floor(s), f = s-i; return mix(hash(i),hash(i+1.),smoothstep(.6,1.,f));}
@@ -111,7 +111,7 @@ function makeEngine({box, density, ss, paint, table}){
   function render(shapes, o={}){
     gl.bindFramebuffer(gl.FRAMEBUFFER,big.f); gl.viewport(0,0,w*ss,h*ss); gl.enable(gl.DEPTH_TEST); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.useProgram(A.p); gl.uniform4f(A.u('frame'),box[0]+box[2]/2,box[1]+box[3]/2,2/box[2],-2/box[3]);
     for (const k of ['blink','mood','lid','sing']) gl.uniform1f(A.u(k),o[k]||0); gl.uniform2f(A.u('gaze'),...(o.gaze||[0,0])); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tabT); gl.uniform1i(A.u('table'),0); gl.uniform1f(A.u('ss'),ss);
-    shapes.forEach((s,i) => {if (!s.on) return; load(s); gl.uniform1i(A.u('kind'),s.kind); gl.uniform1f(A.u('seed'),s.seed||0); gl.uniform1f(A.u('part'),s.group||i+1); const q = o.view ? Mat.mul(o.view,s.matrix) : s.matrix; gl.uniform1f(A.u('aside'),q[10]>-.2 ? q[2]/(hypot(q[2],q[10])||1) : 0); for (let r=0;r<3;r++) gl.uniform4f(A.u('m'+r),...q.slice(r*4,r*4+4)); gl.drawElements(gl.TRIANGLES,s.index.length,gl.UNSIGNED_SHORT,0)});
+    shapes.forEach((s,i) => {if (!s.on) return; load(s); gl.uniform1i(A.u('kind'),s.kind); gl.uniform1f(A.u('seed'),s.seed||0); gl.uniform1f(A.u('part'),s.group||i+1); const q = o.view ? Mat.mul(o.view,s.matrix) : s.matrix; gl.uniform1f(A.u('tilt'),max(0,-q[6]/(hypot(q[2],q[6],q[10])||1))); gl.uniform1f(A.u('aside'),q[10]>-.2 ? q[2]/(hypot(q[2],q[10])||1) : 0); for (let r=0;r<3;r++) gl.uniform4f(A.u('m'+r),...q.slice(r*4,r*4+4)); gl.drawElements(gl.TRIANGLES,s.index.length,gl.UNSIGNED_SHORT,0)});
     gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(empty); gl.viewport(0,0,w,h); gl.bindFramebuffer(gl.FRAMEBUFFER,small.f); gl.useProgram(B.p); gl.bindTexture(gl.TEXTURE_2D,big.t); gl.uniform1i(B.u('src'),0); gl.uniform1i(B.u('ss'),ss); gl.uniform1fv(B.u('vote'),pad(VOTE)); gl.drawArrays(gl.TRIANGLES,0,3);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.useProgram(C.p); gl.bindTexture(gl.TEXTURE_2D,small.t); gl.uniform1i(C.u('src'),0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,palT); gl.uniform1i(C.u('pal'),1); gl.uniform1fv(C.u('count'),pad(MATS.map(n => RAMPS[n].length))); gl.uniform4f(C.u('glow'),...(o.glow||[0,0,0,0])); gl.uniform4f(C.u('flash'),...(o.flash||[0,0,0,0])); gl.uniform4f(C.u('edgeR'),...(o.edge?.[0]||[0,0,0,0])); gl.uniform4f(C.u('edgeL'),...(o.edge?.[1]||[0,0,0,0])); gl.drawArrays(gl.TRIANGLES,0,3); gl.activeTexture(gl.TEXTURE0);
     return canvas}

@@ -47,7 +47,7 @@ function lookStep(dt){
   const A = atan2(fx*.85,42)/rad, N = atan2(fy-42,95)/rad, k = clamp(fx/95,-1,1), near = on ? (1-step(abs(fx),14,46))*step(fy,20,50)*(1-step(fy,120,175)) : 0;
   const goal = {head:A,nod:N*(N<0 ? .62 : .54),lean:k,up:step(-fy,-30,28),down:clamp((fy-95)/150),near,side:L.arm,hx:on ? fx : 40*L.last,hy:on ? fy : 100,chest:clamp(A*.8,L.hips-26,L.hips+26),hips:clamp(A*.58,L.stance-24,L.stance+24),x:L.stance*.45+14*k,far:abs(k)};
   for (let q=dt;q>1e-6;q-=1/120){const h = min(q,1/120); for (const n in SPRINGS){const [s,d] = SPRINGS[n]; L.vel[n] += ((goal[n]-L[n])*s-L.vel[n]*d)*h; L[n] += L.vel[n]*h}}
-  L.gaze = [clamp((A-L.head)*.05+A*.007,-1.1,1.1),clamp((N-L.nod)*.018,-.8,.8)];
+  L.gaze = [clamp((A-L.head)*.05+A*.007,-1.1,1.1),clamp((N-L.nod)*.018+min(0,N)*.022,-.8,.8)];
   /* the feet: a wish to turn must last a moment; then the leading foot goes, and when it is down the other one */
   if (!L.feet||!L.act&&!L.walk) L.feet = planted(standAt(L.rest));
   const wish = !on ? 0 : abs(A)>45 ? round(A*.62/6)*6 : abs(A)<24||A*L.stance<0 ? 0 : L.stance; L.wait = abs(wish-L.stance)>10 ? L.wait+dt : 0;
@@ -57,7 +57,7 @@ function lookStep(dt){
 const followAt = T => {
   const L = look, rest = standAt(L.rest), act = step(L.act,0,1); if (!L.feet) return rest;
   const s = sin(T*.9), {lean,down,near} = L, up = clamp(L.up,0,1.1), side = clamp(L.side,-1,1), bow = 30*down-11*up-8*near, hip = -9*lean+.5*s, waist = 25*lean*(1-.35*down)-.8*s;
-  const p = {x:L.x+.5*s,y:3+25*down-14*up,z:-9*down-3*near,yaw:L.hips,hip,hipYaw:0,waist,twist:L.chest-L.hips,bow,head:[L.head-L.chest,clamp(L.nod-bow*.9,-20,18),7*lean-2*side*(1-abs(lean))],gaze:L.gaze,knee:0};
+  const p = {x:L.x+.5*s,y:3+25*down-14*up,z:-9*down-3*near,yaw:L.hips,hip,hipYaw:0,waist,twist:L.chest-L.hips,bow,head:[L.head-L.chest,clamp(L.nod-bow*.9,-13,18),7*lean-2*side*(1-abs(lean))],gaze:L.gaze,knee:0};
   const pelvis = Mat.mul(Mat.mul(Mat.move(p.x,p.y,p.z),Mat.yaw(p.yaw)),Mat.mul(Mat.move(0,-8,0),Mat.about([0,104,0],Mat.roll(hip))));
   /* on tiptoe, and the heel of the leg without weight comes up; then she sinks just so far that both feet reach the floor */
   const foot = L.feet.map((f,i) => {const free = clamp((i ? -1 : 1)*lean)*3.5, rise = max(12*up,free); return {...f,at:[f.at[0],f.at[1]-rise,f.at[2]],pitch:f.pitch+rise*3.4}});
@@ -106,7 +106,7 @@ function makeActor(she){
     setMove(n){if (!MOVES[n]||n===a.move) return !!MOVES[n]; if (a.pose){const w = ((a.pose.yaw+180)%360+360)%360-180; a.from = {...a.pose,foot:a.pose.foot.map(f => ({...f,yaw:f.yaw-(a.pose.yaw-w)})),ringYaw:0,yaw:w}; a.mix = 0} const old = a.move, rest = old==='stand' ? a.clock-a.start : old==='follow'&&!look.act ? look.rest : 0; a.move = n; a.start = a.clock-(n==='stand' ? rest : 0); a.face = MOVES[n].face||''; resetLook(n==='follow' ? rest : 0); return true},
     setMood(n){if (!MOODS[n]) return false; if (n!==(a.face||a.mood)) a.blink = [.5,1,1,.5]; a.mood = n; a.face = ''; return true},
     step(dt){a.clock += dt; const m = MOODS[a.face||a.mood], mv = MOVES[a.move], T = a.clock-a.start; a.breath += dt*m.breath; if (a.move==='follow') lookStep(dt); let p = she.settle(mv.at(T)); p.breath = breathAt(a.breath);
-      if (a.mix<1){a.mix = min(1,a.mix+dt/.5); const k = step(a.mix,0,1); if (k<1) p = {...mixPose(a.from,p,k),breath:p.breath}}
+      if (a.mix<1){a.mix = min(1,a.mix+dt/.58); const k = step(a.mix,0,1); if (k<1) p = {...mixPose(a.from,p,k),breath:p.breath}}
       if (dt && a.clock>a.next){a.blink.push(.5,...Array(m.shut).fill(1),.5); if (Math.random()<.2) a.blink.push(0,.5,1,.5); a.next = a.clock+m.gap[0]+Math.random()*(m.gap[1]-m.gap[0])}
       const blink = mv.shut ? 1 : a.blink.shift()||0; a.pose = p; she.place(p,dt,a.clock); a.drawing = {mood:m.id,lid:max(m.lid||0,0),blink,sing:p.sing||0,gaze:p.gaze}; return p}};
   return a}
