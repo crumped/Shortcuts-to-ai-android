@@ -17,7 +17,7 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
 
 1. Done in round 53 (round 52 judged, upper body rebuilt).
 2. Done in round 54 for `clap`, `dance`, `float`, `spin`, `pray`; what is left is in issues 15 to 18.
-3. Face: sharper eyes with a longer wing, visible angled brows, stronger smirk; all angles.
+3. Done in round 55 for `calm` and `fierce`; what is left is in issues 19 to 21.
 4. Tails: uneven ends, loose strands, clear large locks (issue 1).
 5. Clothes: cut and light of dress, sleeves and split skirt; leather and steel that read as such.
 6. Then the worst issue on the list, every time.
@@ -46,7 +46,7 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
   9. `stand` 2 at 180 and 90: long skirt stiff, one even bell (tries 0/5).
   Issue 4 is covered by the long skirt.
 - **Round 53**, upper body (the judge's first fault: one black mass): red leather corset with seams and steel clasps, chest straps with buckles, sleeves with steel rim and red lining, plum-black tights instead of brown. Kept, obvious at first glance: quality 7 against 6, attitude 7 against 5.5, clothes 7.5 against 5, legs 7.5 against 5.5; face 6.5, hair 7, stance 6.5, motion 6.5 unchanged. After the judging, not judged: lining darker inside, steel rim all round. All checks fine. New issues:
-  10. Face too sweet and wide-eyed, `stand` 2 and `clap` 1.9: upper lids 2 px lower with a flat 2 px lash line, inner brow ends 1 to 2 px down, one mouth corner 2 px up; in `clap` closed smirk, no blush, chin 0.04 H down (tries 0/5). Judges of both comparisons named it second.
+  10. Solved in round 55.
   11. Solved in round 54.
   12. Back is one black mass, `stand` 2 at 180, `turn` 4.25 to 5.09: steel hem on the veil, 3 to 4 fold lights #3a3b46 0.04 H wide, red lacing or strap at the waist (tries 0/5). Goes with issues 7 and 9.
   13. Hip chain shows through the cuff: `clap` 1.9, `pray` 2, `turn` 3.88 (tries 0/5).
@@ -56,7 +56,11 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
   16. Hands in `clap`: one small lump at 1.95, small and limp at 1.0 to 1.5: 15% larger, 3 to 4 finger lines, upper hand 0.1 H off, open to 0.8 to 0.9 H, one palm up (tries 0/5). Goes with 14.
   17. `dance`: the hits look alike: hip 0.15 H further, one shoulder 0.1 H down, thrown arm 0.5 H clear of the body (tries 0/5). Limit: the head may move less than 9 per drawing (check-next.js), a 1/8 s hit broke it.
   18. `float`: arms always low and even; 0.4 H uneven, one fist, hanging boot flexed 20 degrees; at 1.7 the old wide arms made the bigger silhouette, also in `spin` 3.2 (tries 0/5).
-  Issue 10 (eyes too round, lid 1 to 2 px lower) was named again, now in every move.
+- **Round 55**, face (only the face paint in `character.js`, moods `calm` and `fierce`): heavy, nearly flat lid that falls to the nose, longer and thicker wing, angled brows, shut one-sided smirk instead of the open mouth. Kept: attitude 7.5 against 5, face 7 against 6, quality 7 both, the rest the same. At the size of the whole figure the judge called it hard to see, close up obvious. After the judging, not judged: mouth one unbroken line, wing shorter and thicker, closed mouth in profile. All checks fine. Issue 10 solved. New issues:
+  19. Far eye pale and unfinished beside the near one, `stand` 2 at 50: 1 px dark outer iris edge, 4 px upper lash 1 px lower (tries 0/5).
+  20. `fierce` mouth at 30 to 60 degrees is still a dark red wedge, from the front and the side a line: make it a line there too (tries 0/5).
+  21. `smile`, `surprised`, `sad` and `sleepy` still have the old round eyes and look like another person beside `calm` (tries 0/5).
+  22. Legs, the weakest part of the whole figure for the judge: thighs and shins are plain tubes without knee or calf, feet stiff and parallel in `turn` 4.25 and 5.5 (tries 0/5).
 - Older ideas, only if they raise quality: cloth: base #17161b, shadow #0e0d11, folds #232126, short lights #423b3f on 5 to 8%; at full speed veil 2.2 H wide with the hem 0.4 H higher and two pointed corners; skirt hem 1.35 of the hip from the side with a small kick at the back, wavy in a turn; slits 0.2 to 0.25 H.
 - Then: boots, two boots side by side melt into one shape (dark line between them), squarer toe; earrings with #8a5a14 shadow; dance pose less even (near hand on the hip edge, far hand mostly hidden, hips 0.12 H sideways); cross hidden cleanly in the prayer.
 - Waiting for the user's answer, do not build: the round gold stand from the third video (without the name on it).
