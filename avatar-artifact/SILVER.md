@@ -2,16 +2,25 @@
 
 The owner chose her again on 1 January 2027 (they call her the nun); the gothic avatar is paused. Read by every round that works on her; her plan is `PLAN.md`, her page "Pixel avatar, new way".
 
-## What she must look like
+## Direction (owner, 1 January 2027; goes before anything older in this file)
 
-**Best picture in the repository: the first avatar (`index.html` of `avatar-artifact/`), drawn from the owner's picture.** Open it in a browser and give a screenshot of it to builder and judge.
+"Make her more badass girl and focus on quality (don't try to match to previous references that were low quality)."
 
-The owner's three videos are not in the repository, which is public. If a new chat cannot reach them, builder and judge use this text and the measures in the state below, and the report says that the judge did not see the videos.
+- **No old picture is a target any more**: not the first avatar, not the videos, not their measures. Nothing is changed only to come closer to them. They stay useful as a description of the moves.
+- **Quality** decides: clean shapes and edges, clear light and shadow, good hands and face, believable cloth and hair, every angle and every moment of a move.
+- **Badass**: sure of herself, a bit dangerous. Proud stance, weight on one leg, chin down, half-closed eyes, smirk; leather, steel, straps, red. Strong, readable silhouette. Not cute, not shy.
+- Keep who she is: silver twin tails, fringe with the red cross, black veil, gold flower earrings, cross and hip chain, black and dark red, full dark tights, heavy boots. Flat pixel art, 5.5 to 6 heads tall, plain background.
+- Owner's older wishes that still hold: modest clothes; natural breathing; nothing stretches; face normal at 45 degrees; hair even on both sides in a turn; good hands.
+- **Questions for the judge:** which one is better drawn; which one has more attitude; what looks wrong first, where, and the measured fix. Marks 1 to 10 for quality, attitude, face, hair, clothes, legs and boots, stance, motion.
 
-- Flat 2D pixel art of an anime girl, 5.5 to 6 heads tall, plain background. White-silver twin tails from high on the head to the hip, blunt fringe, brown eyes, calm small smile, gold flower earrings.
-- Black nun-like dress with bell sleeves, black veil to the middle of the back, gold cross and hip chain, dark brown full tights (never bare thigh), thigh band, black laced boots with a platform and a high block heel.
-- Video 1: clap, dance with hands on the hips, prayer. Video 2: floating full turn with a gold ring, tails sweeping, arms spread at the end. Video 3: two quick turns on the spot out of the prayer in 1.5 s; tails as broad smooth bands curving round the body, veil lifting like a cape, skirt flaring, arms ending low and open at about 35 degrees.
-- Wishes of the owner: natural breathing; bones keep their length, nothing stretches; eyes and face normal at 45 degrees and in the spin; hair not heavier on one side when she turns; good hands; modest clothes.
+## Tasks, in order
+
+1. Judge round 52 against round 51 (commit 6971d74) and fix what the judge names first.
+2. Attitude in the moves: `dance` (sharper, stronger hits), `clap` (slow and mocking), `float` and `spin` (power, not ballet), the calm stand.
+3. Face: sharper eyes with a longer wing, visible angled brows, stronger smirk; all angles.
+4. Tails: uneven ends, loose strands, clear large locks (issue 1).
+5. Clothes: cut and light of dress, sleeves and split skirt; leather and steel that read as such.
+6. Then the worst issue on the list, every time.
 
 ## State
 
@@ -31,7 +40,12 @@ The owner's three videos are not in the repository, which is public. If a new ch
   4. `stand` 2 at 90: the dark inside of the skirt shows below the back hem (tries 0/5).
   5. Chin a little pointed, 2 px wider (tries 0/5).
   6. `follow`, finger at the floor: the lit planes of the dress look patchy over the bent thighs (tries 0/5).
-- Then, round 10, cloth: base #17161b, shadow #0e0d11, folds #232126, short lights #423b3f on 5 to 8%; at full speed veil 2.2 H wide with the hem 0.4 H higher and two pointed corners; skirt hem 1.35 of the hip from the side with a small kick at the back, wavy in a turn; slits 0.2 to 0.25 H.
+- **Round 52**, new direction: long split skirt behind her with red lining and steel edge, buckle belt and studded belt, fingerless gloves, straps and buckles on both thighs, buckles and steel toes on the boots, hand on the hip, chin down, smirk, `fierce` face back (also in `dance`, `spin`, `turn`). Checks fine. **Not judged yet.** New issues:
+  7. Back of the long skirt: thin broken dark line down the middle, `stand` 2 at 180 and `turn` 4.97 (tries 1/5: overlap of 5 degrees).
+  8. `clap`, `float` and `pray` still look sweet (tries 0/5).
+  9. `stand` 2 at 180 and 90: long skirt stiff, one even bell (tries 0/5).
+  Issue 4 is covered by the long skirt.
+- Older ideas, only if they raise quality: cloth: base #17161b, shadow #0e0d11, folds #232126, short lights #423b3f on 5 to 8%; at full speed veil 2.2 H wide with the hem 0.4 H higher and two pointed corners; skirt hem 1.35 of the hip from the side with a small kick at the back, wavy in a turn; slits 0.2 to 0.25 H.
 - Then: boots, two boots side by side melt into one shape (dark line between them), squarer toe; earrings with #8a5a14 shadow; dance pose less even (near hand on the hip edge, far hand mostly hidden, hips 0.12 H sideways); cross hidden cleanly in the prayer.
 - Waiting for the user's answer, do not build: the round gold stand from the third video (without the name on it).
 - Stopped after 5 tries: none.

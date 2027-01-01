@@ -51,7 +51,7 @@ const RAMPS = {
   hair:  ['#2f2236','#5a4a62','#8b7c96','#b3a8bd','#d6cedd','#eee8f2','#fdfbff'], dress: ['#08080b','#111114','#1b1a1f','#29272e','#403d47','#66626f'],
   skin:  ['#7d5a50','#b9868a','#dcaea6','#eac7bb','#f9e0d5','#fdece3'], gold:  ['#5a2f10','#9a5f18','#d99a2b','#f3c455','#ffeaa0'], iris:  ['#1a0f0f','#351e1a','#5c3226','#93583e','#cf9a7a'],
   lash:  ['#261519'], shine: ['#8d8db8','#d9dcf0','#ffffff'], white: ['#c9b8c0','#fbf7f6'], lip: ['#a06a62','#74202e','#c0505a'], blush: ['#c08478','#f3bfb4','#e9aca2'], pin: ['#c4606c','#e28a90'], tights: ['#150d11','#281a1c','#3d2a2b','#523a36','#75564c','#8b6c61'],
-  red:   ['#3a0a14','#8c1c2c','#c9363f','#f07a78'], boot: ['#08080b','#121116','#1d1b21','#2e2b34','#5a5664','#9a95a6']};
+  red:   ['#3a0a14','#8c1c2c','#c9363f','#f07a78'], steel: ['#1c1e26','#4a5060','#8d95a5','#c9d0dc','#f7fafd'], boot: ['#08080b','#121116','#1d1b21','#2e2b34','#5a5664','#9a95a6']};
 const MATS = Object.keys(RAMPS), M = Object.fromEntries(MATS.map((n,i) => [n,i]));
 /* Small things that must survive the reduction count more than their area */
 const VOTE = MATS.map(n => ({lash:1.7,iris:1.25,shine:2.6,lip:2.2,pin:1.6,gold:1.25}[n]||1));
