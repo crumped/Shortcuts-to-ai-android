@@ -1,0 +1,43 @@
+# The silver-haired avatar (`next/`): looks and state
+
+Waits since 30 December 2026. Read only by a round that works on her; her plan is `PLAN.md`, her page "Pixel avatar, new way".
+
+## What she must look like
+
+The owner's three videos are not in the repository, which is public. If a new chat cannot reach them, builder and judge use this text and the measures in the state below, and the report says that the judge did not see the videos.
+
+- Flat 2D pixel art of an anime girl, 5.5 to 6 heads tall, plain background. White-silver twin tails from high on the head to the hip, blunt fringe, brown eyes, calm small smile, gold flower earrings.
+- Black nun-like dress with bell sleeves, black veil to the middle of the back, gold cross and hip chain, dark brown full tights (never bare thigh), thigh band, black laced boots with a platform and a high block heel.
+- Video 1: clap, dance with hands on the hips, prayer. Video 2: floating full turn with a gold ring, tails sweeping, arms spread at the end. Video 3: two quick turns on the spot out of the prayer in 1.5 s; tails as broad smooth bands curving round the body, veil lifting like a cape, skirt flaring, arms ending low and open at about 35 degrees.
+- Wishes of the owner: natural breathing; bones keep their length, nothing stretches; eyes and face normal at 45 degrees and in the spin; hair not heavier on one side when she turns; good hands; modest clothes.
+
+## State
+
+- Round 1 (silhouette, hands): kept, 4.9 against 4.1 for the version before. Judge's picture script: same poses for both versions, names shuffled.
+- Round 2 (hair, eyes, face): kept, 5.3 against 4.6. Afterwards the far eye at 45 degrees was fixed (`aside` in the face paint moves it in), not judged yet.
+- Round 3 (black cloth, veil): kept, 5.4 against 4.8. Afterwards the veil was widened, its tone step removed, skirt folds redrawn, thigh band thinner; not judged yet.
+- Round 4 (legs, boots): kept, 5.7 against 5.2. The sign of the foot pitch was wrong in the spin and the dance (positive = toes down). Side and back of legs and boots were redone after the judging; not judged yet.
+- Round 5 (twin tails): kept, 5.7 against 5.6 (tails 6.5 against 4.5). Locks spread square to the way the tail runs. Longer, inward ends and thicker tips came after the judging; not judged yet.
+- Round 6 (veil, hands): first try lost (5.5 against 5.8), second kept, 5.9 against 5.5. Sleeve inside and a single veil hem came after the judging; not judged yet.
+- A third reference video (29 December): two quick turns on the spot on a round stand, warm light. It is the reference for her side and back. Never put its frames into the repository or a page.
+- Round 7 (move `turn`, heels, hair and cloth at speed): kept, 5.7 against 5.5. The higher heel, sole edge and wider veil came after the judging; the turn itself was not judged yet.
+- Round 8 (tails, fringe): kept, 6.3 against 5.5. The judge had only the text above, not the videos. Ten locks per tail (five large) in flat tones, no stripes; flicker 1.3% (was 2.2%). After the judging the tail shadow became lighter (#908c90) and the tails narrower across; not judged yet.
+- **Next, round 9, rest of the head and tails** (H = head height; tail measures: closed mass, 2 to 4 long lines, 5 to 7 curved points in the last third, starts at the back of the head, never over face or ear):
+  1. Far eye at 45 degrees: `stand` 2 at 45 only a sliver of it shows at the edge of the face, at -45 a lock covers part of it. Move the eye further in (`aside` in the face paint) or cut the far lock higher (tries 1/5: cutting the far fringe from 24 degrees outwards helped only a little).
+  2. Far tail hidden at 45 degrees, thin in `dance` 3.4, so the hair looks heavier on one side: at least 0.15 H should show (tries 1/5: hanging both tails 3 to 5 units further forward showed it, but put the near tail over the face in `turn` 4.05; try moving only the far tail outward, by the angle to the viewer).
+  3. Tail from the side still too wide: `stand` 2 at 90 and 270, 0.69 H when judged, goal 0.55; cut from the front edge, and make the rear locks at least 8 px wide without thin streaks (narrowed after the judging, not measured again).
+  4. Tail shadow: at most 20% of the tail width, about a third when judged (`pray` 2, `stand` 2, `spin` 4.6); a few dotted dark pixels are left on the right tail in `stand` 2 (tries 0/5).
+  5. Tail points: too few and wiry (`stand` 2, `spin` 4.6, `turn` 3.98 and 4.47); 5 to 7 points, 4 to 6 px wide at the root, at most 0.2 H beyond the mass (tries 0/5).
+  6. Tails at speed: `turn` 4.05 the near tail still crosses the eye, 0.15 H too low; `spin` 2.0 loose tips behind the elbow; `spin` 2.4 the left tail in the picture curls inwards over the back, it should stream away (tries 0/5). The covered fingers in `spin` 2.8 are solved.
+  7. Hands in `turn` 4.05: a brown dotted clump; normal skin tone, one shadow, 3 to 4 finger edges (tries 0/5).
+  8. Fringe: still nearly even on both sides, with fine upright streaks; part it more off the centre, side locks to the cheekbone, thin light hair band under the veil edge (tries 0/5).
+  9. Eyes: 20% lower, upper lash 2 px and 1 px further out, blush halved; the eye from the side is a cramped dark bar (`stand` 2 at 90) (tries 0/5).
+  10. Stray white pixels on top of the head, from the small tuft (all moves) (tries 0/5).
+  11. White of the hair slightly dull and yellow (#ece9e1); try a cooler, lighter one (tries 0/5).
+  12. Veil at the start of `turn` (3.98 s): was a thin spike, now read by the judge as a solid cape corner; look once more with the new tails (tries 1/5).
+  13. The move `turn` was judged from still pictures and without the third video; a judge who can see the video should compare them.
+- Then, round 10, cloth: base #17161b, shadow #0e0d11, folds #232126, short lights #423b3f on 5 to 8%; at full speed veil 2.2 H wide with the hem 0.4 H higher and two pointed corners; skirt hem 1.35 of the hip from the side with a small kick at the back, wavy in a turn; slits 0.2 to 0.25 H.
+- Then: boots, two boots side by side melt into one shape (dark line between them), squarer toe; earrings with #8a5a14 shadow; dance pose less even (near hand on the hip edge, far hand mostly hidden, hips 0.12 H sideways); cross hidden cleanly in the prayer.
+- Waiting for the user's answer, do not build: the round gold stand from the third video (without the name on it).
+- Stopped after 5 tries: none.
+- Dropped ideas: oval kneecap light (looks like a doll joint); wide veil panels in front of the arms (look like a poncho); widely spread fingers on the hips; stiff hair in every move (springy, spoils standing and dance)
