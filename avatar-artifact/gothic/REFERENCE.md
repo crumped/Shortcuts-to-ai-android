@@ -13,7 +13,7 @@ W = width of the face at the eyes.
 - Brows: **thin short strokes** right above the lash, falling to the nose. Not thick bars.
 - Nose: one small shadow stroke, #c08070, a little below the middle between eyes and chin. No light bridge.
 - Mouth: 0.25 W wide, a thin black upper line that rises to one side, the **lower lip pink #e5758e** under it. This is the calm, sure face.
-- Laughing: open mouth, dark red with a pink tongue, one small fang at the side, brows raised, eyes stay wide.
+- Laughing: open mouth, dark red with a pink tongue, no fang (owner, 1 January 2027: no white in open mouths), brows raised, eyes stay wide.
 - Startled: whites all round the small iris, wide flat open mouth, one ear of the headdress folded down.
 
 ## Face, side

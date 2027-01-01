@@ -38,18 +38,18 @@ From far away the face is fine. What gives her away as a simple doll is below th
 
 The owner: "I don't like the white dots in the open mouths. 2. The stand should be more natural pose. 3. The follow should move more body so the avatar can better follow the finger." One task a round; the first is small, so that round also does the second. Mark each as done here; only the owner can say it is good.
 
-**A. No white dots in open mouths.** (open)
+**A. No white dots in open mouths.** (done in round 46, waits for the owner's word)
 - The dots are the fangs (`mat = WHITE` in the mouths of the face paint: `smile` and `fierce`, from the front, turned, from the side). Take them all out, in every mood, `sing` and angle, at density 2 and 3. Do not make them smaller and do not put a row of teeth there instead.
 - The mouth then lives from its shape: dark red inside, pink tongue, for `fierce` a slanted snarl with one corner up and a lower lip. `smile` and `fierce` must still be told apart without labels.
 - Check: no pixel of the colours of WHITE or SHINE below the nose in any mood at 0, 35, 50, -50, 82 and 90 degrees, also in `clap`, `dance`, `slash`, `twirl`, `land`. FACE.md stays closed otherwise; its older advice to draw a fang no longer holds.
 
-**B. `stand`: a natural pose.** (open)
-- Now: both arms held off the body like a doll, hands spread, legs parallel and straight, both feet flat, hardly any movement.
+**B. `stand`: a natural pose.** (done in round 46, waits for the owner's word)
+- Before round 46: both arms held off the body like a doll, hands spread, legs parallel and straight, both feet flat, hardly any movement.
 - Wanted: weight on one leg with the hip out to that side, the other knee loose and its foot a little forward and turned out; shoulders tilted against the hip; arms hang relaxed with bent elbows, each one different (for example one hand light on the skirt or holding the other wrist in front, the other loose), soft fingers; head a little tilted. Sure of herself and calm, not a model on a stage. Clearly another pose than `halberd` and `guard`.
 - Alive: breathing seen in chest and shoulders, every 6 to 10 s a slow shift of the weight to the other leg or a small gesture (a look aside, a hand through a strand of hair), soft in and out, never the same rhythm. Feet do not slide, hands do not go through skirt or hair.
 - `HANG_ARM` is used by other moves too: give `stand` its own arms. Look at 0, 50, 90 and 180 degrees and at the change from and to other moves.
 
-**C. `follow`: the whole body follows the finger.** (open)
+**C. `follow`: the whole body follows the finger.** (open, NEXT)
 - Now (`lookStep`, `follow` in `moves.js`): only the head turns; the body turns by about half of it, the feet stay, arms hang stiffly, up and down moves the head by 16 degrees at most.
 - Wanted, in this order of time: eyes at once, head 0.1 s later, then chest and shoulders, then hips, at last the feet. Finger far to the side: the chest turns with it, the weight goes to that leg, she leans towards it, and beyond about 45 degrees she takes a real small step to turn, with one foot after the other. Finger high: she stretches, chin and chest up, on tiptoe at the very top. Finger low: she bends forward and goes into the knees. Finger near her: she leans back a little or looks down at it.
 - The arm on the side of the finger reaches out for it a little, the hand towards the finger; the other arm balances. When the finger rests she settles; when it moves fast she is a little late and swings over softly; hair and ribbons late.
@@ -78,7 +78,7 @@ Read the owner's notes first. Without an answer: the rest of round 45 below, abo
 - Speed: the finer pixels draw about 1.8 times as many pixels as before. Only the owner can tell how it runs on a real phone; the button "Fine" switches back.
 - What helped so far: decide shadows by hand in the paint, instead of leaving them to the light on the shape; few hard tones; a red-brown shadow for skin instead of grey.
 - Skin in the face now has one light tone and one shadow; the four steps of before looked like patches when she turned.
-- What did not: a band of white teeth (melts into the skin; one fang on a dark mouth reads better); many even lines in the fringe (looks like a comb).
+- What did not: a band of white teeth (melts into the skin; no white at all in a mouth, says the owner); many even lines in the fringe (looks like a comb).
 
 ## Rounds
 
@@ -181,3 +181,8 @@ Read the owner's notes first. Without an answer: the rest of round 45 below, abo
 - Left (tries 0/5 each unless noted): strand ends blunt, about 20 px wide, over the red bow tail (`turn` 5.25, left; 25 px longer, to a point; perhaps a front lock or cut by the skirt); two red specks in the hair at mid-back (`turn` 4.2; close the gap between the strands); right outer strand still stands off as a lone spike (`halberd` 2 at 180; tries 1/5: fan smaller; 15 px further in); back still fairly straight at the left edge (`stand` 2 at 180); hair smooth and broad over the shoulders in `turn` 4.2 and 4.97, like a cloak.
 - Solved: stiff column from behind; sharp shoulder at speed (rounds 42 and 44). Still open from round 44: no knot, loop a narrow leaf at -135, far loop missing at 135, and the rest listed in 43.
 - Not looked at: a real phone; the hair moving, only stills 0.05 to 0.15 s apart.
+- 1 January 2027, round 46, the owner's queue A and B, **kept**: all fangs out of `smile` and `fierce`; `fierce` has more slant, a tongue and a lower lip. `stand` new (`standAt`, timetable `REST`): weight on one leg, hip out, other foot forward, one hand on the skirt, the other arm hanging; she shifts her weight by a small step, looks aside, strokes a strand of hair, at uneven gaps over 76 s. Judge, names hidden: won, obvious; whole figure 7 against 7, natural stand 7 (4), arms 6 (4), legs 7 (4), life 6 (2), 50, 90 and 180 degrees 7, 6, 6 (6, 6, 6), smile 8 (5), fierce 8 (5).
+- Correction after the judging, checked but not judged again: hand lower on the skirt, free foot further forward, more weight shifts, head tilted more, hanging arm further out and swaying a little. White below the nose was counted in all moods at 0, 35, 50, -50, 82 and 90 degrees: only the tear of `sad` at 90 is left; the counts in `slash`, `twirl` and `land` are the whites of the eyes of the tilted head (looked at).
+- Left in `stand` (tries 0/5 each unless noted): far hand floats beside the skirt (`stand` 2 at 50; tries 1/5: lower and nearer); fingers of the hanging hand merge (`stand` 2; part two of them); from the other leg the free leg reads less clearly from the front (`stand` 16; tries 1/5: foot further out); the hand at the hair is beside the strand, not in it (`stand` 19.9); changing to `guard`, the axe grows across her face for two drawings (0.3 s after the change; grow it after the hand has reached its place).
+- `follow` still has the old doll arms (`HANG_ARM`), so the change from `stand` to `follow` shows two different ways of standing: task C.
+- Not looked at: a real phone; the movement, only stills 0.2 to 0.35 s apart.

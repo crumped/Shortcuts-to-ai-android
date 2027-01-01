@@ -76,8 +76,18 @@ const landAt = t => {
   const jolt = t>DOWN&&t<DOWN+.2 ? sin((t-DOWN)*85)*(DOWN+.2-t)*9 : 0, fly = step(t,1.34,1.46)*(1-step(t,DOWN+.02,1.8)), grip = {...HANG_ARM,curl:1.05,spread:0,grip:.2,droop:6};
   return pose({halberd:1,wield:1,weapon:{...READY,at:[px,py+jolt*.6,pz],up:arc(arc(READY.up,up,k),home.up,lift),edge:arc(arc(READY.edge,edge,k),home.edge,lift),apart,reach,inside:true},yaw,twist,bow,waist,hip,x,y:y+jolt*.5,head:[hy,hn,ht],gaze:[-.1,0],wind:blowWind,flare:fly,
     arm:[{...grip,pole:[.9,.6,.1]},{...grip,pole:[.9,.6,.1]}],foot:[{at:[lx,ly,lz],yaw:lw,pitch:lp},{at:[rx,ry,rz],yaw:rw,pitch:rp}],knee:6})};
+/* Stand: the weight on one leg, the hip out over it, the other knee loose and its foot a little forward. Now and then she shifts to the other leg (loose foot back, weight over, the other foot out), looks aside or strokes a strand of hair.
+   REST: [second, what, size]; after REST_END it starts again. Feet are planted: they stay where they are while the body moves over them */
+const REST_END = 76, REST = [[5.5,'look',1],[11,'shift'],[18.5,'hair'],[26,'shift'],[33,'look',-1],[39.5,'shift'],[46,'look',-.7],[51.5,'hair'],[60,'shift'],[67.5,'look',.8]];
+const LOOSE = {at:[39.5,105,3],pole:[.8,.1,-1],along:[.12,1,.2],palm:[-.8,.1,-.5],spread:.25,curl:.45,grip:0,droop:4}, LAID = {at:[21,104.5,19],pole:[1,.3,-.4],along:[-.55,.8,.22],palm:[-.3,.15,-.95],spread:.35,curl:.3,grip:0,droop:4};
+const STROKE = [{...LAID,at:[20,70,17],pole:[1,.7,-.1],along:[-.35,-.9,.1],palm:[-.5,0,-.85],spread:.3,curl:.5},{...LAID,at:[21,91,19],pole:[1,.5,-.2],along:[-.6,-.4,.3],palm:[-.5,0,-.85],spread:.3,curl:.55}];
+const standAt = T => {const t = ((T%REST_END)+REST_END)%REST_END; let w = 1, side = 1, fore = [0,1], hop = [0,0], aside = 0, lift = 0, down = 0, dip = 0;
+  for (const [at,what,size] of REST){const u = t-at; if (u<0) break; if (what==='shift'){const old = side>0 ? 1 : 0, back = step(u,.05,.6), out = step(u,1.5,2.15); w = lerp(side,-side,step(u,.45,1.75)); dip = sin(PI*clamp((u-.3)/1.6)); fore = []; hop = []; fore[old] = 1-back; fore[1-old] = out; hop[old] = sin(PI*clamp((u-.05)/.55)); hop[1-old] = sin(PI*clamp((u-1.5)/.65)); side = -side} else if (what==='look') aside = size*step(u,0,.9)*(1-step(u,2.3,3.5)); else {lift = step(u,0,1.1)*(1-step(u,2.7,3.9)); down = step(u,1.2,2.6)}}
+  const over = (w+1)/2, s = sin(T*.61), q = sin(T*.37+1), yaw = 1+6*w+1.2*q-3*aside, x = -6.5*w+.6*s, y = 3+1.2*dip, root = Mat.mul(Mat.move(x,y,0),Mat.yaw(yaw-2)), feet = [-1,1].map((i,k) => [i*(10+4.5*fore[k]),212-3.5*hop[k],lerp(-3,11,fore[k]),i*lerp(12,33,fore[k]),7*hop[k]]);
+  return pose({yaw,x,y,hip:11.5*w+.7*s,hipYaw:3*w,waist:-17.5*w-1.1*s,twist:-4*w-3*aside,head:[-4-3*w+2*q+20*aside,1.5+.8*sin(T*.7)+3*lift,11*w+1.2*s-3*aside],gaze:[.5*aside,.1*lift],knee:0,
+    arm:[{...LOOSE,at:[43+3.5*over+1.5*s,105-5*over,5+5*over+2.5*q]},mixPose(LAID,mixPose(STROKE[0],STROKE[1],down),lift)],foot:feet.map(([a,b,c,d,e]) => ({local:true,at:Mat.unat(root,[a,b,c]),yaw:d+2-yaw,pitch:e}))})};
 const MOVES = {
-  stand: {at:T => pose({head:[-5+3*sin(T*.5),.8*sin(T*.7),5+1.2*sin(T*.41)],hip:4+.8*sin(T*.6),waist:-7-1.2*sin(T*.6),yaw:8,x:-2,foot:[{local:true,at:[-9,212,7],yaw:-12},{local:true,at:[13,212,-7],yaw:22}]})},
+  stand: {at:standAt},
   /* The halberd over the shoulders, one hand on it, the other arm loose, the weight on one leg */
   /* About every seven seconds the weapon grows heavy: she dips and shoves it up again, the axe follows late */
   halberd: {at:T => {const s = sin(T*.6), q = sin(T*.5), c = (T+3)%7, [dip,tilt,look] = rows(c,[[0,0,0,0],[4,0,0,0],[4.32,4.5,1.5,.6],[4.56,-1.5,-5.5,1],[4.8,1.8,1.6,1],[5.05,0,-.6,.7],[5.4,0,0,.3],[6,0,0,0],[7,0,0,0]]), y = 4+dip; return pose({halberd:1,yaw:-5+1.5*q,x:-.5+1.6*s,y,hip:-14-1.8*s,hipYaw:8,waist:20+2.2*s-dip*.4,twist:-7-1.5*q,bow:dip*.5,head:[7+4*q-9*look,6-3*look,-12+1.5*sin(T*.4)-3*look],gaze:[-.1,-.5],

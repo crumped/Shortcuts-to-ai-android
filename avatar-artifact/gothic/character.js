@@ -59,16 +59,18 @@ if (kind==${KIND.face}){ /* turned, the far eye and the nose are decided once fo
   else if (mood==2.){ vec2 m = vec2((side>.5 ? max(0.,12.6-X) : x)/3.,(ym-53.5)/1.35); float r = pow(abs(m.x),3.)+m.y*m.y; if (r<1.){ if (m.y>.15+.5*m.x*m.x) {mat = PIN; t = 1.;} else {mat = LIP; t = .5;} } }   // startled: wide and flat, with the tongue
   else if (sing>.5){ if (length(vec2(x/1.7,(ym-53.5)/.95))<1.){mat = LIP; t = .5;} }
   else if (mood==4.){ float k = side>.5 ? max(0.,12.4-X) : x; if (abs(k)<2.3&&abs(ym-53.5-.05*k*k)<.27) {mat = LASH;} else if (abs(k)<1.3&&ym>53.5&&ym<54.5-.2*k*k) {mat = PIN; t = 1.;} }                             // slack, the corners hang
-  else if (mood==5.&&S>.5&&side<.5){ /* turned, the snarl is laid out as the viewer sees it: a wedge, open at the near end, the far corner pulled up, one fang from the upper edge */
-    float u = (X-13.*S+3.6)/5.4, up = 52.8-1.5*u*u*u, h = 2.9*sqrt(clamp(u*3.6,0.,1.))*(1.-u); if (u>.2&&u<.75&&ym>=up+h&&ym<up+h+.5) {mat = PIN; t = 1.;} else if (u>0.&&u<1.05&&ym>up-.3&&ym<up+max(h,.3)) {mat = LIP; t = .5; if (abs(u-.34)<.125-.08*max(0.,ym-up-1.)&&ym>up+.4&&ym<up+2.) {mat = WHITE; t = 1.;}} }
-  else if (mood==1.){ /* a laugh: wide, corners up, deep and round below, filled by the tongue, one small fang */
+  else if (mood==5.&&S>.5&&side<.5){ /* turned, the snarl is laid out as the viewer sees it: a wedge, open at the near end, the far corner pulled up, the tongue below */
+    float u = (X-13.*S+3.6)/5.4, up = 52.8-1.5*u*u*u, h = 2.9*sqrt(clamp(u*3.6,0.,1.))*(1.-u); if (u>.2&&u<.75&&ym>=up+h&&ym<up+h+.5) {mat = PIN; t = 1.;} else if (u>0.&&u<1.05&&ym>up-.3&&ym<up+max(h,.3)) {mat = LIP; t = .5; if (u>.14&&u<.6&&ym>up+h*.58) {mat = PIN; t = .5;}} }
+  else if (mood==1.){ /* a laugh: wide, corners up, deep and round below, filled by the tongue */
     float k = side>.5 ? clamp((12.7-X)/3.9,0.,2.) : (x+.1)/3.7, a = abs(k), up = side>.5 ? 53.3-1.4*k : 52.95-.75*k*k, dn = side>.5 ? 56.3-4.4*pow(k,1.5) : 52.2+4.1*pow(max(0.,1.-pow(a,2.5)),.62), tu = side>.5 ? 54.5-.5*k : 53.95+.5*k*k;
-    if (a<1.&&ym>up-.3&&ym<dn){mat = LIP; t = .5; if (ym>tu&&ym<dn-.3&&a<.8) {mat = PIN; t = 1.;} else if (ym>up+.15&&ym<up+1.45&&abs(k-(side>.5 ? .3 : -.52))<(side>.5 ? .1 : .15)-.07*max(0.,ym-up-.5)) {mat = WHITE; t = 1.;}}
+    if (a<1.&&ym>up-.3&&ym<dn){mat = LIP; t = .5; if (ym>tu&&ym<dn-.3&&a<.8) {mat = PIN; t = 1.;}}
     else if (side<.5&&a>=1.&&a<1.16&&abs(ym-51.95)<.35) mat = LASH; }
-  else if (mood==1.||mood==5.){ float k = (x+.1)/(mood==1. ? 3. : 3.6), lift = fury*.65*k*mix(1.,sign(aside),smoothstep(.25,.5,S)), up = (mood==1. ? 52.5 : 52.9)-lift-.35*k*k, dn = 53.1-lift+(mood==1. ? 2.3 : 2.1)*(1.-k*k), fang = x-(mood==1. ? -1.5 : 1.-1.75*smoothstep(.6,.75,S*sign(aside))); if (side>.5) {k = clamp((12.4-X)/(mood==5. ? 3.7 : 3.2),-.9,2.); up = 52.7-.8*k; dn = mood==5. ? 55.3-3.1*k : 54.6-2.3*k;}   // open mouth with one fang
-    if (side>.5&&mood==5.&&k<.7&&ym>=dn&&ym<dn+.5) {mat = PIN; t = 1.;}   // from the side: lower lip, and a fang near the front
-    else if (side>.5&&mood==5.&&k>.34&&k<.6&&ym>up+.1&&ym<up+1.55) {mat = WHITE; t = 1.;}
-    else if (abs(k)<1.&&ym>up-.25&&ym<dn&&(S<.6||side>.5||X<bridge+1.1)){mat = LIP; t = .5; if (ym>dn-(mood==1. ? 1.1 : .65)&&abs(k)<.6&&(mood==1. ? k>-.22&&ym>54.+.7*k*k : k<.12)) {if (mood==1.) mat = PIN; t = 1.;} if (side<.5&&(mood==5. ? Rm.y>54.&&Rm.y<55.5&&abs(Rm.x-.85)<(Rm.y<54.8 ? .5 : .26) : ym>up&&ym<up+1.45&&abs(fang)<.52-.2*max(0.,ym-up-.7))) {mat = WHITE; t = 1.;}} else if (side<.5&&(fury<.5||k>0.)&&abs(k)>=1.&&abs(k)<1.2&&(S<.6||X<bridge)&&abs(ym-52.4-.25*fury+lift+(2.-1.6*fury)*(abs(k)-1.))<.3) mat = LASH; }
+  else if (mood==1.||mood==5.){ float k = (x+.1)/(mood==1. ? 3. : 3.6), lift = fury*.95*k*mix(1.,sign(aside),smoothstep(.25,.5,S)), up = (mood==1. ? 52.5 : 52.9)-lift-.35*k*k, dn = 53.1-lift+(mood==1. ? 2.3 : 2.1)*(1.-k*k); if (side>.5) {k = clamp((12.4-X)/(mood==5. ? 3.7 : 3.2),-.9,2.); up = 52.7-.8*k; dn = mood==5. ? 55.3-3.1*k : 54.6-2.3*k;}
+    if (side>.5&&mood==5.&&k<.7&&ym>=dn&&ym<dn+.5) {mat = PIN; t = 1.;}   // from the side: lower lip
+    /* fierce from the front: the tongue, and the lower lip under the mouth */
+    else if (abs(k)<1.&&ym>up-.25&&ym<dn&&(S<.6||side>.5||X<bridge+1.1)){mat = LIP; t = .5; if (side<.5&&ym>dn-1.05&&ym<dn-.2&&k>-.62&&k<.4) mat = PIN;}
+    else if (side<.5&&S<.6&&k>-.55&&k<.5&&ym>=dn&&ym<dn+.5) {mat = PIN; t = 1.;}
+    else if (side<.5&&(fury<.5||k>0.)&&abs(k)>=1.&&abs(k)<1.2&&(S<.6||X<bridge)&&abs(ym-52.4-.25*fury+lift+(2.-1.6*fury)*(abs(k)-1.))<.3) mat = LASH; }
   else if (mood==0.&&side<.5){ /* calm: a thin dark line rising to one side, the pink lower lip under it, narrower than the line */
     float k = x+.2, my = 53.95-.04*k-.2*max(0.,k)-.09*max(0.,k)*max(0.,k), w = 1.05*(1.-pow(abs(k+.3)/2.7,3.)); if (k>-3.&&k<3.1&&abs(ym-my)<.27) {mat = LASH;} else if (abs(k+.3)<2.7&&ym>my&&ym<my+.27+w) {mat = PIN; t = 1.;} }
   else if (mood==0.){ /* the same from the side: the line falls towards the lips */
