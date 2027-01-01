@@ -36,7 +36,7 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
 - **Round 51** (numbers now run on with the gothic rounds), everything rebuilt with what the gothic avatar taught: engine, face with profile, legs, boots, hands, stand, follow and turn come from `gothic/`; hair, clothes and colours from the first drawing. Kept: closeness 7 against 4, quality 6.5 against 5, obvious at first glance. Parts: tails 6.5 (4), face front 6.5 (6), face turned 6 (4), stance 7 (3), legs and boots 6.5 (5), dress and veil 6.5 (6), motion 6.5 (4.5). After the judging, not judged: boot tops, thigh band, sleeves, smaller smile, strands, darker black, choker. The list of round 9 is replaced by this one:
   1. Solved in round 56.
   2. Hands vanish behind the tails: `turn` 4.25, 4.97, 5.17 (tries 0/5).
-  3. `turn` 4.05: both forearms thrust forward like carrying a tray (tries 0/5).
+  3. Solved in round 60 (one hand on the hip, the other arm thrown out).
   4. `stand` 2 at 90: the dark inside of the skirt shows below the back hem (tries 0/5).
   5. Chin a little pointed, 2 px wider (tries 0/5).
   6. `follow`, finger at the floor: the lit planes of the dress look patchy over the bent thighs (tries 0/5).
@@ -71,12 +71,17 @@ The owner chose her again on 1 January 2027 (they call her the nun); the gothic 
   28. Back lacing slides 0.25 H sideways on its way down, `stand` 2 at 180, looks stuck on: start at the spine, drift at most 0.1 H, bend with the folds (tries 0/5).
   29. Cross on the veil squashed and tilted, `spin` 2.4: height at least 1.2 of its width, tilt at most 20 degrees (tries 0/5).
   30. Near tail a pale slab 0.8 H wide that hides back and veil, `stand` 2 at 90: 0.2 H narrower, 2 to 3 mid-grey locks (tries 0/5). Goes with 25.
-  31. `clap` 2.4 and `pray` 2 stand like `stand`: hips 0.1 H over one leg, one shoulder 0.05 H down (tries 0/5).
+  31. `clap` 2.4 and `pray` 2 stand like `stand`: hips 0.1 H over one leg, one shoulder 0.05 H down (tries 1/5: shoulders 4 to 6 degrees more tilted in round 60, the judge had to search for it).
   32. Many grey edges make the front a little busy, and the strap may read as a joint line, `stand` 2, `spin` 4.6: thinner or darker steel on the sleeve and skirt hem (tries 0/5; strap darkened after the judging, look again).
 - **Round 58**, legs and boots (issues 22 and 27; table `LEG`, `boot`, `platform`, `heel` and their paint in `character.js`, stance of `turn` in `moves.js`): heavy boots with steel shin plate, two buckled straps, thick sole, block heel; shaped leg; `turn` starts and lands with the weight on one leg. Kept, a moderate win from the boots only: legs and boots 7 against 6, attitude 7.5 against 6.5, clothes 7.5 against 7, quality 7 both, motion 6.5 against 7 (worse); face 7, hair 7.5, stance 7 unchanged. After the judging, not judged: dark patches on the tights removed (the judge liked the old, clean tights better), knees smoother, tip of the plate lower, ankle narrower, seam down the back, hips further over in `turn`. All checks fine. New issues:
-  33. `turn` 5.17: the legs overlap in a muddle, cleaner before the round: feet 0.1 H closer in depth while she spins, far leg one tone darker (tries 0/5).
+  33. Solved in round 60 (one knee drawn up, one boot planted).
   34. Look again after the correction: knees from the side, `stand` 2 at 50 and 90, and the tip of the shin plate past the boot top, `turn` 4.47 and 5.09 (tries 0/5).
-  35. End of `turn`, 5.5: hips over one leg, but chest and arms still even: one shoulder 0.05 H down, arms at two heights (tries 0/5). Goes with 31.
+  35. Solved in round 60 (hand on the hip, one arm out, shoulders against the hips).
+- Round 59 (face with depth) ran at the same time in another session and is on both pages since 21:27, but was not on the work branch when round 60 was pushed: merge it before the pages are updated again, or its face is lost.
+- **Round 60**, the turn (only `moves.js`): on one planted boot with the other knee drawn up, one hand on the hip, one arm thrown out, landing into bent knees with the weight on one leg; boots no longer sink 2.5 units into the floor; a little more tilt in `clap` and `pray`. Kept, obvious in `turn`, hardly visible elsewhere: quality 7 against 6, attitude 7 against 5, face 7 against 6, legs and boots 7 against 5, stance 7 against 5, motion 7 against 4, hair and clothes 7 both. After the judging, not judged: hand on the hip all through the turn instead of a forearm over the corset (was a dark lump with a loose skin patch), hips 1.5 degrees further, arm out earlier. All checks fine. Limit: `follow` into `pray` moves the head 8.9 per drawing (limit 9), no more tilt in `pray`. New issues:
+  36. `turn` 3.98 to 4.05: the two open red cuffs crowd together with the fingers on top: wrists 0.35 H apart, openings turned down 40 degrees, 25% smaller (tries 1/5: hand on the hip, arm out earlier; smaller, not solved).
+  37. `turn` 5.5: loose leg still nearly straight, bend that knee 15 to 20 degrees; thrown hand cramped at the cuff, 0.1 H further out (tries 0/5; look again, hips and hand changed after the judging).
+  38. Mouth in `clap` 2.4 reads as a pout: one corner 0.04 H up (tries 0/5). Goes with 20.
 - Older ideas, only if they raise quality: cloth: base #17161b, shadow #0e0d11, folds #232126, short lights #423b3f on 5 to 8%; at full speed veil 2.2 H wide with the hem 0.4 H higher and two pointed corners; skirt hem 1.35 of the hip from the side with a small kick at the back, wavy in a turn; slits 0.2 to 0.25 H.
 - Then: boots, two boots side by side melt into one shape (dark line between them), squarer toe; earrings with #8a5a14 shadow; dance pose less even (near hand on the hip edge, far hand mostly hidden, hips 0.12 H sideways); cross hidden cleanly in the prayer.
 - Waiting for the user's answer, do not build: the round gold stand from the third video (without the name on it).
