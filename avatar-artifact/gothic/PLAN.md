@@ -22,6 +22,8 @@ The owner, 31 December: "After 10 rounds it looks only slightly better. Let's fo
 - Checks: `node tools/check-next.js OUTDIR $PWD/gothic`, `node tools/check-look.js OUTDIR $PWD/gothic`. The goals check-look.js prints for heads tall and hair tones belong to the other avatar.
 - Page to update after a kept round: "Gothic halberd avatar", slug `fc21dabf-fffc-476b-80fb-166b948b8fa2`, private to the owner: index.html, engine.js, character.js, moves.js, scene.js of this folder.
 
+- The move `follow` with the finger drawn in: `node tools/follow.js OUT.png "105,60;-105,250;-,4" COLS SCALE DENSITY`; `CHECK=1` measures bones, feet, edges and jumps instead. Pictures of other tools show `follow` without a finger.
+
 ## What the reference shows
 
 **Read `REFERENCE.md`, the parts for the phase at hand.** It was written from two better pictures, with colours and sizes. It also goes to the judge.
@@ -49,14 +51,14 @@ The owner: "I don't like the white dots in the open mouths. 2. The stand should 
 - Alive: breathing seen in chest and shoulders, every 6 to 10 s a slow shift of the weight to the other leg or a small gesture (a look aside, a hand through a strand of hair), soft in and out, never the same rhythm. Feet do not slide, hands do not go through skirt or hair.
 - `HANG_ARM` is used by other moves too: give `stand` its own arms. Look at 0, 50, 90 and 180 degrees and at the change from and to other moves.
 
-**C. `follow`: the whole body follows the finger.** (open, NEXT)
-- Now (`lookStep`, `follow` in `moves.js`): only the head turns; the body turns by about half of it, the feet stay, arms hang stiffly, up and down moves the head by 16 degrees at most.
+**C. `follow`: the whole body follows the finger.** (done in round 47, waits for the owner's word)
+- Before round 47: only the head turns; the body turns by about half of it, the feet stay, arms hang stiffly, up and down moves the head by 16 degrees at most.
 - Wanted, in this order of time: eyes at once, head 0.1 s later, then chest and shoulders, then hips, at last the feet. Finger far to the side: the chest turns with it, the weight goes to that leg, she leans towards it, and beyond about 45 degrees she takes a real small step to turn, with one foot after the other. Finger high: she stretches, chin and chest up, on tiptoe at the very top. Finger low: she bends forward and goes into the knees. Finger near her: she leans back a little or looks down at it.
 - The arm on the side of the finger reaches out for it a little, the hand towards the finger; the other arm balances. When the finger rests she settles; when it moves fast she is a little late and swings over softly; hair and ribbons late.
 - Finger gone: she waits a moment, looks about, goes back to `stand`. The change must not jump.
 - Checks: finger at the eight edges and corners and in the middle, a slow circle and a quick left-right; feet do not slide except in a step, bones keep their length, nothing leaves the picture, face never turns away from the finger. Works with mouse and touch on a phone (`check-next.js` has the test of the pointer; extend it). For the judge: pictures with the finger drawn in, question "does her whole body go for the finger?"
 
-### 10. After the queue: long hair, its outline, second and last round
+### 10. NEXT (the queue is done): long hair, its outline, second and last round
 
 Read the owner's notes first. Without an answer: the rest of round 45 below, above all the blunt strand, the red specks and how bow and hair lie on each other at speed (the judge's weakest part). Look at it moving, in steps of 0.05 s. Then close the phase and choose the next from what the judge calls the weakest part.
 
@@ -82,14 +84,13 @@ Read the owner's notes first. Without an answer: the rest of round 45 below, abo
 
 ## Rounds
 
-- 1 January 2027, round 45, phase 10 first round, **kept**: standing, the long hair falls in one soft S and its ends fan out (`sway`, works in the picture: seen from behind, left and right are swapped against the model); at speed it leaves the back in one long sweep (`low` and the lift in `trail` reach further down), and the near bow loop lies on it in turns too (`before`). Judge, names hidden: won, slight at first glance (front unchanged), clear from behind and in turns; whole figure 7.5 against 7; hair standing 8 (6), at speed 7 (5), believable 6.5 (5.5), bow standing 7.5 (7.5), bow at speed 6 (6.5), silhouette 7.5 (6.5), attack 7.5 (7.5).
-- Correction after the judging, checked but not judged again: far loop lower and smaller at speed (its red pierced the hair in `turn` 4.1, 4.5, 5.1, `spin` 2.6; gone in the pictures), ends fan out a quarter less.
-- Left (tries 0/5 each unless noted): strand ends blunt, about 20 px wide, over the red bow tail (`turn` 5.25, left; 25 px longer, to a point; perhaps a front lock or cut by the skirt); two red specks in the hair at mid-back (`turn` 4.2; close the gap between the strands); right outer strand still stands off as a lone spike (`halberd` 2 at 180; tries 1/5: fan smaller; 15 px further in); back still fairly straight at the left edge (`stand` 2 at 180); hair smooth and broad over the shoulders in `turn` 4.2 and 4.97, like a cloak.
-- Solved: stiff column from behind; sharp shoulder at speed (rounds 42 and 44). Still open from round 44: no knot, loop a narrow leaf at -135, far loop missing at 135, and the rest listed in 43.
-- Not looked at: a real phone; the hair moving, only stills 0.05 to 0.15 s apart.
-
 - 1 January 2027, round 46, the owner's queue A and B, **kept**: all fangs out of `smile` and `fierce`; `fierce` has more slant, a tongue and a lower lip. `stand` new (`standAt`, timetable `REST`): weight on one leg, hip out, other foot forward, one hand on the skirt, the other arm hanging; she shifts her weight by a small step, looks aside, strokes a strand of hair, at uneven gaps over 76 s. Judge, names hidden: won, obvious; whole figure 7 against 7, natural stand 7 (4), arms 6 (4), legs 7 (4), life 6 (2), 50, 90 and 180 degrees 7, 6, 6 (6, 6, 6), smile 8 (5), fierce 8 (5).
 - Correction after the judging, checked but not judged again: hand lower on the skirt, free foot further forward, more weight shifts, head tilted more, hanging arm further out and swaying a little. White below the nose was counted in all moods at 0, 35, 50, -50, 82 and 90 degrees: only the tear of `sad` at 90 is left; the counts in `slash`, `twirl` and `land` are the whites of the eyes of the tilted head (looked at).
 - Left in `stand` (tries 0/5 each unless noted): far hand floats beside the skirt (`stand` 2 at 50; tries 1/5: lower and nearer); fingers of the hanging hand merge (`stand` 2; part two of them); from the other leg the free leg reads less clearly from the front (`stand` 16; tries 1/5: foot further out); the hand at the hair is beside the strand, not in it (`stand` 19.9); changing to `guard`, the axe grows across her face for two drawings (0.3 s after the change; grow it after the hand has reached its place).
 - `follow` still has the old doll arms (`HANG_ARM`), so the change from `stand` to `follow` shows two different ways of standing: task C.
 - Not looked at: a real phone; the movement, only stills 0.2 to 0.35 s apart.
+
+- 1 January 2027, round 47, the owner's queue C, **kept**: `follow` new (`lookStep`, `followAt`, `footFor`): each part has its own spring (`SPRINGS`), feet are planted and step one after the other (`walk`) beyond 45 degrees, the near arm reaches, tiptoe, crouch, look about, back into `stand` with its own clock (`rest`). Judge, names hidden: won, obvious; whole body goes for the finger 8 (2), poses 7 (4), balance 6.5 (4), arms 6 (2), legs 6.5 (3), quick change 8 (4), return 7 (3), whole figure 7.5 (5). The judge had the pictures of `follow`, not the reference.
+- Correction after the judging, checked but not judged again: far arm no longer high behind the back, near arm reaches in the low corners, hand beside the lap, raised hand clear of the ear, higher tiptoe, hips over the front foot, wider step; lean a little slower (head at most 9 per drawing).
+- Left in `follow` (tries 0/5 each): twin tail a long, nearly straight spike in a quick left-right (0.17 to 0.5 s after the jump; a third less swing, more curve); finger on her chest, the near hand a cramped curl at the waist (0,60; hand 5% lower, elbow 20 degrees more open); crouch in the middle shallow from the front (0,250; hips 4% lower, knees apart); far ear a thin blade in the low corners (105,250).
+- Not looked at: a real phone; the movement, only stills 0.08 to 0.25 s apart.
