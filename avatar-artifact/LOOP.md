@@ -4,9 +4,9 @@ One chat is one round: a new chat with this repository that does exactly one rou
 
 What the owner asked for: the work goes on by itself until they stop it, a separate judge agent, and as little of their plan used as possible.
 
-## Which avatar: the gothic one first
+## Which avatar: the nun (`next/`)
 
-Since 30 December the rounds work on the gothic halberd avatar, and since 31 December on her whole figure, phase by phase. Until every phase in `gothic/PLAN.md` is closed, each round works in `gothic/` and follows `gothic/PLAN.md` for phase, size of the step, judge, tools and page; where it differs from this file, `gothic/PLAN.md` wins. From this file it takes the start, the steps of a round and the limits. "The two pages" are then the studio (one line in `studio/rounds.json`, with the **whole figure** before and after) and "Gothic halberd avatar"; `next/` and its page stay as they are. An open note from the owner about either avatar still goes first. Last round: 50 (back bow opens whole from behind, kept); next: phase 11 of `gothic/PLAN.md`, second and last round. The silver-haired avatar waits (`SILVER.md`).
+On 1 January 2027 the owner paused the gothic avatar and chose the silver-haired nun. The hourly task is off; a round runs only if the owner turns it on again or asks for one. **Do not work in `gothic/` until the owner says so.** A round reads `SILVER.md` (looks, state, list of issues) instead of `gothic/PLAN.md` and `gothic/REFERENCE.md`, and writes its entry and concerns there. Rules for the size of a step, the judge and the tools still come from `gothic/PLAN.md`, with `next` in place of `gothic`. "The two pages" are the studio (`avatar-silver.js`) and "Pixel avatar, new way". Last round: 51. Where the gothic avatar stopped: round 50, phase 11 of `gothic/PLAN.md`, second and last round open.
 
 ## Start in a new chat
 
