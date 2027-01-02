@@ -60,6 +60,9 @@ Measure proportions in rounds 1 and 2. In the first avatar the face and body wid
 - **Proportions first.** Detail does not rescue a wrong outline.
 - **Compare widths including the outline.** It adds about 1 pixel on each side.
 - **Eyes** carry the expression. Too flat looks stern and leaves the lower face empty. Straight lash lines look angry, so curve them down at the outer end.
+- **Eyes in a turn** need their own drawing for each angle. Moving or squeezing the front eye looks wrong. Keep the highlight inside the iris, or it looks like a bite out of it.
+- **Hands** need a small drawing for each pose: a plain back of the hand and fingers of different length with a dark gap between them. Turning or bending one shape gives blobs.
+- **Fringe in a turn:** on the far side it ends at the cheek. Hair past the face looks like too much hair on one side.
 - **Nose and mouth** sit under the midpoint between the eyes.
 - **Dark clothes** need soft patches of light and a few irregular folds. Regular stripes look like pleats.
 - **Hair** is made of a few wide locks with pointed ends, plus single loose hairs with background visible between them.
@@ -72,12 +75,14 @@ Measure proportions in rounds 1 and 2. In the first avatar the face and body wid
 - **Wind:** still at the root, strongest at the tip, movement travels along the hair. Light moves with the cloth.
 - **Breathing:** ribs widen, shoulders and arms lift, waist stretches. Head and hips stay still. 1.7 s in, 2.3 s out, 0.8 s rest. Never shift the whole upper body in one piece.
 - **Blinking:** half, closed, half, every 2 to 6 seconds at irregular intervals, sometimes twice.
+- **Looking at something:** the eyes jump first, the head follows, the body comes last and turns less. Hair swings after the head. Skip the angles where the drawing of the head changes, or it flickers there.
 - **Expressions:** change eyes, mouth and brows together, and switch while the eyes are shut. Brows over a fringe need light hair around them.
 - **Moves from a video:** ask for a recording attached to the chat, because Instagram links need a login. Take 8 to 12 pictures a second, count the length of one cycle, list what moves sideways, down and late. Then build the move from those numbers.
 - **Changing arm positions:** hide the change behind a short flash instead of bending one drawing into another.
 - **Never bend the drawing with smooth waves to make a move.** It looks like a magnifier. Use the skeleton in section 5.
 - **Hair and veil** repeat the head's movement about 0.3 s later at the tips.
-- **Speed:** about 12 drawings a second.
+- **Turning:** a flat picture that slides still looks flat. Depth comes from overlap: far arm behind the waist, near leg in front, far hair tail as a strip behind the head. Give each joint a depth and each height of the body an oval. The head needs its own drawings for turned, side and back.
+- **Speed:** about 12 drawings a second, 15 in a fast spin.
 - **Test for longer than a few seconds.** One bug appeared only after 45 drawings.
 
 ## 5. Skeleton
@@ -125,21 +130,38 @@ How the drawing code works and where to change each part is in [README.md](READM
 
 ## 7. Current state
 
-Saved on 28 December 2026, after round 11 of the first avatar (see the rounds table in [README.md](README.md)). It has five expressions, a skeleton with 15 joints, and three moves: clap, dance, pray. The face, body, breathing and dance were corrected after feedback.
+Saved on 29 December 2026, after round 19 of the first avatar (see the rounds table in [README.md](README.md)). It has five expressions and six moves: follow, clap, dance, pray, float, spin. The body turns in depth and can be seen from every side.
 
-Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this link, do not make a new one.
+Artifact: https://claude.ai/artifact/R3bfxnj7FCZwCgP6YiwfdE. Update it at this link, do not make a new one. An earlier test page, https://claude.ai/artifact/W7hVhU6kcyp71mcJZfAtCF, lets you turn her by hand; it is no longer updated.
 
-- The skeleton and the new dance have not been confirmed by the owner yet.
+- After round 14 the owner said the face, hair and accessories need rework and the eyes look bad when she turns. Round 15 answers that. After round 16 the owner asked for better hands and less front hair on one side when she turns; round 17 answers that. After round 17 the owner said the face is still weird during the spin; round 18 answers that. After round 18 the owner said the eyes do not look normal at about 45 degrees; round 19 answers that and the owner has not seen it yet.
 - The page has been checked in desktop Chromium only, not on a real phone.
+- The head uses five views (front, turned, between turned and side, side, back). They change in one step, at 13, 48, 74 and 109 degrees.
+- Differences from the second video: hands are not folded at the start of the spin; the dress chain and white flash are left out.
+- The ring and floor shadow appear only in Float and Spin, because the owner asked for a plain background.
 - The boots are 1 to 2 pixels wider than in the reference, so the straps stay visible.
 - The boot tops, lower legs and hairpin shape are guesses, because the picture hides or blurs them.
-- In the video the head and chest turn partly to the side, and the far arm and far hair tail go behind the body. Here she is drawn from the front only.
-- The joint limits are estimates.
+- The joint limits and body depths are estimates.
+
+### New way of drawing (round 20)
+
+The owner said the drawings per angle do not get as good as the reference and agreed to a new plan: a hidden 3D model that is shown as 2D pixel art. What is on screen must still look like flat pixel art. `head-test/` shows the head only, next to the current avatar. Order after the owner agrees with the look: body and clothes, then the moves, then hair and cloth physics, light and effects. Until then the avatar in `index.html` stays as it is.
+
+### The whole avatar in the new way (round 21)
+
+The owner said the head test looks promising and asked for the full scope. It is in `next/`, and `index.html` in the folder above is still the old avatar.
+
+- `engine.js`: WebGL 2 in three steps: surface (material, tone, part, depth), vote (one material per pixel), ink (palette, outline, contact shadow, edge light). It knows nothing about her.
+- `character.js`: shapes as rows of numbers, paint per part, skeleton, springs for sleeves, veil and skirt, chains of points for the hair.
+- `moves.js`: each move gives a pose for a time. Also expressions, breathing, blinks and the change between moves.
+- `node tools/check-next.js OUTDIR` checks bones, feet, jumps, edges, expressions, buttons and page width, and saves pictures.
+- Differences from the videos that remain: her eyes are larger and rounder, her hair is smoother with less contrast, and she wears full tights on purpose.
+- Not measured: speed on a real phone.
 
 ### Next steps
 
-1. Get the owner's opinion on the dance in motion, and correct it.
-2. Suggested: draw a second, slightly turned view of the head and chest, and use it in the dance.
+1. Follow [PLAN.md](PLAN.md) and [LOOP.md](LOOP.md): the owner said `next/` looks dated and wants work in the background, with an editor in `studio/`.
+2. Correct what the owner names. Ideas: finer hair ends, eyes closer to the videos.
 3. Later: talking without a move, wave, nod.
 
 To continue, attach the reference picture again, and the video if the work is about moves. Neither is stored in the repository. Then write:

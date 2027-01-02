@@ -8,7 +8,7 @@ To continue this avatar or convert another picture, follow [PICTURE-TO-AVATAR.md
 
 ## Usage
 
-Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: four moves and Joints, five expressions, then Body, Face, Closer, Further, Pause. To change her, tell Claude what looks wrong; it updates the same link.
+Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: stand and five moves, five expressions, then Body, Face, Closer, Further, Joints, Pause. To change her, tell Claude what looks wrong; it updates the same link.
 
 ## Rounds
 
@@ -25,7 +25,18 @@ Open the artifact in Claude. Drag to move, pinch or scroll to zoom. Buttons: fou
 | 9 | Expressions: calm, smile, surprised, sad, sleepy. Own eyes, mouth and brows, own breathing speed and blinking; the change happens behind a blink |
 | 10 | Moves timed from a video of the same character: clap and sing (1.25 s), dance with hands on hips (1.5 s), pray (2 s). Gold flash between moves; hair and veil follow the head a moment later |
 | 11 | Skeleton: 15 body joints, bones of fixed length, a chain in each tail. Dance rebuilt as a step-touch from joint positions measured in the video. Joints button shows the bones |
-| Next | Feedback on the dance, then a slightly turned view of head and chest (suggested). Later: talking mouth without a move, wave, nod |
+| 12 | Full turn. The body has depth and can be seen from every side, with separate head drawings for turned, side and back. New moves Float and Spin, timed from a second video, with a gold ring and a floor shadow. The standing pose is unchanged |
+| 13 | Dance, clap and pray turn the body too. The dance is a turning step: far arm behind the waist, near leg crossing in front. Elbows are placed in depth, so arms keep their length |
+| 14 | Head from the side and back redrawn from the video. Hood and veil are one cape from behind, the hood shows as a band between fringe and tail from the side, the tails are fastened further back. Two new in-between views: far eye just visible, and the last of the face from behind. The hood edge moves with the turn |
+| 15 | Face, hair and accessories redrawn after the owner's comment on the eyes. One eye drawing per angle, brown iris with the highlight inside it, narrower far eye. Fringe of wide pointed locks, strands swept over the temple, lighter tails. New hairpin, clover earrings, thin chain with a small cross, small tuft on top |
+| 16 | Follow: she turns towards the finger or the mouse. Eyes first, then head, then body, hair last; she also looks up and down and turns back after the finger is lifted. The head can turn on its own, apart from the body. Arms turn with the shoulders |
+| 17 | Hands and front hair. Every hand redrawn with separate fingers: standing, open and hanging in Float and Spin, on the hips, folded, clapping. Fringe narrower on the far side, so it follows the cheek and the hood shows on both sides; a lock on each side of the face from the front |
+| 18 | Face during the spin. New face, fringe and hood edge for the half-turned and side views: small nose, softer chin, ear going under the hood, hairpin at the temple. The near hair tail stays behind the face, and from behind the hood hides the face completely |
+| 19 | Eyes when she is turned. Iris no wider than from the front, lash joined to the eye, shine inside the iris, in the turned, half-turned and side views |
+| 20 | Head test for a new way of drawing, in [head-test](head-test): a hidden 3D model reduced to pixel art, next to the current avatar. `model.js` holds the model and the drawing, `current.png` is a recording of the current avatar at 72 angles and during the spin. The avatar itself is unchanged |
+| 21 | The whole avatar in the new way, in [next](next): full body, all seven moves, five expressions, hair and cloth that swing, gold ring, floor shadow and sparkles. `engine.js` draws, `character.js` is her shape and clothes, `moves.js` holds the moves. Compared with both videos after each step. `tools/check-next.js` checks it. The avatar in `index.html` is unchanged |
+| 22 | [PLAN.md](PLAN.md) with improvements, checks, tools and how such models are made now; [LOOP.md](LOOP.md) with the rules for work in the background; the [studio](studio), a page to turn and pose her, chain poses, leave notes and follow the rounds. `tools/build-studio.sh` puts its files together, `tools/check-studio.js` checks it |
+| Later | Talking mouth without a move, wave, nod |
 
 ## Measurements
 
@@ -47,7 +58,11 @@ Everything is in `index.html`; there is no build step and no library. Only the b
 | Hair tails | The two spines passed to `bunch`, and the list of locks under each |
 | Any other part | Its `part(...)` block in `draw`, listed from back to front |
 | Light on cloth and skin | The patches passed to `light` |
-| Eyes, pendant, earrings | The letter grids passed to `stamp` |
+| Eyes | `eyeArt`, one letter grid per angle; `gazed` moves the iris |
+| How far and how fast she turns to the finger | `lookStep` and `lookPose` |
+| Fringe | The locks passed to `fringe` |
+| Hands | `handArt`, one letter grid per pose |
+| Pendant, earrings, hairpin, tuft | `pendant`, `clover`, `pinAt`, `tuft` |
 
 Each round:
 
@@ -66,11 +81,18 @@ The page redraws about 12 times a second. `draw(time, lid, breath)` makes one dr
 | Breathing rhythm | `breathAt` |
 | Breathing size | `chest` and `arm` |
 | Time between blinks | `gap` in `moods` |
-| Shape of half-closed and closed eyes | `lids` |
+| Shape of half-closed and closed eyes | `eyeFor` |
 | Moves: joint angles and foot positions over time | `moves` |
 | Joint positions | `joints`, `armRest`, `tailRest` |
 | How far a joint may turn | `limits` |
 | Arms of the moves | The block `Arms of the moves` in `draw` |
+| Turn of the body in a move | `yaw` in `moves`, in degrees, positive to the right of the screen |
+| Body from the side: width, depth | `girth`, `depths` |
+| Float and spin: timing | `spinYaw`, `moves.spin`, `moves.float` |
+| Float and spin: hair, veil, legs, arms | `tail`, `veilShape`, `legOf`, `armOf` in `spinFigure` |
+| Heads: front, turned, between turned and side, side, back | `frontHead`, `sideHead`, `profile(true)`, `profile()`, `behind` |
+| Hood seen from the side and back | `rim`, `cowlRows`, `cowl` |
+| Ring | `ring` |
 | Expressions | `moods`: eyes, mouth, brows, blush, breathing speed, blinking |
 
-From outside the page, for example in the planned app: `avatar.mood('smile')`. `avatar.move('dance')` starts a move. `avatar.moods` and `avatar.moves` list the names.
+From outside the page, for example in the planned app: `avatar.mood('smile')`. `avatar.move('dance')` starts a move. `avatar.moods` and `avatar.moves` list the names. After `avatar.move('follow')`, `avatar.look(x, y)` makes her look at a point of the drawing (200 wide, 260 high) and `avatar.look()` ahead.
